@@ -25,7 +25,10 @@ permissionset 70009202 "BIFROST SustFull ori"
     Access = Public;
     Caption = 'Bifrost Sustainability Full', MaxLength = 30, Comment = 'is-IS=Bifröst - sjálfbærni (fullt)';
     IncludedPermissionSets = "BIFROST Sustain ori", "BIFROST SustRead ori";
-    Permissions = codeunit "Sust Account Set Impl ori" = X,
+    Permissions = codeunit "Sust Jnl Update Impl ori" = X,
+        table "Sust Jnl Update Cap ori" = X,
+        tabledata "Sust Jnl Update Cap ori" = R,
+        codeunit "Sust Account Set Impl ori" = X,
                   table "Sust Account Set Access ori" = X,
                   tabledata "Sust Account Set Access ori" = RIMD,
                   codeunit "Sust Goal Set Impl ori" = X,
@@ -39,7 +42,8 @@ permissionset 70009202 "BIFROST SustFull ori"
                   codeunit "Sust Jnl Create Impl ori" = X,
                   tabledata "Sustainability Jnl. Template" = R,
                   tabledata "Sustainability Jnl. Batch" = RIM,
-                  tabledata "Sustainability Jnl. Line" = RIM,
+                  tabledata "Sustainability Jnl. Line" = RIMD,
+                  tabledata "Sust. Jnl. Line G/L Entry" = RD,
                   tabledata "Sustainability Account" = R,
                   tabledata "Sustain. Account Category" = RIM,
                   tabledata "Sustain. Account Subcategory" = RIM,

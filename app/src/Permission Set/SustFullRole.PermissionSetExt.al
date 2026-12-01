@@ -11,7 +11,10 @@ using Origo.Bifrost;
 /// </summary>
 permissionsetextension 70009204 "Sust Full Role ori" extends "BIFROST Full ori"
 {
-    Permissions = codeunit "Sust Registration ori" = X,
+    Permissions = codeunit "Sust Jnl Update Impl ori" = X,
+        table "Sust Jnl Update Cap ori" = X,
+        tabledata "Sust Jnl Update Cap ori" = R,
+        codeunit "Sust Registration ori" = X,
         codeunit "Sust Configured ori" = X,
         codeunit "Sust Goal Set Impl ori" = X,
         table "Sust Goal Set Access ori" = X,

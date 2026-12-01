@@ -63,6 +63,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Aðallykill</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Sust Jnl Create Cap ori - Field Primary Key - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 1888955850 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Update sustainability journal</source>
+          <target>Uppfæra sjálfbærnibók</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Uppfæra sjálfbærnibók</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Sust Jnl Update Cap ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 1888955850 - Field 1663593181 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Primary Key</source>
+          <target>Aðallykill</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðallykill</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Sust Jnl Update Cap ori - Field Primary Key - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Table 4122963098 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
           <source>Sustainability check access</source>
           <target>Aðgangur að athugun sjálfbærni</target>
@@ -1004,6 +1016,138 @@
           <target>CO2-ígildi úr innbyggðum losunarstuðlum fyrir dagsetningu, umfang og land; núll ef enginn stuðull er til. Engin bókun.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=CO2-ígildi úr innbyggðum losunarstuðlum fyrir dagsetningu, umfang og land; núll ef enginn stuðull er til. Engin bókun.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetResponse - NamedType EquivalentLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - NamedType 1698601683" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The sustainability journal template or batch does not exist.</source>
+          <target>Sniðmát eða keyrsla sjálfbærnibókar er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sniðmát eða keyrsla sjálfbærnibókar er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - NamedType BatchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Deletes selected unposted sustainability journal lines by SystemId or literal document number. Never posts. A retry with deleted selectors is refused.</source>
+          <target>Eyðir völdum óbókuðum sjálfbærnibókarlínum eftir SystemId eða nákvæmu skjalanúmeri. Bókar aldrei. Endurtekning með eyddum línum er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eyðir völdum óbókuðum sjálfbærnibókarlínum eftir SystemId eða nákvæmu skjalanúmeri. Bókar aldrei. Endurtekning með eyddum línum er hafnað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - NamedType 2078768823" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the request using the contract and retry. No lines were deleted.</source>
+          <target>Leiðréttu beiðnina samkvæmt samningnum og reyndu aftur. Engum línum var eytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu beiðnina samkvæmt samningnum og reyndu aftur. Engum línum var eytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - NamedType FixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - NamedType 1277429285" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Invalid or missing value for %1.</source>
+          <target>Ógilt gildi eða gildi vantar fyrir %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key||is-IS=Ógilt gildi eða gildi vantar fyrir %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - NamedType InputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - NamedType 1830439019" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A selected line or document does not exist in the named journal batch.</source>
+          <target>Valin lína eða skjal er ekki til í tilgreindri bókarkeyrslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Valin lína eða skjal er ekki til í tilgreindri bókarkeyrslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - NamedType MissingErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - NamedType 3750629744" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the native Business Central error and retry the complete selection. The entire deletion was rolled back.</source>
+          <target>Leiðréttu innbyggða Business Central villu og sendu allt valið aftur. Öll eyðingin var afturkölluð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu innbyggða Business Central villu og sendu allt valið aftur. Öll eyðingin var afturkölluð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - NamedType NativeFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The Full sustainability role and unrestricted journal read and write permissions are required.</source>
+          <target>Fullt sjálfbærnihlutverk og óheftar les- og skrifheimildir fyrir bók eru nauðsynleg.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fullt sjálfbærnihlutverk og óheftar les- og skrifheimildir fyrir bók eru nauðsynleg.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - NamedType PermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - NamedType 295450351" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Select lines or documents to delete.</source>
+          <target>Veldu línur eða skjöl til að eyða.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu línur eða skjöl til að eyða.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - NamedType SelectionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 1479631707 - NamedType 1449450473" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Deletes only selected unposted journal lines using Delete(true). Any native failure rolls back all deletes. No explicit Commit; Foundation commits a successful write. Never posts or changes ledger entries.</source>
+          <target>Eyðir aðeins völdum óbókuðum bókarlínum með Delete(true). Innbyggð villa afturkallar allar eyðingar. Ekkert beint Commit; Foundation staðfestir skrif sem takast. Bókar aldrei og breytir ekki færslum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eyðir aðeins völdum óbókuðum bókarlínum með Delete(true). Innbyggð villa afturkallar allar eyðingar. Ekkert beint Commit; Foundation staðfestir skrif sem takast. Bókar aldrei og breytir ekki færslum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetEffect - NamedType ChangesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 1479631707 - NamedType 2147065720" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Existing template and batch; every selected line or document must exist in that batch. Unrestricted table and selection/response field access. No force or permission elevation.</source>
+          <target>Fyrirliggjandi sniðmát og keyrsla; hver valin lína eða skjal verður að vera til í þeirri keyrslu. Óheftur aðgangur að töflu og val- og svarreitum. Engin þvingun eða hækkun heimilda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi sniðmát og keyrsla; hver valin lína eða skjal verður að vera til í þeirri keyrslu. Óheftur aðgangur að töflu og val- og svarreitum. Engin þvingun eða hækkun heimilda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetEffect - NamedType PrerequisiteLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sustainability.Journal.Update, sustainability, journal, delete, lines, documents</source>
+          <target>Sustainability.Journal.Update, sjálfbærni, bók, eyða, línur, skjöl</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sustainability.Journal.Update, sjálfbærni, bók, eyða, línur, skjöl</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 3615801952 - NamedType 807217974" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Existing journal template, at most 10 characters.</source>
+          <target>Fyrirliggjandi bókarsniðmát, mest 10 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi bókarsniðmát, mest 10 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetParameters - NamedType TemplateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 3615801952 - NamedType 1533895450" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Existing journal batch, at most 10 characters.</source>
+          <target>Fyrirliggjandi bókarkeyrsla, mest 10 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi bókarkeyrsla, mest 10 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetParameters - NamedType BatchLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 3615801952 - NamedType 1169704824" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Array of journal line SystemId strings. Every ID must exist in this batch. Duplicates count once.</source>
+          <target>Listi SystemId-strengja bókarlína. Hvert auðkenni verður að vera til í þessari keyrslu. Tvítekningar teljast einu sinni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Listi SystemId-strengja bókarlína. Hvert auðkenni verður að vera til í þessari keyrslu. Tvítekningar teljast einu sinni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetParameters - NamedType IdsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 3615801952 - NamedType 370701963" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Array of literal document numbers, 1 to 20 characters. Selects all matching lines in this batch; no filter syntax. At least one selector is required.</source>
+          <target>Listi nákvæmra skjalanúmera, 1 til 20 stafir. Velur allar samsvarandi línur í þessari keyrslu; engar afmarkanir. Að minnsta kosti eitt val er nauðsynlegt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Listi nákvæmra skjalanúmera, 1 til 20 stafir. Velur allar samsvarandi línur í þessari keyrslu; engar afmarkanir. Að minnsta kosti eitt val er nauðsynlegt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetParameters - NamedType DocsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 4268477247 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of unique deleted lines.</source>
+          <target>Fjöldi einstakra lína sem var eytt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi einstakra lína sem var eytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetResponse - NamedType CountLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 4268477247 - NamedType 1169704824" size-unit="char" translate="yes" xml:space="preserve">
+          <source>SystemIds of the deleted lines.</source>
+          <target>SystemId-auðkenni eyddra lína.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=SystemId-auðkenni eyddra lína.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetResponse - NamedType IdsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 4268477247 - NamedType 1026574874" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remaining lines in the named batch, ordered by line number.</source>
+          <target>Eftirstandandi línur í tilgreindri keyrslu, raðað eftir línunúmeri.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eftirstandandi línur í tilgreindri keyrslu, raðað eftir línunúmeri.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetResponse - NamedType RemainingLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 4268477247 - NamedType 1229929111" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of remaining lines in the named batch.</source>
+          <target>Fjöldi eftirstandandi lína í tilgreindri keyrslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi eftirstandandi lína í tilgreindri keyrslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetResponse - NamedType RemainingCountLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 4268477247 - NamedType 2272053225" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Journal line SystemId.</source>
+          <target>SystemId-auðkenni bókarlínu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=SystemId-auðkenni bókarlínu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetResponse - NamedType IdLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 4268477247 - NamedType 1864742080" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Journal line number.</source>
+          <target>Númer bókarlínu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Númer bókarlínu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetResponse - NamedType LineLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3638813176 - Method 4268477247 - NamedType 4058751071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Literal document number.</source>
+          <target>Nákvæmt skjalanúmer.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Nákvæmt skjalanúmer.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetResponse - NamedType DocumentLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 2730793174 - NamedType 1698601683" size-unit="char" translate="yes" xml:space="preserve">
           <source>Sustainability journal batch %1/%2 does not exist.</source>
