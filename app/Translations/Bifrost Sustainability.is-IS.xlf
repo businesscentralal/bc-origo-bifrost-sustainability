@@ -87,6 +87,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Færslunr.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Table Sust Preview Access ori - Field Entry No. - Property Caption</note>
         </trans-unit>
+        <trans-unit id="Table 2334292219 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sustainability reversal access</source>
+          <target>Aðgangur að bakfærslu sjálfbærni</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðgangur að bakfærslu sjálfbærni</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Sust Reverse Access ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="Table 2334292219 - Field 883711285 - Property 2879900210" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry No.</source>
+          <target>Færslunr.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslunr.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Table Sust Reverse Access ori - Field Entry No. - Property Caption</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1937637357 - NamedType 140176269" size-unit="char" translate="yes" xml:space="preserve">
           <source>Business Central account-number filter. Omission selects all accounts.</source>
           <target>Business Central sía fyrir reikningsnúmer. Ef henni er sleppt eru allir reikningar valdir.</target>
@@ -1131,6 +1143,168 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Safnaðar villur með lineNo, fieldName og message. Tóm keyrsla hefur ein skilaboð með lineNo 0.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Check Impl ori - Method GetResponse - NamedType ErrorsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 883549673" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry %1 is already reversed or is a correction entry. Nothing was reversed.</source>
+          <target>Færsla %1 er þegar bakfærð eða er leiðréttingarfærsla. Engu var bakfært.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = entry number||is-IS=Færsla %1 er þegar bakfærð eða er leiðréttingarfærsla. Engu var bakfært.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType AlreadyReversedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 1932856513" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Remove entries that are already reversed or are correction entries from the request.</source>
+          <target>Fjarlægðu færslur sem eru þegar bakfærðar eða eru leiðréttingarfærslur úr beiðninni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjarlægðu færslur sem eru þegar bakfærðar eða eru leiðréttingarfærslur úr beiðninni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType AlreadyReversedFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 1334287364" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Business Central could not reverse the entries. Nothing was reversed.</source>
+          <target>Business Central gat ekki bakfært færslurnar. Engu var bakfært.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Business Central gat ekki bakfært færslurnar. Engu var bakfært.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType BcErrorFallbackErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 184843600" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the cause reported by Business Central and send the request again.</source>
+          <target>Lagfærðu orsökina sem Business Central tilkynnir og sendu beiðnina aftur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lagfærðu orsökina sem Business Central tilkynnir og sendu beiðnina aftur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType BcErrorFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 3118438117" size-unit="char" translate="yes" xml:space="preserve">
+          <source>expectedCount is %1 but %2 entries would be reversed. Nothing was reversed.</source>
+          <target>expectedCount er %1 en %2 færslur yrðu bakfærðar. Engu var bakfært.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = expected, %2 = actual||is-IS=expectedCount er %1 en %2 færslur yrðu bakfærðar. Engu var bakfært.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType ConfirmMismatchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 2596404861" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read the entries again and send expectedCount equal to the number that would be reversed.</source>
+          <target>Lestu færslurnar aftur og sendu expectedCount jafnt og fjöldi færslna sem yrðu bakfærðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu færslurnar aftur og sendu expectedCount jafnt og fjöldi færslna sem yrðu bakfærðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType ConfirmMismatchFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 3014880562" size-unit="char" translate="yes" xml:space="preserve">
+          <source>expectedCount is required and must be a whole number of at least 1. Nothing was reversed.</source>
+          <target>expectedCount er nauðsynlegt og verður að vera heiltala, að minnsta kosti 1. Engu var bakfært.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=expectedCount er nauðsynlegt og verður að vera heiltala, að minnsta kosti 1. Engu var bakfært.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType ConfirmRequiredErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 1323897570" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send expectedCount with the number of entries you intend to reverse.</source>
+          <target>Sendu expectedCount með fjölda þeirra færslna sem þú ætlar að bakfæra.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu expectedCount með fjölda þeirra færslna sem þú ætlar að bakfæra.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType ConfirmRequiredFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reverse sustainability ledger entries after an explicit expected-count confirmation. This posts reversal entries and cannot be undone.</source>
+          <target>Bakfæra sjálfbærnifærslur eftir skýrri staðfestingu á fjölda. Þetta bókar bakfærslur og er óafturkræft.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bakfæra sjálfbærnifærslur eftir skýrri staðfestingu á fjölda. Þetta bókar bakfærslur og er óafturkræft.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>reverse sustainability entries, correct emissions posting, undo sustainability ledger entry</source>
+          <target>bakfæra sjálfbærnifærslur, leiðrétta bókun losunar, afturkalla sjálfbærnifærslu</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=bakfæra sjálfbærnifærslur, leiðrétta bókun losunar, afturkalla sjálfbærnifærslu</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 1262874586" size-unit="char" translate="yes" xml:space="preserve">
+          <source>No unreversed sustainability ledger entries exist for G/L entry %1.</source>
+          <target>Engar óbakfærðar sjálfbærnifærslur eru til fyrir aðalbókarfærslu %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = G/L entry number||is-IS=Engar óbakfærðar sjálfbærnifærslur eru til fyrir aðalbókarfærslu %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType NoEntriesErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 3351274" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sustainability ledger entry %1 does not exist.</source>
+          <target>Sjálfbærnifærsla %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = entry number||is-IS=Sjálfbærnifærsla %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType NotFoundErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 3952560250" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Choose existing sustainability ledger entries.</source>
+          <target>Veldu fyrirliggjandi sjálfbærnifærslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Veldu fyrirliggjandi sjálfbærnifærslur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType NotFoundFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have permission to reverse sustainability ledger entries.</source>
+          <target>Þú hefur ekki heimild til að bakfæra sjálfbærnifærslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki heimild til að bakfæra sjálfbærnifærslur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType PermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 4114032018" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for BIFROST SustPost ori and the required Business Central permissions.</source>
+          <target>Biðjið kerfisstjóra um BIFROST SustPost ori og nauðsynlegar Business Central heimildir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biðjið kerfisstjóra um BIFROST SustPost ori og nauðsynlegar Business Central heimildir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType PermissionFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 3589024572" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Supply exactly one of entryNos (a non-empty array of entry numbers, at most 100) or glEntryNo (a positive number).</source>
+          <target>Tilgreindu nákvæmlega eitt af entryNos (ekki tómt fylki færslunúmera, mest 100) eða glEntryNo (jákvæð tala).</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Tilgreindu nákvæmlega eitt af entryNos (ekki tómt fylki færslunúmera, mest 100) eða glEntryNo (jákvæð tala).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType SelectorErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 3103457852" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send only one selector with valid whole numbers, plus expectedCount.</source>
+          <target>Sendu aðeins einn valmöguleika með gildum heiltölum, auk expectedCount.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu aðeins einn valmöguleika með gildum heiltölum, auk expectedCount.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType SelectorFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 1668614503" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Unknown request parameter: %1.</source>
+          <target>Óþekkt færibreyta beiðni: %1.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter||is-IS=Óþekkt færibreyta beiðni: %1.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType UnknownErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - Method 1479631707 - NamedType 1449450473" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Inserts one correction entry with negated emission, water, waste, energy and carbon fee values per selected entry and marks the original reversed, using the standard Sustainability reversal. The request is all-or-nothing. Irreversible: a reversal cannot be undone through this type. The reversal calls no Commit of its own.</source>
+          <target>Stofnar eina leiðréttingarfærslu með neikvæðum gildum losunar, vatns, úrgangs, orku og kolefnisgjalds fyrir hverja valda færslu og merkir upprunalegu færsluna bakfærða með stöðluðu bakfærslunni. Beiðnin er allt eða ekkert. Óafturkræft: ekki er hægt að afturkalla bakfærslu með þessari gerð. Bakfærslan kallar ekki á Commit sjálf.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar eina leiðréttingarfærslu með neikvæðum gildum losunar, vatns, úrgangs, orku og kolefnisgjalds fyrir hverja valda færslu og merkir upprunalegu færsluna bakfærða með stöðluðu bakfærslunni. Beiðnin er allt eða ekkert. Óafturkræft: ekki er hægt að afturkalla bakfærslu með þessari gerð. Bakfærslan kallar ekki á Commit sjálf.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - Method GetEffect - NamedType ChangesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - Method 1479631707 - NamedType 1687577938" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entries were posted from a sustainability journal, are not already reversed, and their account, dimensions and permissions still allow posting. The caller confirms the count with expectedCount.</source>
+          <target>Færslur voru bókaðar úr sjálfbærnibók, eru ekki þegar bakfærðar og reikningur, víddir og heimildir leyfa enn bókun. Kallandi staðfestir fjölda með expectedCount.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslur voru bókaðar úr sjálfbærnibók, eru ekki þegar bakfærðar og reikningur, víddir og heimildir leyfa enn bókun. Kallandi staðfestir fjölda með expectedCount.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - Method GetEffect - NamedType PreconditionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - Method 3255554567 - NamedType 1582893390" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Reverse two entries</source>
+          <target>Bakfæra tvær færslur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bakfæra tvær færslur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - Method GetExamples - NamedType TitleLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send exactly one of entryNos or glEntryNo, plus expectedCount. Entries posted from documents are refused by Business Central; use a corrective document. Hidden types remain callable when Sustainability is unconfigured.</source>
+          <target>Sendu nákvæmlega eitt af entryNos eða glEntryNo, auk expectedCount. Business Central hafnar færslum sem bókaðar voru úr skjölum; notaðu leiðréttingarskjal. Faldar gerðir eru áfram kallanlegar þegar sjálfbærni er óstillt.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu nákvæmlega eitt af entryNos eða glEntryNo, auk expectedCount. Business Central hafnar færslum sem bókaðar voru úr skjölum; notaðu leiðréttingarskjal. Faldar gerðir eru áfram kallanlegar þegar sjálfbærni er óstillt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - Method GetNotes - NamedType NotesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - Method 3615801952 - NamedType 2034244912" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Entry numbers of the sustainability ledger entries to reverse (1 to 100). Use either entryNos or glEntryNo.</source>
+          <target>Færslunúmer sjálfbærnifærslna sem á að bakfæra (1 til 100). Notaðu annaðhvort entryNos eða glEntryNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færslunúmer sjálfbærnifærslna sem á að bakfæra (1 til 100). Notaðu annaðhvort entryNos eða glEntryNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - Method GetParameters - NamedType EntryNosLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - Method 3615801952 - NamedType 4173364775" size-unit="char" translate="yes" xml:space="preserve">
+          <source>G/L entry number; reverses every unreversed sustainability entry collected from it. Use either entryNos or glEntryNo.</source>
+          <target>Aðalbókarfærslunúmer; bakfærir allar óbakfærðar sjálfbærnifærslur sem voru sóttar úr henni. Notaðu annaðhvort entryNos eða glEntryNo.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Aðalbókarfærslunúmer; bakfærir allar óbakfærðar sjálfbærnifærslur sem voru sóttar úr henni. Notaðu annaðhvort entryNos eða glEntryNo.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - Method GetParameters - NamedType GlEntryLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - Method 3615801952 - NamedType 4120398360" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Confirmation: the exact number of entries that will be reversed. A missing or different number refuses the request and reverses nothing.</source>
+          <target>Staðfesting: nákvæmur fjöldi færslna sem verða bakfærðar. Vantar talan eða er önnur er beiðni hafnað og engu bakfært.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Staðfesting: nákvæmur fjöldi færslna sem verða bakfærðar. Vantar talan eða er önnur er beiðni hafnað og engu bakfært.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - Method GetParameters - NamedType ExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - Method 4268477247 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of entries reversed.</source>
+          <target>Fjöldi færslna sem voru bakfærðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi færslna sem voru bakfærðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - Method GetResponse - NamedType CountLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - Method 4268477247 - NamedType 392547388" size-unit="char" translate="yes" xml:space="preserve">
+          <source>One row per reversed entry: entryNo, reversalEntryNo, documentNo, accountNo and CO2e of the original.</source>
+          <target>Ein lína fyrir hverja bakfærða færslu: entryNo, reversalEntryNo, documentNo, accountNo og CO2e upprunalegu færslunnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ein lína fyrir hverja bakfærða færslu: entryNo, reversalEntryNo, documentNo, accountNo og CO2e upprunalegu færslunnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - Method GetResponse - NamedType EntriesLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 884022185 - NamedType 1698601683" size-unit="char" translate="yes" xml:space="preserve">
           <source>Sustainability journal batch %1/%2 does not exist.</source>
           <target>Keyrsla sjálfbærnibókar %1/%2 er ekki til.</target>
@@ -1502,6 +1676,12 @@
           <target>Bifröst - sjálfbærni (fullt)</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Bifröst - sjálfbærni (fullt)</note>
           <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST SustFull ori - Property Caption</note>
+        </trans-unit>
+        <trans-unit id="PermissionSet 107161934 - Property 2879900210" maxwidth="30" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Bifrost Sustainability Posting</source>
+          <target>Bifröst - sjálfbærni (bókun)</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bifröst - sjálfbærni (bókun)</note>
+          <note from="Xliff Generator" annotates="general" priority="3">PermissionSet BIFROST SustPost ori - Property Caption</note>
         </trans-unit>
         <trans-unit id="PermissionSet 2471902004 - Property 2879900210" maxwidth="30" size-unit="char" translate="yes" xml:space="preserve">
           <source>Bifrost Sustainability Read</source>

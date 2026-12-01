@@ -90,11 +90,11 @@ codeunit and any capability table of a type all use that type's number, since th
 | 70009214 | Sustainability.Journal.Check | 98045-98049 |
 | 70009215 | Sustainability.Journal.PreviewPost | 98050-98054 |
 | 70009216 | Sustainability.Journal.Post (release 2) | 98055-98059 |
-| 70009217 | Sustainability.LedgerEntry.Reverse (release 2) | 98060-98064 |
+| 70009217 | allocated: Sustainability.LedgerEntry.Reverse | 98060-98064 |
 | 70009218 | Sustainability.Journal.Update | 98065-98069 |
 
 A type that needs a second object of the same type (for example a helper codeunit) takes the next free number
-from 70009219 upwards and records it here in the same PR. Next free app id: 70009219. Next free test id: 98070.
+from 70009219 upwards and records it here in the same PR. Next free app id: 70009220. 70009219 = permission set `BIFROST SustPost ori` (posting, shared with Journal.Post #10). Next free test id: 98070.
 
 ## Microsoft source
 Wrapped Microsoft app: Sustainability (`b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af`, floor 28.0.0.0). Source:

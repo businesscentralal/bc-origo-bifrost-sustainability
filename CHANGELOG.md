@@ -2,6 +2,8 @@
 
 ## [28.0.0.0] - Unreleased
 
+- Add `Sustainability.LedgerEntry.Reverse` (#11): reverses sustainability ledger entries by `entryNos` or `glEntryNo` through Microsoft's `Sust. Entry Reverse Mgt.`, only after an explicit `expectedCount` confirmation; all-or-nothing, with named refusals and bilingual help. Enum extension/value, implementation codeunit and capability table 70009217; new posting permission set `BIFROST SustPost ori` (70009219, not part of Full); tests 98060 and test permission set 98062.
+
 - Fix the Goal.Set Read-role visibility test with a test-only Execute permission set (98037). It reaches `IsEnabled()` under restrictive permissions and explicitly asserts that the write marker remains denied before checking that the type is hidden.
 
 - Add `Sustainability.Category.Set`: atomic, idempotent category and subcategory maintenance through Microsoft validation, with Full-only access and bilingual contract help. Enum extension, enum value, implementation codeunit and empty permission capability table use 70009211. Dispatcher tests use 98030-98031.
