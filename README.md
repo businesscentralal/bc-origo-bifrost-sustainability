@@ -51,6 +51,7 @@ recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 | `Sustainability.Journal.Create` | Write unposted lines; optionally create a batch | Every retry adds lines | `Help.Implementation.Get` |
 | `Sustainability.Journal.PreviewPost` | Read; rolls back all posting changes | Idempotent | `Help.Implementation.Get` |
 | `Sustainability.Journal.Post` | Irreversible: posts the batch to the sustainability ledger; needs `expectedCount` and `BIFROST SustPost ori` | Not idempotent; a refusal or error posts nothing, a success consumes the lines | `Help.Implementation.Get` |
+| `Sustainability.Journal.Update` | Deletes selected unposted lines atomically; Full capability plus ordinary Microsoft Sustainability Edit rights; never posts | Not idempotent: missing selectors refuse | `Help.Implementation.Get` |
 | `Sustainability.Scorecard.Get` | Reads a scorecard and the baseline, current, target and progress of its goals. Posts nothing. | Idempotent. The same request reads the same rows. | [Scorecard](https://docs.bifrost.origo.is/en-us/sustainability/) |
 | `Sustainability.Journal.Check` | Read | Idempotent; all validation changes roll back | Public message-type help, en-US and is-IS |
 
@@ -165,7 +166,7 @@ site repository and is published at <https://docs.bifrost.origo.is>.
 
 | App | ID | Publisher | Version |
 | --- | --- | --- | --- |
-| Bifrost Foundation | `7505e808-6e52-4b96-a328-82573391297a` | Origo | 28.0.11.0 |
+| Bifrost Foundation | `7505e808-6e52-4b96-a328-82573391297a` | Origo | 28.0.19.0 |
 | Sustainability | `b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af` | Microsoft | 28.0.0.0 |
 
 ---

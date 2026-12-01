@@ -75,6 +75,11 @@ The app block is small. Allocate IDs densely and record every allocated id here 
 | Test codeunit | 98021 | Sust Scorecard Perm Tst ori |
 | Test permission set | 98022 | Sust Sc Exec ori |
 | Test permission set | 98023 | Sust Arg Test ori |
+| Enum extension / value, codeunit, capability table | 70009218 | Sust Jnl Update ori / Sustainability.Journal.Update; Sust Jnl Update Impl ori; Sust Jnl Update Cap ori |
+| Test codeunit | 98065 | Sust Jnl Update Tst ori |
+| Test codeunit | 98066 | Sust Jnl Update Perm Tst ori |
+| Test fixture codeunit | 98067 | Sust Jnl Update Fixture ori |
+| Test permission set | 98069 | Sust Upd Exec ori |
 
 Reserved for the release 1 issues (one number per message type; the enum extension, its enum value, the Impl
 codeunit and any capability table of a type all use that type's number, since they are different object types):
@@ -133,7 +138,7 @@ Repository: bc-origo-bifrost-sustainability
 Default branch: main
 
 ## Dependencies
-- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.11.0, same floor as Bifrost Subscription Billing)
+- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.19.0, public field-read policy facade required by issue #12)
 - Sustainability (Microsoft, `b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af`, 28.0.0.0)
 
 ## Naming Rules
