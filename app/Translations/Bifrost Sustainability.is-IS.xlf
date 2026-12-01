@@ -1143,6 +1143,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Safnaðar villur með lineNo, fieldName og message. Tóm keyrsla hefur ein skilaboð með lineNo 0.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Check Impl ori - Method GetResponse - NamedType ErrorsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 1603424660 - NamedType 41153589" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sustainability account %1 is blocked or does not allow direct posting. Nothing was reversed.</source>
+          <target>Sjálfbærnireikningur %1 er lokaður eða leyfir ekki beina bókun. Engu var bakfært.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = account number||is-IS=Sjálfbærnireikningur %1 er lokaður eða leyfir ekki beina bókun. Engu var bakfært.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - NamedType AccountNotPostableErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1603424660 - NamedType 883549673" size-unit="char" translate="yes" xml:space="preserve">
           <source>Entry %1 is already reversed or is a correction entry. Nothing was reversed.</source>
           <target>Færsla %1 er þegar bakfærð eða er leiðréttingarfærsla. Engu var bakfært.</target>

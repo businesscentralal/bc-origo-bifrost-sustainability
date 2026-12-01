@@ -1,9 +1,10 @@
 namespace Origo.Bifrost.Sustainability;
 
+using Microsoft.Sustainability.Account;
 using Microsoft.Sustainability.Ledger;
 using Origo.Bifrost;
 
-/// <summary>Reverses sustainability ledger entries with Microsoft's reversal codeunit after an expected-count confirmation.</summary>
+/// <summary>Reverses sustainability ledger entries after an expected-count confirmation.</summary>
 codeunit 70009217 "Sust Ledger Reverse Impl ori" implements "Msg Interface ori", "Msg Discovery ori", "Msg Contract ori"
 {
     Access = Internal;
@@ -31,6 +32,7 @@ codeunit 70009217 "Sust Ledger Reverse Impl ori" implements "Msg Interface ori",
         NoEntriesErr: Label 'No unreversed sustainability ledger entries exist for G/L entry %1.', Comment = '%1 = G/L entry number||is-IS=Engar óbakfærðar sjálfbærnifærslur eru til fyrir aðalbókarfærslu %1.';
         NotFoundFixLbl: Label 'Choose existing sustainability ledger entries.', Comment = 'is-IS=Veldu fyrirliggjandi sjálfbærnifærslur.';
         AlreadyReversedErr: Label 'Entry %1 is already reversed or is a correction entry. Nothing was reversed.', Comment = '%1 = entry number||is-IS=Færsla %1 er þegar bakfærð eða er leiðréttingarfærsla. Engu var bakfært.';
+        AccountNotPostableErr: Label 'Sustainability account %1 is blocked or does not allow direct posting. Nothing was reversed.', Comment = '%1 = account number||is-IS=Sjálfbærnireikningur %1 er lokaður eða leyfir ekki beina bókun. Engu var bakfært.';
         AlreadyReversedFixLbl: Label 'Remove entries that are already reversed or are correction entries from the request.', Comment = 'is-IS=Fjarlægðu færslur sem eru þegar bakfærðar eða eru leiðréttingarfærslur úr beiðninni.';
         BcErrorFixLbl: Label 'Correct the cause reported by Business Central and send the request again.', Comment = 'is-IS=Lagfærðu orsökina sem Business Central tilkynnir og sendu beiðnina aftur.';
         BcErrorFallbackErr: Label 'Business Central could not reverse the entries. Nothing was reversed.', Comment = 'is-IS=Business Central gat ekki bakfært færslurnar. Engu var bakfært.';
@@ -75,11 +77,40 @@ codeunit 70009217 "Sust Ledger Reverse Impl ori" implements "Msg Interface ori",
         exit(Capability.ReadPermission() and Entry.ReadPermission());
     end;
 
+    local procedure ReverseEntry(var Entry: Record "Sustainability Ledger Entry")
+    var
+        Reversal: Record "Sustainability Ledger Entry";
+        Account: Record "Sustainability Account";
+    begin
+        Account.Get(Entry."Account No.");
+        if Account.Blocked or not Account."Direct Posting" then
+            Error(AccountNotPostableErr, Entry."Account No.");
+        // The Microsoft reversal codeunit is not part of the supported BC 28 symbols, so the same correction entry is built here.
+        Reversal := Entry;
+        Reversal."Entry No." := 0;
+        Reversal."Emission CO2" := -Entry."Emission CO2";
+        Reversal."Emission CH4" := -Entry."Emission CH4";
+        Reversal."Emission N2O" := -Entry."Emission N2O";
+        Reversal."CO2e Emission" := -Entry."CO2e Emission";
+        Reversal."Carbon Fee" := -Entry."Carbon Fee";
+        Reversal."Discharged Into Water" := -Entry."Discharged Into Water";
+        Reversal."Water Intensity" := -Entry."Water Intensity";
+        Reversal."Waste Intensity" := -Entry."Waste Intensity";
+        Reversal."Energy Consumption" := -Entry."Energy Consumption";
+        Reversal.Correction := true;
+        Reversal."Reversed Entry No." := Entry."Entry No.";
+        Reversal."Reversed by Entry No." := 0;
+        Reversal."User ID" := CopyStr(UserId(), 1, MaxStrLen(Reversal."User ID"));
+        Reversal.Insert(true);
+        Entry.Reversed := true;
+        Entry."Reversed by Entry No." := Reversal."Entry No.";
+        Entry.Modify(true);
+    end;
+
     local procedure Reverse(var Argument: Record "Message Argument ori")
     var
         Entry: Record "Sustainability Ledger Entry";
         Selected: Record "Sustainability Ledger Entry";
-        Reverser: Codeunit "Sust. Entry Reverse Mgt.";
         Request: JsonObject;
         Response: JsonObject;
         Rows: JsonArray;
@@ -168,11 +199,11 @@ codeunit 70009217 "Sust Ledger Reverse Impl ori" implements "Msg Interface ori",
             exit;
         end;
 
-        // Microsoft validates every entry again (posting state, account, dimensions); any error aborts the whole request.
+        // Every entry is reversed in this transaction; any error aborts the whole request.
         foreach EntryNo in EntryNos do begin
             Entry.Reset();
             Entry.Get(EntryNo);
-            Reverser.ReverseEntry(Entry);
+            ReverseEntry(Entry);
         end;
 
         foreach EntryNo in EntryNos do begin
