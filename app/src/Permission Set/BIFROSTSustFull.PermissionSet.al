@@ -43,7 +43,6 @@ permissionset 70009202 "BIFROST SustFull ori"
                   tabledata "Sustainability Jnl. Template" = R,
                   tabledata "Sustainability Jnl. Batch" = RIM,
                   tabledata "Sustainability Jnl. Line" = RIMD,
-                  tabledata "Sust. Jnl. Line G/L Entry" = RD,
                   tabledata "Sustainability Account" = R,
                   tabledata "Sustain. Account Category" = RIM,
                   tabledata "Sustain. Account Subcategory" = RIM,

@@ -64,6 +64,22 @@ codeunit 98066 "Sust Jnl Update Perm Tst ori"
         VerifyPermission('NativeDeleteDenied', 1039);
     end;
 
+    /// <summary>Native Sustainability Edit cannot bypass the Full-only capability in language 1033.</summary>
+    [Test]
+    procedure Scenario_ReadNativeEditDenied_1033()
+    begin
+        // Story #12 AC-P: ordinary Microsoft journal rights do not grant this message type.
+        VerifyPermission('ReadNativeEditDenied', 1033);
+    end;
+
+    /// <summary>Native Sustainability Edit cannot bypass the Full-only capability in language 1039.</summary>
+    [Test]
+    procedure Scenario_ReadNativeEditDenied_1039()
+    begin
+        // Story #12 AC-P: ordinary Microsoft journal rights do not grant this message type.
+        VerifyPermission('ReadNativeEditDenied', 1039);
+    end;
+
     local procedure VerifyPermission(Mode: Text; LanguageId: Integer)
     var
         Handler: Interface "Msg Interface ori";
@@ -78,16 +94,20 @@ codeunit 98066 "Sust Jnl Update Perm Tst ori"
         RequestJson := Fixture.Request();
         Ids.Add(Fixture.LineId('XJU12', 10000));
         RequestJson.Add('deleteLineIds', Ids);
-        if Mode = 'ReadDenied' then begin
+        if Mode in ['ReadDenied', 'ReadNativeEditDenied'] then begin
             LowerPermissions.SetExactPermissionSet('BIFROST Read ori');
             LowerPermissions.AddPermissionSet('BIFROST SustRead ori');
         end else begin
             LowerPermissions.SetExactPermissionSet('BIFROST Full ori');
-            if Mode = 'FullAllowed' then
-                LowerPermissions.AddPermissionSet('BIFROST SustFull ori')
+            if Mode = 'FullAllowed' then begin
+                LowerPermissions.AddPermissionSet('BIFROST SustFull ori');
+                LowerPermissions.AddPermissionSet('Sustainability Edit');
+            end
             else
                 LowerPermissions.AddPermissionSet('BIFROST SustRead ori');
         end;
+        if Mode = 'ReadNativeEditDenied' then
+            LowerPermissions.AddPermissionSet('Sustainability Edit');
         LowerPermissions.AddPermissionSet('BIFROST API ori');
         LowerPermissions.AddPermissionSet('Sust Upd Exec ori');
         Handler := Enum::"Message Type ori"::"Sustainability.Journal.Update";

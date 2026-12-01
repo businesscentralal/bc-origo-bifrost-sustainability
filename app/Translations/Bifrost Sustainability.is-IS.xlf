@@ -1072,9 +1072,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetEffect - NamedType ChangesLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3638813176 - Method 1479631707 - NamedType 2147065720" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Existing template and batch; every selected line or document must exist in that batch. Unrestricted table and selection/response field access. No force or permission elevation.</source>
-          <target>Fyrirliggjandi sniðmát og keyrsla; hver valin lína eða skjal verður að vera til í þeirri keyrslu. Óheftur aðgangur að töflu og val- og svarreitum. Engin þvingun eða hækkun heimilda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi sniðmát og keyrsla; hver valin lína eða skjal verður að vera til í þeirri keyrslu. Óheftur aðgangur að töflu og val- og svarreitum. Engin þvingun eða hækkun heimilda.</note>
+          <source>Existing template and batch; all selectors must exist there. Full sustainability role, Microsoft Sustainability Edit and unrestricted table/field access for native delete triggers. No force or permission elevation.</source>
+          <target>Fyrirliggjandi sniðmát og keyrsla; allt val verður að vera til þar. Fullt sjálfbærnihlutverk, Microsoft Sustainability Edit og óheftur töflu- og reitaaðgangur fyrir innbyggða eyðingu. Engin þvingun eða hækkun heimilda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi sniðmát og keyrsla; allt val verður að vera til þar. Fullt sjálfbærnihlutverk, Microsoft Sustainability Edit og óheftur töflu- og reitaaðgangur fyrir innbyggða eyðingu. Engin þvingun eða hækkun heimilda.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - Method GetEffect - NamedType PrerequisiteLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3638813176 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">

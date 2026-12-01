@@ -370,7 +370,7 @@ codeunit 70009218 "Sust Jnl Update Impl ori" implements "Msg Interface ori", "Ms
     var
         Preconditions: JsonArray;
         ChangesLbl: Label 'Deletes only selected unposted journal lines using Delete(true). Any native failure rolls back all deletes. No explicit Commit; Foundation commits a successful write. Never posts or changes ledger entries.', Comment = 'is-IS=Eyðir aðeins völdum óbókuðum bókarlínum með Delete(true). Innbyggð villa afturkallar allar eyðingar. Ekkert beint Commit; Foundation staðfestir skrif sem takast. Bókar aldrei og breytir ekki færslum.';
-        PrerequisiteLbl: Label 'Existing template and batch; every selected line or document must exist in that batch. Unrestricted table and selection/response field access. No force or permission elevation.', Comment = 'is-IS=Fyrirliggjandi sniðmát og keyrsla; hver valin lína eða skjal verður að vera til í þeirri keyrslu. Óheftur aðgangur að töflu og val- og svarreitum. Engin þvingun eða hækkun heimilda.';
+        PrerequisiteLbl: Label 'Existing template and batch; all selectors must exist there. Full sustainability role, Microsoft Sustainability Edit and unrestricted table/field access for native delete triggers. No force or permission elevation.', Comment = 'is-IS=Fyrirliggjandi sniðmát og keyrsla; allt val verður að vera til þar. Fullt sjálfbærnihlutverk, Microsoft Sustainability Edit og óheftur töflu- og reitaaðgangur fyrir innbyggða eyðingu. Engin þvingun eða hækkun heimilda.';
     begin
         Preconditions.Add(PrerequisiteLbl);
         Effect.Add('effect', 'write');

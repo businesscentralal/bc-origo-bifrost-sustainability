@@ -50,7 +50,7 @@ recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 | `Sustainability.EmissionSummary.Get` | read (idempotent, no Commit) | Safe to retry | Emissions (CO2, CH4, N2O, CO2e, carbon fee; optional water, waste, energy) per emission scope and period, with a grand total per scope. Needs `BIFROST SustRead ori` and Microsoft's `Sustainability Read`. |
 | `Sustainability.Journal.Create` | Write unposted lines; optionally create a batch | Every retry adds lines | `Help.Implementation.Get` |
 | `Sustainability.Journal.PreviewPost` | Read; rolls back all posting changes | Idempotent | `Help.Implementation.Get` |
-| `Sustainability.Journal.Update` | Deletes selected unposted lines atomically; Full only; never posts | Not idempotent: missing selectors refuse | `Help.Implementation.Get` |
+| `Sustainability.Journal.Update` | Deletes selected unposted lines atomically; Full capability plus ordinary Microsoft Sustainability Edit rights; never posts | Not idempotent: missing selectors refuse | `Help.Implementation.Get` |
 | `Sustainability.Scorecard.Get` | Reads a scorecard and the baseline, current, target and progress of its goals. Posts nothing. | Idempotent. The same request reads the same rows. | [Scorecard](https://docs.bifrost.origo.is/en-us/sustainability/) |
 | `Sustainability.Journal.Check` | Read | Idempotent; all validation changes roll back | Public message-type help, en-US and is-IS |
 

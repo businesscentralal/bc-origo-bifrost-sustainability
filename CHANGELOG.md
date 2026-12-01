@@ -2,7 +2,7 @@
 
 ## [28.0.0.0] - Unreleased
 
-- Add `Sustainability.Journal.Update` with explicit SystemId/document selectors, unique selection, batch isolation, native atomic deletion and Full-only ordinary access. No posting or whole-batch flag. Objects: enum extension/value, implementation codeunit and capability table **70009218**; test codeunits **98065–98067** and execution permission set **98069**. English/Icelandic contract text follows the amended #12 decision.
+- Add `Sustainability.Journal.Update` with explicit SystemId/document selectors, unique selection, batch isolation, native atomic deletion and Full-only ordinary access. No posting or whole-batch flag. Objects: enum extension/value, implementation codeunit and capability table **70009218**; test codeunits **98065–98067** and execution permission set **98069**. English/Icelandic contract text follows the amended #12 decision. Native trigger permissions come from the user’s Microsoft Sustainability Edit role, keeping the app compatible with BC 28 while BC 29 adds its collected G/L helper table.
 
 - Fix the Goal.Set Read-role visibility test with a test-only Execute permission set (98037). It reaches `IsEnabled()` under restrictive permissions and explicitly asserts that the write marker remains denied before checking that the type is hidden.
 
