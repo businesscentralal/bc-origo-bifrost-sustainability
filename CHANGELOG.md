@@ -2,6 +2,8 @@
 
 ## [28.0.0.0] - Unreleased
 
+- Add `Sustainability.Journal.Post` (#10): enum extension/value, implementation codeunit, capability table and posting permission set `BIFROST SustPost ori` all 70009216 (the set is not part of `BIFROST SustFull ori` or Foundation Full). Runs the standard `Sustainability Jnl.-Post` (6213) with the confirmation dialog suppressed by a manually bound subscriber, after an `expectedCount` line-count confirmation (`ConfirmationRequired`, `ConfirmationMismatch`, `InvalidParameter`). Returns the same entries and totals per gas as the preview, plus the posted ledger and value entry number ranges. `Sustainability.Journal.PreviewPost` now shares its request validation, journal check and response builder with Post and reports `expectedCount` and a `nextStep` naming Post. Tests: codeunit 98055 `Sust Journal Post Tst ori` and permission set 98056 `Sust Post Denied ori`.
+
 - Fix the Goal.Set Read-role visibility test with a test-only Execute permission set (98037). It reaches `IsEnabled()` under restrictive permissions and explicitly asserts that the write marker remains denied before checking that the type is hidden.
 
 - Add `Sustainability.Category.Set`: atomic, idempotent category and subcategory maintenance through Microsoft validation, with Full-only access and bilingual contract help. Enum extension, enum value, implementation codeunit and empty permission capability table use 70009211. Dispatcher tests use 98030-98031.

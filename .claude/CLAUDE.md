@@ -29,6 +29,8 @@ The app block is small. Allocate IDs densely and record every allocated id here 
 | Enum extension/value, table, codeunit | 70009215 | Sust Preview Post ori; Sust Preview Access ori; Sust Preview Post Impl ori |
 | Test codeunit / permission set | 98050 / 98051 | Sust Preview Post Tst ori / Sust Prev Denied ori |
 | Codeunit | 70009227 | Sust Preview Runner ori (issue #9 rollback adapter) |
+| Enum extension/value, table, codeunit, permission set | 70009216 | Sust Journal Post ori; Sust Journal Post Access ori; Sust Journal Post Impl ori; BIFROST SustPost ori (#10) |
+| Test codeunit / permission set | 98055 / 98056 | Sust Journal Post Tst ori / Sust Post Denied ori |
 | Codeunit | 70009206 | Sust Configured ori (shared visibility check, D5, #1) |
 | Enum extension/value | 70009208 | Sust Account Balance ori / Sustainability.AccountBalance.Get |
 | Codeunit | 70009208 | Sust Account Bal Impl ori |
@@ -89,7 +91,7 @@ codeunit and any capability table of a type all use that type's number, since th
 | 70009213 | Sustainability.Journal.Create | 98040-98044 |
 | 70009214 | Sustainability.Journal.Check | 98045-98049 |
 | 70009215 | Sustainability.Journal.PreviewPost | 98050-98054 |
-| 70009216 | Sustainability.Journal.Post (release 2) | 98055-98059 |
+| 70009216 | Sustainability.Journal.Post | 98055-98059 |
 | 70009217 | Sustainability.LedgerEntry.Reverse (release 2) | 98060-98064 |
 | 70009218 | Sustainability.Journal.Update | 98065-98069 |
 
