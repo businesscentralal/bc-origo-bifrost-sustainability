@@ -19,7 +19,7 @@ goals, and prepare sustainability journals. It is built on the same basis as
 `Sustainability.Journal.Check` validates a journal batch without changing it.
 The first release adds the other reads, master-data writes and journal types listed in the release tracker
 (see the table below for the ones available so far).
-Journal posting and ledger reversal come in release 2.
+Journal posting (`Sustainability.Journal.Post`, unparked by Gunnar on 01.12.2026) is built; ledger reversal comes later.
 
 Foundation discovers this app on **Bifrost Setup** through its application registry. All setup notifications stay on
 that Foundation page. Bifrost Sustainability has no setup page of its own.
@@ -50,6 +50,7 @@ recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 | `Sustainability.EmissionSummary.Get` | read (idempotent, no Commit) | Safe to retry | Emissions (CO2, CH4, N2O, CO2e, carbon fee; optional water, waste, energy) per emission scope and period, with a grand total per scope. Needs `BIFROST SustRead ori` and Microsoft's `Sustainability Read`. |
 | `Sustainability.Journal.Create` | Write unposted lines; optionally create a batch | Every retry adds lines | `Help.Implementation.Get` |
 | `Sustainability.Journal.PreviewPost` | Read; rolls back all posting changes | Idempotent | `Help.Implementation.Get` |
+| `Sustainability.Journal.Post` | Irreversible: posts the batch to the sustainability ledger; needs `expectedCount` and `BIFROST SustPost ori` | Not idempotent; a refusal or error posts nothing, a success consumes the lines | `Help.Implementation.Get` |
 | `Sustainability.LedgerEntry.Reverse` | Write; posts reversal entries (irreversible), needs `BIFROST SustPost ori` | Not idempotent: a second call is refused because the entries are already reversed; requires `expectedCount` | Public message-type help, en-US and is-IS |
 | `Sustainability.Journal.Update` | Deletes selected unposted lines atomically; Full capability plus ordinary Microsoft Sustainability Edit rights; never posts | Not idempotent: missing selectors refuse | `Help.Implementation.Get` |
 | `Sustainability.Scorecard.Get` | Reads a scorecard and the baseline, current, target and progress of its goals. Posts nothing. | Idempotent. The same request reads the same rows. | [Scorecard](https://docs.bifrost.origo.is/en-us/sustainability/) |
@@ -70,6 +71,23 @@ Unknown batches return `RecordNotFound`; invalid or empty journals return `Preco
 Validation failures include `journalErrors` with `lineNo`, `fieldName` and `message`, using the
 standard journal check. Other posting errors return the Business Central message. All refusals
 carry `status: Error` and an error entry with `code`, `when` and `fix`. Unknown request keys are refused.
+A successful preview also returns `expectedCount` (the number of journal lines) and a `nextStep` that
+names `Sustainability.Journal.Post` with that count.
+
+### Post a journal batch
+
+```json
+{"type":"Sustainability.Journal.Post","data":{"templateName":"GENERAL","batchName":"DEFAULT","expectedCount":1}}
+```
+
+Runs the same standard posting codeunit (`Sustainability Jnl.-Post`, 6213) as the preview, without the
+rollback, and returns the same `entries`, `valueEntries` and `totals` per gas, plus `postedLines`,
+`firstEntryNo`/`lastEntryNo` and `firstValueEntryNo`/`lastValueEntryNo`. A missing `expectedCount` is
+refused with `ConfirmationRequired`, a count that no longer matches the batch (for example, a line was
+added after the preview) with `ConfirmationMismatch`, and an invalid count with `InvalidParameter`.
+The batch, parameter and journal-check refusals are the preview's. Posting needs the separate
+`BIFROST SustPost ori` permission set (70009216), which `BIFROST SustFull ori` and Foundation Full do
+not include. Recurring journals are not supported. No page or action is added.
 
 Assign `BIFROST SustRead ori` with the Foundation role. Foundation Read and Full grant the preview capability; Microsoft table reads come from the Sustainability set or the user's Business Central role. The shared visibility check from #1
 hides the type when Sustainability is unconfigured; a caller that knows the type can still call it.

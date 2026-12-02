@@ -35,6 +35,7 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
         NotReadyErr: Label 'The sustainability journal is not ready for posting.', Comment = 'is-IS=Sjálfbærnibókin er ekki tilbúin til bókunar.';
         CheckFixLbl: Label 'Run Sustainability.Journal.Check and correct every reported journal error.', Comment = 'is-IS=Keyrðu Sustainability.Journal.Check og leiðréttu allar villur sem koma fram.';
         EmptyErr: Label 'The sustainability journal batch has no lines.', Comment = 'is-IS=Keyrsla sjálfbærnibókar hefur engar línur.';
+        NextStepLbl: Label 'Call Sustainability.Journal.Post with templateName %1, batchName %2 and expectedCount %3 to post this unchanged batch.', Comment = '%1 = template, %2 = batch, %3 = line count||is-IS=Kallaðu á Sustainability.Journal.Post með templateName %1, batchName %2 og expectedCount %3 til að bóka þessa óbreyttu keyrslu.';
         PostingErr: Label 'Business Central could not preview this journal. No posting changes were committed.', Comment = 'is-IS=Business Central gat ekki forskoðað þessa bók. Engar bókunarbreytingar voru vistaðar.';
 
     /// <summary>Executes the public message contract and converts posting failures to a response.</summary>
@@ -75,89 +76,34 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
 
     local procedure PreviewBatch(var Argument: Record "Message Argument ori")
     var
-        JournalTemplate: Record "Sustainability Jnl. Template";
-        Batch: Record "Sustainability Jnl. Batch";
         Line: Record "Sustainability Jnl. Line";
         TempJournalLine: Record "Sustainability Jnl. Line" temporary;
         TempErrors: Record "Error Message" temporary;
         TempEntries: Record "Sustainability Ledger Entry" temporary;
         TempValues: Record "Sustainability Value Entry" temporary;
-        Check: Codeunit "Sustainability Jnl.-Check";
         ErrorMgt: Codeunit "Error Message Management";
         ErrorHandler: Codeunit "Error Message Handler";
         Runner: Codeunit "Sust Preview Runner ori";
         Preview: Codeunit "Gen. Jnl.-Post Preview";
         SustPreview: Codeunit "Sust. Preview Posting Handler";
         Instance: Codeunit "Sust. Preview Post Instance";
-        SourceRecord: RecordRef;
-        Request: JsonObject;
         Response: JsonObject;
-        Errors: JsonArray;
-        Problem: JsonObject;
         TemplateName: Code[10];
         BatchName: Code[10];
-        KeyName: Text;
         ErrorText: Text;
-        ParameterToken: JsonToken;
         PreviewSucceeded: Boolean;
-        ErrorLineNo: Integer;
+        LineCount: Integer;
     begin
-        Request := Argument.GetRequestJson();
-        foreach KeyName in Request.Keys() do
-            if not (KeyName in ['templateName', 'batchName']) then begin
-                Refuse(Argument, 'UnknownParameter', StrSubstNo(UnknownErr, KeyName), ParameterFixLbl);
-                exit;
-            end;
-        if not Request.Get('templateName', ParameterToken) then
-            Clear(ParameterToken);
-        if not ReadCode(Argument, ParameterToken, 'templateName', TemplateName) then
+        if not ReadBatch(Argument, '', TemplateName, BatchName, Line) then
             exit;
-        if not Request.Get('batchName', ParameterToken) then
-            Clear(ParameterToken);
-        if not ReadCode(Argument, ParameterToken, 'batchName', BatchName) then
+        if not CheckLines(Argument, Line) then
             exit;
-        if (not JournalTemplate.Get(TemplateName)) or (not Batch.Get(TemplateName, BatchName)) then begin
-            Refuse(Argument, 'RecordNotFound', StrSubstNo(BatchErr, TemplateName, BatchName), BatchFixLbl);
-            Response := Argument.GetResponseJson();
-            Response.Add('parameter', 'templateName, batchName');
-            Response.Add('received', TemplateName + '/' + BatchName);
-            Response.Add('expected', StrSubstNo(BatchExpectedLbl, TemplateName, BatchName));
-            Argument.SetResponseJson(Response);
-            exit;
-        end;
-        Line.ReadIsolation := IsolationLevel::ReadCommitted;
-        Line.SetRange("Journal Template Name", TemplateName);
-        Line.SetRange("Journal Batch Name", BatchName);
-        if not Line.FindFirst() then begin
-            Refuse(Argument, 'PreconditionFailed', EmptyErr, CheckFixLbl);
-            exit;
-        end;
-        Check.CheckAllJournalLinesWithErrorCollect(Line, TempErrors);
-        if TempErrors.FindSet() then begin
-            repeat
-                Clear(Problem);
-                ErrorLineNo := 0;
-                if TempErrors."Record ID".TableNo() = Database::"Sustainability Jnl. Line" then begin
-                    SourceRecord := TempErrors."Record ID".GetRecord();
-                    ErrorLineNo := SourceRecord.Field(Line.FieldNo("Line No.")).Value();
-                end;
-                Problem.Add('lineNo', ErrorLineNo);
-                TempErrors.CalcFields("Field Name");
-                Problem.Add('fieldName', TempErrors."Field Name");
-                Problem.Add('message', TempErrors."Message");
-                Errors.Add(Problem);
-            until TempErrors.Next() = 0;
-            Refuse(Argument, 'PreconditionFailed', NotReadyErr, CheckFixLbl);
-            Response := Argument.GetResponseJson();
-            Response.Add('journalErrors', Errors);
-            Argument.SetResponseJson(Response);
-            exit;
-        end;
         if Line.FindSet() then
             repeat
                 TempJournalLine := Line;
                 TempJournalLine.Insert();
             until Line.Next() = 0;
+        LineCount := TempJournalLine.Count();
         TempJournalLine.SetRange("Journal Template Name", TemplateName);
         TempJournalLine.SetRange("Journal Batch Name", BatchName);
         TempJournalLine.FindFirst();
@@ -185,8 +131,88 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
             Refuse(Argument, 'BusinessCentralError', ErrorText, CheckFixLbl);
             exit;
         end;
-        BuildResponse(TempEntries, TempValues, Response);
+        BuildResponse(TempEntries, TempValues, true, Response);
+        // AC07: the confirmation count Sustainability.Journal.Post requires for this unchanged batch.
+        Response.Add('expectedCount', LineCount);
+        Response.Add('nextStep', StrSubstNo(NextStepLbl, TemplateName, BatchName, LineCount));
         Argument.SetResponseJson(Response);
+    end;
+
+    /// <summary>Validates the request keys and codes and finds the non-empty batch; shared with Sustainability.Journal.Post.</summary>
+    internal procedure ReadBatch(var Argument: Record "Message Argument ori"; ExtraKey: Text; var TemplateName: Code[10]; var BatchName: Code[10]; var Line: Record "Sustainability Jnl. Line"): Boolean
+    var
+        JournalTemplate: Record "Sustainability Jnl. Template";
+        Batch: Record "Sustainability Jnl. Batch";
+        Request: JsonObject;
+        Response: JsonObject;
+        KeyName: Text;
+        ParameterToken: JsonToken;
+    begin
+        Request := Argument.GetRequestJson();
+        foreach KeyName in Request.Keys() do
+            if not ((KeyName in ['templateName', 'batchName']) or ((ExtraKey <> '') and (KeyName = ExtraKey))) then begin
+                Refuse(Argument, 'UnknownParameter', StrSubstNo(UnknownErr, KeyName), ParameterFixLbl);
+                exit(false);
+            end;
+        if not Request.Get('templateName', ParameterToken) then
+            Clear(ParameterToken);
+        if not ReadCode(Argument, ParameterToken, 'templateName', TemplateName) then
+            exit(false);
+        if not Request.Get('batchName', ParameterToken) then
+            Clear(ParameterToken);
+        if not ReadCode(Argument, ParameterToken, 'batchName', BatchName) then
+            exit(false);
+        if (not JournalTemplate.Get(TemplateName)) or (not Batch.Get(TemplateName, BatchName)) then begin
+            Refuse(Argument, 'RecordNotFound', StrSubstNo(BatchErr, TemplateName, BatchName), BatchFixLbl);
+            Response := Argument.GetResponseJson();
+            Response.Add('parameter', 'templateName, batchName');
+            Response.Add('received', TemplateName + '/' + BatchName);
+            Response.Add('expected', StrSubstNo(BatchExpectedLbl, TemplateName, BatchName));
+            Argument.SetResponseJson(Response);
+            exit(false);
+        end;
+        Line.ReadIsolation := IsolationLevel::ReadCommitted;
+        Line.SetRange("Journal Template Name", TemplateName);
+        Line.SetRange("Journal Batch Name", BatchName);
+        if not Line.FindFirst() then begin
+            Refuse(Argument, 'PreconditionFailed', EmptyErr, CheckFixLbl);
+            exit(false);
+        end;
+        exit(true);
+    end;
+
+    /// <summary>Runs the standard journal check on every line and refuses with the collected errors; shared with Sustainability.Journal.Post.</summary>
+    internal procedure CheckLines(var Argument: Record "Message Argument ori"; var Line: Record "Sustainability Jnl. Line"): Boolean
+    var
+        TempErrors: Record "Error Message" temporary;
+        Check: Codeunit "Sustainability Jnl.-Check";
+        SourceRecord: RecordRef;
+        Response: JsonObject;
+        Errors: JsonArray;
+        Problem: JsonObject;
+        ErrorLineNo: Integer;
+    begin
+        Check.CheckAllJournalLinesWithErrorCollect(Line, TempErrors);
+        if not TempErrors.FindSet() then
+            exit(true);
+        repeat
+            Clear(Problem);
+            ErrorLineNo := 0;
+            if TempErrors."Record ID".TableNo() = Database::"Sustainability Jnl. Line" then begin
+                SourceRecord := TempErrors."Record ID".GetRecord();
+                ErrorLineNo := SourceRecord.Field(Line.FieldNo("Line No.")).Value();
+            end;
+            Problem.Add('lineNo', ErrorLineNo);
+            TempErrors.CalcFields("Field Name");
+            Problem.Add('fieldName', TempErrors."Field Name");
+            Problem.Add('message', TempErrors."Message");
+            Errors.Add(Problem);
+        until TempErrors.Next() = 0;
+        Refuse(Argument, 'PreconditionFailed', NotReadyErr, CheckFixLbl);
+        Response := Argument.GetResponseJson();
+        Response.Add('journalErrors', Errors);
+        Argument.SetResponseJson(Response);
+        exit(false);
     end;
 
     local procedure ReadCode(var Argument: Record "Message Argument ori"; Token: JsonToken; Name: Text; var Value: Code[10]): Boolean
@@ -212,7 +238,8 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
         exit(true);
     end;
 
-    local procedure Refuse(var Argument: Record "Message Argument ori"; Code: Text; Message: Text; Fix: Text)
+    /// <summary>Writes a refusal with the Foundation {code, when, fix} entry; nothing is posted.</summary>
+    internal procedure Refuse(var Argument: Record "Message Argument ori"; Code: Text; Message: Text; Fix: Text)
     var
         Response: JsonObject;
         Errors: JsonArray;
@@ -231,7 +258,8 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
         Argument.SetResponseJson(Response);
     end;
 
-    local procedure BuildResponse(var Entries: Record "Sustainability Ledger Entry" temporary; var Values: Record "Sustainability Value Entry" temporary; var Response: JsonObject)
+    /// <summary>Builds the entries, value entries and totals per gas; shared with Sustainability.Journal.Post so both report the same figures.</summary>
+    internal procedure BuildResponse(var Entries: Record "Sustainability Ledger Entry" temporary; var Values: Record "Sustainability Value Entry" temporary; Rollback: Boolean; var Response: JsonObject)
     var
         Entry: JsonObject;
         Rows: JsonArray;
@@ -295,7 +323,7 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
         Totals.Add('waste', Waste);
         Totals.Add('energy', Energy);
         Response.Add('status', 'Success');
-        Response.Add('rollback', true);
+        Response.Add('rollback', Rollback);
         Response.Add('entries', Rows);
         Response.Add('valueEntries', ValueRows);
         Response.Add('entryCount', Rows.Count() + ValueRows.Count());
@@ -420,6 +448,8 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
         EntriesLbl: Label 'Posting date, document, account, emission scope, CO2, CH4, N2O, CO2e, carbon fee, water, waste, energy and dimensions from the standard posting engine.', Comment = 'is-IS=Bókunardagur, skjal, reikningur, umfang losunar, CO2, CH4, N2O, CO2e, kolefnisgjald, vatn, úrgangur, orka og víddir frá staðlaðri bókun.';
         ValuesLbl: Label 'Value entries captured during preview; empty when the journal creates none.', Comment = 'is-IS=Virðisfærslur í forskoðun; tómt þegar bókin stofnar engar.';
         TotalsLbl: Label 'Sums of CO2, CH4, N2O, CO2e, carbonFee, water, waste and energy over the ledger entries.', Comment = 'is-IS=Samtölur CO2, CH4, N2O, CO2e, kolefnisgjalds, vatns, úrgangs og orku úr sjálfbærnifærslum.';
+        ExpectedCountLbl: Label 'Number of journal lines in the batch. Pass it as expectedCount to Sustainability.Journal.Post.', Comment = 'is-IS=Fjöldi bókarlína í keyrslunni. Sendu hann sem expectedCount í Sustainability.Journal.Post.';
+        NextStepFieldLbl: Label 'Names the Sustainability.Journal.Post call, with the expectedCount, that posts this unchanged batch.', Comment = 'is-IS=Tilgreinir kallið á Sustainability.Journal.Post, með expectedCount, sem bókar þessa óbreyttu keyrslu.';
     begin
         Fields.Add(ContractMgt.ResponseField('status', 'string', 'Success'));
         Fields.Add(ContractMgt.ResponseField('rollback', 'boolean', RollbackLbl));
@@ -427,6 +457,8 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
         Fields.Add(ContractMgt.ResponseField('entries', 'array', EntriesLbl));
         Fields.Add(ContractMgt.ResponseField('valueEntries', 'array', ValuesLbl));
         Fields.Add(ContractMgt.ResponseField('totals', 'object', TotalsLbl));
+        Fields.Add(ContractMgt.ResponseField('expectedCount', 'integer', ExpectedCountLbl));
+        Fields.Add(ContractMgt.ResponseField('nextStep', 'string', NextStepFieldLbl));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -439,7 +471,7 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
     begin
         Examples.Add(ContractMgt.Example(TitleLbl,
             '{"type":"Sustainability.Journal.PreviewPost","data":{"templateName":"GENERAL","batchName":"DEFAULT"}}',
-            '{"status":"Success","rollback":true,"entryCount":1,"entries":[{"postingDate":"2026-01-15","documentNo":"CRONUS-001","accountNo":"1000","CO2":10}],"valueEntries":[],"totals":{"CO2":10}}'));
+            '{"status":"Success","rollback":true,"entryCount":1,"entries":[{"postingDate":"2026-01-15","documentNo":"CRONUS-001","accountNo":"1000","CO2":10}],"valueEntries":[],"totals":{"CO2":10},"expectedCount":1,"nextStep":"Call Sustainability.Journal.Post with templateName GENERAL, batchName DEFAULT and expectedCount 1 to post this unchanged batch."}'));
         exit(true);
     end;
 
