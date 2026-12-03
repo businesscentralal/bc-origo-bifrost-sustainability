@@ -51,6 +51,7 @@ recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 | `Sustainability.Journal.Create` | Write unposted lines; optionally create a batch | Every retry adds lines | `Help.Implementation.Get` |
 | `Sustainability.Journal.PreviewPost` | Read; rolls back all posting changes | Idempotent | `Help.Implementation.Get` |
 | `Sustainability.Journal.Post` | Irreversible: posts the batch to the sustainability ledger; needs `expectedCount` and `BIFROST SustPost ori` | Not idempotent; a refusal or error posts nothing, a success consumes the lines | `Help.Implementation.Get` |
+| `Sustainability.LedgerEntry.Reverse` | Write; posts reversal entries (irreversible), needs `BIFROST SustPost ori` | Not idempotent: a second call is refused because the entries are already reversed; requires `expectedCount` | Public message-type help, en-US and is-IS |
 | `Sustainability.Journal.Update` | Deletes selected unposted lines atomically; Full capability plus ordinary Microsoft Sustainability Edit rights; never posts | Not idempotent: missing selectors refuse | `Help.Implementation.Get` |
 | `Sustainability.Scorecard.Get` | Reads a scorecard and the baseline, current, target and progress of its goals. Posts nothing. | Idempotent. The same request reads the same rows. | [Scorecard](https://docs.bifrost.origo.is/en-us/sustainability/) |
 | `Sustainability.Journal.Check` | Read | Idempotent; all validation changes roll back | Public message-type help, en-US and is-IS |
