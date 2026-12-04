@@ -3,6 +3,7 @@
 ## [29.0.0.0] - Unreleased
 
 ### Changed
+- Release preparation (04.12.2026): `.claude/CLAUDE.md` names BC 29.0 and Microsoft Sustainability 29.0.0.0 as in `app/app.json` (#31), and the Extension Management description now mentions posting and reversal. No AL change.
 - First release targets **Business Central 29.0** (platform/application 29.0.0.0, Microsoft Sustainability 29.0.0.0, CI artifact sandbox 29.0.54011.59299, runtime packages for bc29 only). Gunnar 02.12.2026: "change sustainability to 29 and enable all message types. We never release bc28 version". This lets `Sustainability.LedgerEntry.Reverse` (#11) use Microsoft's BC 29 reversal fields.
 
 - Add `Sustainability.Journal.Post` (#10): enum extension/value, implementation codeunit, capability table and posting permission set `BIFROST SustPost ori` all 70009216 (the set is not part of `BIFROST SustFull ori` or Foundation Full). Runs the standard `Sustainability Jnl.-Post` (6213) with the confirmation dialog suppressed by a manually bound subscriber, after an `expectedCount` line-count confirmation (`ConfirmationRequired`, `ConfirmationMismatch`, `InvalidParameter`). Returns the same entries and totals per gas as the preview, plus the posted ledger and value entry number ranges. `Sustainability.Journal.PreviewPost` now shares its request validation, journal check and response builder with Post and reports `expectedCount` and a `nextStep` naming Post. Tests: codeunit 98055 `Sust Journal Post Tst ori` and permission set 98056 `Sust Post Denied ori`.

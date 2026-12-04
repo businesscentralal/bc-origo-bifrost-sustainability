@@ -4,7 +4,7 @@
   "publisher": "Origo",
   "version": "29.0.0.0",
   "brief": "Bifrost Sustainability - message types for Sustainability",
-  "description": "Bifröst message types for the Microsoft Sustainability app, so an agent can read emissions and maintain sustainability accounts, goals and journals.",
+  "description": "Bifröst message types for the Microsoft Sustainability app, so an agent can read emissions, maintain sustainability accounts, categories and goals, and prepare, check, preview, post and reverse sustainability journals.",
   "url": "https://www.origo.is/",
   "help": "https://docs.bifrost.origo.is/en-us/sustainability/",
   "privacyStatement": "https://docs.bifrost.origo.is/en-us/licensing/privacy/",
