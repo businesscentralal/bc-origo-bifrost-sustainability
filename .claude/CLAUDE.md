@@ -104,7 +104,7 @@ A type that needs a second object of the same type (for example a helper codeuni
 from 70009219 upwards and records it here in the same PR. Next free app id: 70009219. Permission set `BIFROST SustPost ori` is 70009216 (Journal.Post #10), shared with LedgerEntry.Reverse #11. Next free test id: 98070.
 
 ## Microsoft source
-Wrapped Microsoft app: Sustainability (`b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af`, floor 28.0.0.0). Source:
+Wrapped Microsoft app: Sustainability (`b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af`, floor 29.0.0.0 since #31). Source:
 https://github.com/microsoft/BCApps/tree/main/src/Apps/W1/Sustainability (open source since `releases/29.0`; the 28.x
 objects are the same tables, read their symbols). Read it there before designing message types.
 
@@ -121,6 +121,9 @@ objects are the same tables, read their symbols). Read it there before designing
   Every type's `IsEnabled` returns `Sust Configured ori`.IsConfigured(). Microsoft table data is granted in the
   assignable Sustainability sets only, never through the Foundation role extensions (AS0110/AS0112 would fail CI).
 - D6: minimum BC 28.0 (application 28.0.0.0, Sustainability 28.0.0.0), same as Foundation.
+- **Superseded 01.12-02.12.2026 (Gunnar):** D2 - `Journal.Post` (#10) and `LedgerEntry.Reverse` (#11) ship in the first
+  release (12 types). D6 - the first release targets BC 29 only ("We never release bc28 version", #31): application,
+  platform and Sustainability 29.0.0.0, first release 29.0.0, runtime packages bc29 only.
 
 ## Setup Notifications
 Setup notifications live **only** on Bifröst Foundation's `Setup ori` page. This app never raises a `Notification` of its own.
@@ -129,7 +132,7 @@ app's module id, its display name and its setup page id (`0` while the app has n
 `app/src/Common/SustRegistration.Codeunit.al`.
 
 ## Target BC Version
-28.0 (application 28.0.0.0, platform 28.0.0.0, runtime 17.0)
+29.0 (application 29.0.0.0, platform 29.0.0.0, runtime 17.0). Exception to the 28.0.0.0 rule (Gunnar 02.12.2026, #31).
 
 ## Source Control
 Platform: GitHub
@@ -139,7 +142,7 @@ Default branch: main
 
 ## Dependencies
 - Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.19.0, public field-read policy facade required by issue #12)
-- Sustainability (Microsoft, `b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af`, 28.0.0.0)
+- Sustainability (Microsoft, `b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af`, 29.0.0.0)
 
 ## Naming Rules
 - Every object carries the `ori` suffix (AppSource mandatory affix), max 30 characters.
