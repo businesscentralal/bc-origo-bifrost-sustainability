@@ -57,7 +57,7 @@
     "TranslationFile"
   ],
   "propagateDependencies": false,
-  "runtime": "17.0",
+  "runtime": "18.0",
   "suppressWarnings": [
     "AS0081"
   ]
