@@ -3,6 +3,7 @@
 ## [29.0.0.0] - Unreleased
 
 ### Changed
+- AppSource release preparation (07.12.2026): `.AL-Go/settings.json` probes the released Bifrost Foundation **28.0.20** (`release_status: release`, live on AppSource as 28.0.20.865) instead of `latestBuild`, and the build now fails on any warning with CodeCop, UICop and AppSourceCop on the app and the test app (`failOn: warning`, `enableCodeAnalyzersOnTestApps`), the same gate as Bifrost Warehouse and CSP. Runtime is 18.0 in both app.json files (BC 29 = runtime 18.0; it was 17.0). The is-IS XLF is regenerated with tools/Update-IcelandicXlf.ps1 from the BC 29 build (unit order only, same 333 translations). No AL change.
 - Release preparation (04.12.2026): `.claude/CLAUDE.md` names BC 29.0 and Microsoft Sustainability 29.0.0.0 as in `app/app.json` (#31), and the Extension Management description now mentions posting and reversal. No AL change.
 - First release targets **Business Central 29.0** (platform/application 29.0.0.0, Microsoft Sustainability 29.0.0.0, CI artifact sandbox 29.0.54011.59299, runtime packages for bc29 only). Gunnar 02.12.2026: "change sustainability to 29 and enable all message types. We never release bc28 version". This lets `Sustainability.LedgerEntry.Reverse` (#11) use Microsoft's BC 29 reversal fields.
 
