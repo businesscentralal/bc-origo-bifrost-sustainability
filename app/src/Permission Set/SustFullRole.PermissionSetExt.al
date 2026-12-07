@@ -16,6 +16,8 @@ permissionsetextension 70009204 "Sust Full Role ori" extends "BIFROST Full ori"
         tabledata "Sust Jnl Update Cap ori" = R,
         codeunit "Sust Registration ori" = X,
         codeunit "Sust Configured ori" = X,
+        codeunit "Sust App Status Subs ori" = X,
+        codeunit "Sust App Status ori" = X,
         codeunit "Sust Goal Set Impl ori" = X,
         table "Sust Goal Set Access ori" = X,
         tabledata "Sust Goal Set Access ori" = RIMD,

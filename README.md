@@ -150,6 +150,10 @@ check controls discovery only: a permitted caller can still run a known type in 
 
 The Sustainability message types are listed only in a company that uses Microsoft Sustainability: its Sustainability Setup has an Emission Unit of Measure Code, or at least one Sustainability Account exists. There is no switch of its own. The rule is read again on every call, so setting the company up (or clearing it) changes the list on the next call. Hidden means left out of the list only: a caller that knows a type can still run it. To block a type, use the Bifröst group settings. A user who cannot read Sustainability Setup or Sustainability Account does not see the types; the Bifrost Sustainability permission sets grant those reads, while users of the Foundation Full and Read roles need their own Sustainability permissions for them.
 
+### Setup status in Help.Apps.Get
+
+Bifrost Sustainability reports its own setup state to Foundation's `Help.Apps.Get`: four steps in order (emission unit of measure on Sustainability Setup, an account category, a sustainability account, a sustainability journal template), each with its page and, where one exists, the message type that does it; the app is ready when all four are done, and then it points to `Sustainability.EmissionSummary.Get`.
+
 ## Documentation
 
 All public documentation lives in the [businesscentralal/bifrost](https://github.com/businesscentralal/bifrost)
@@ -167,7 +171,7 @@ site repository and is published at <https://docs.bifrost.origo.is>.
 
 | App | ID | Publisher | Version |
 | --- | --- | --- | --- |
-| Bifrost Foundation | `7505e808-6e52-4b96-a328-82573391297a` | Origo | 28.0.19.0 |
+| Bifrost Foundation | `7505e808-6e52-4b96-a328-82573391297a` | Origo | 28.0.22.0 |
 | Sustainability | `b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af` | Microsoft | 29.0.0.0 |
 
 ---
