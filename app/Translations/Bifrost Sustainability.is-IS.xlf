@@ -1299,6 +1299,138 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Safnaðar villur með lineNo, fieldName og message. Tóm keyrsla hefur ein skilaboð með lineNo 0.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Check Impl ori - Method GetResponse - NamedType ErrorsLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - NamedType 2998015122" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Run Sustainability.Journal.PreviewPost on the batch and send its expectedCount.</source>
+          <target>Keyrðu Sustainability.Journal.PreviewPost á keyrsluna og sendu expectedCount úr henni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu Sustainability.Journal.PreviewPost á keyrsluna og sendu expectedCount úr henni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType CountFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - NamedType 2048439889" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Parameter expectedCount must be a whole number of 1 or more.</source>
+          <target>Færibreytan expectedCount verður að vera heiltala sem er 1 eða stærri.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Færibreytan expectedCount verður að vera heiltala sem er 1 eða stærri.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType CountInvalidErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - NamedType 251673366" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You sent expectedCount %1, but the batch now has %2 lines. Nothing was posted.</source>
+          <target>Þú sendir expectedCount %1, en keyrslan hefur nú %2 línur. Ekkert var bókað.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = sent count, %2 = actual count||is-IS=Þú sendir expectedCount %1, en keyrslan hefur nú %2 línur. Ekkert var bókað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType CountMismatchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - NamedType 3265438577" size-unit="char" translate="yes" xml:space="preserve">
+          <source>This posting cannot be undone and was not run. The batch has %1 lines. Nothing was posted.</source>
+          <target>Ekki er hægt að afturkalla þessa bókun og hún var ekki keyrð. Keyrslan hefur %1 línur. Ekkert var bókað.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = line count||is-IS=Ekki er hægt að afturkalla þessa bókun og hún var ekki keyrð. Keyrslan hefur %1 línur. Ekkert var bókað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType CountRequiredErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Post a checked sustainability journal batch to the sustainability ledger. Irreversible: requires expectedCount from Sustainability.Journal.PreviewPost.</source>
+          <target>Bóka yfirfarna keyrslu sjálfbærnibókar í sjálfbærnihöfuðbók. Óafturkræft: krefst expectedCount úr Sustainability.Journal.PreviewPost.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bóka yfirfarna keyrslu sjálfbærnibókar í sjálfbærnihöfuðbók. Óafturkræft: krefst expectedCount úr Sustainability.Journal.PreviewPost.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType DescriptionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
+          <source>post sustainability journal, record emissions, sustainability ledger posting</source>
+          <target>bóka sjálfbærnibók, skrá losun, bókun í sjálfbærnihöfuðbók</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=bóka sjálfbærnibók, skrá losun, bókun í sjálfbærnihöfuðbók</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType KeywordsLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
+          <source>You do not have permission to post sustainability journals.</source>
+          <target>Þú hefur ekki heimild til að bóka sjálfbærnibækur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki heimild til að bóka sjálfbærnibækur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType PermissionErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - NamedType 4114032018" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Ask an administrator for BIFROST SustPost ori and the required Business Central permissions.</source>
+          <target>Biðjið kerfisstjóra um BIFROST SustPost ori og nauðsynlegar Business Central heimildir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Biðjið kerfisstjóra um BIFROST SustPost ori og nauðsynlegar Business Central heimildir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType PermissionFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 1479631707 - NamedType 1449450473" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Runs the standard Sustainability Jnl.-Post codeunit on every line of the batch, the same posting path that PreviewPost rolls back. Inserts sustainability ledger and value entries, consumes document numbers from the batch number series and deletes the posted journal lines. No explicit Commit is called; the dispatcher commits the transaction on success, and any error rolls back the whole batch.</source>
+          <target>Keyrir staðlaða Sustainability Jnl.-Post á allar línur keyrslunnar, sömu bókunarleið og PreviewPost afturkallar. Stofnar sjálfbærni- og virðisfærslur, notar skjalanúmer úr númeraröð keyrslunnar og eyðir bókuðum línum. Ekki er kallað beint á Commit; sendirinn vistar færsluna ef allt tekst og villa afturkallar alla keyrsluna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Keyrir staðlaða Sustainability Jnl.-Post á allar línur keyrslunnar, sömu bókunarleið og PreviewPost afturkallar. Stofnar sjálfbærni- og virðisfærslur, notar skjalanúmer úr númeraröð keyrslunnar og eyðir bókuðum línum. Ekki er kallað beint á Commit; sendirinn vistar færsluna ef allt tekst og villa afturkallar alla keyrsluna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetEffect - NamedType ChangesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 1479631707 - NamedType 1687577938" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An existing journal batch whose lines pass the standard sustainability journal check, and expectedCount equal to its current line count.</source>
+          <target>Fyrirliggjandi bókarkeyrsla með línum sem standast staðlaða athugun sjálfbærnibókar og expectedCount jafnt núverandi línufjölda.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi bókarkeyrsla með línum sem standast staðlaða athugun sjálfbærnibókar og expectedCount jafnt núverandi línufjölda.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetEffect - NamedType PreconditionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 3255554567 - NamedType 1582893390" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Post a previewed demo journal</source>
+          <target>Bóka forskoðaða sýnibók</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bóka forskoðaða sýnibók</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetExamples - NamedType TitleLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Call Sustainability.Journal.PreviewPost first and pass its expectedCount. A batch changed after the preview is refused with ConfirmationMismatch. Unknown keys are refused. Recurring journals are not supported. Hidden types remain callable when Sustainability is unconfigured.</source>
+          <target>Kallaðu fyrst á Sustainability.Journal.PreviewPost og sendu expectedCount úr henni. Keyrslu sem breyttist eftir forskoðun er hafnað með ConfirmationMismatch. Óþekktum lyklum er hafnað. Endurteknar bækur eru ekki studdar. Faldar tegundir eru áfram kallanlegar þegar sjálfbærni er óuppsett.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallaðu fyrst á Sustainability.Journal.PreviewPost og sendu expectedCount úr henni. Keyrslu sem breyttist eftir forskoðun er hafnað með ConfirmationMismatch. Óþekktum lyklum er hafnað. Endurteknar bækur eru ekki studdar. Faldar tegundir eru áfram kallanlegar þegar sjálfbærni er óuppsett.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetNotes - NamedType NotesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 3615801952 - NamedType 807217974" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Existing sustainability journal template code, up to 10 characters.</source>
+          <target>Fyrirliggjandi sniðmátskóði sjálfbærnibókar, allt að 10 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi sniðmátskóði sjálfbærnibókar, allt að 10 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetParameters - NamedType TemplateLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 3615801952 - NamedType 1533895450" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Existing batch in that template, up to 10 characters.</source>
+          <target>Fyrirliggjandi keyrsla í sniðmátinu, allt að 10 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi keyrsla í sniðmátinu, allt að 10 stafir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetParameters - NamedType BatchLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 3615801952 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Required. Number of journal lines in the batch, as returned by Sustainability.Journal.PreviewPost. A missing or different count refuses the call and posts nothing.</source>
+          <target>Áskilið. Fjöldi bókarlína í keyrslunni, eins og Sustainability.Journal.PreviewPost skilar. Ef fjöldann vantar eða hann er annar er kallinu hafnað og ekkert bókað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Áskilið. Fjöldi bókarlína í keyrslunni, eins og Sustainability.Journal.PreviewPost skilar. Ef fjöldann vantar eða hann er annar er kallinu hafnað og ekkert bókað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetParameters - NamedType CountLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 851404832" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Always false on success: the entries are posted.</source>
+          <target>Alltaf ósatt ef bókun tekst: færslurnar eru bókaðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Alltaf ósatt ef bókun tekst: færslurnar eru bókaðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType RollbackLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 3616618409" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Number of journal lines posted.</source>
+          <target>Fjöldi bókaðra bókarlína.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi bókaðra bókarlína.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType LinesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Count of posted ledger and value entries.</source>
+          <target>Fjöldi bókaðra sjálfbærni- og virðisfærslna.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi bókaðra sjálfbærni- og virðisfærslna.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType CountLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 2666638023" size-unit="char" translate="yes" xml:space="preserve">
+          <source>First and last sustainability ledger entry numbers created; 0 when none.</source>
+          <target>Fyrsta og síðasta númer sjálfbærnifærslna sem voru stofnaðar; 0 ef engar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrsta og síðasta númer sjálfbærnifærslna sem voru stofnaðar; 0 ef engar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType RangeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 2233849970" size-unit="char" translate="yes" xml:space="preserve">
+          <source>First and last sustainability value entry numbers created; 0 when none.</source>
+          <target>Fyrsta og síðasta númer virðisfærslna sem voru stofnaðar; 0 ef engar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrsta og síðasta númer virðisfærslna sem voru stofnaðar; 0 ef engar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType ValueRangeLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 392547388" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The posted entries, in the same shape as PreviewPost: posting date, document, account, emission scope, gases, carbon fee, water, waste, energy and dimensions.</source>
+          <target>Bókaðar færslur á sama sniði og í PreviewPost: bókunardagur, skjal, reikningur, umfang losunar, lofttegundir, kolefnisgjald, vatn, úrgangur, orka og víddir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Bókaðar færslur á sama sniði og í PreviewPost: bókunardagur, skjal, reikningur, umfang losunar, lofttegundir, kolefnisgjald, vatn, úrgangur, orka og víddir.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType EntriesLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 1308046429" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Totals per gas (CO2, CH4, N2O, CO2e) plus carbonFee, water, waste and energy; equal to the PreviewPost totals of the unchanged batch.</source>
+          <target>Samtölur á lofttegund (CO2, CH4, N2O, CO2e) auk kolefnisgjalds, vatns, úrgangs og orku; jafnar samtölum PreviewPost fyrir óbreytta keyrslu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Samtölur á lofttegund (CO2, CH4, N2O, CO2e) auk kolefnisgjalds, vatns, úrgangs og orku; jafnar samtölum PreviewPost fyrir óbreytta keyrslu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType TotalsLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1603424660 - NamedType 41153589" size-unit="char" translate="yes" xml:space="preserve">
           <source>Sustainability account %1 is blocked or does not allow direct posting. Nothing was reversed.</source>
           <target>Sjálfbærnireikningur %1 er lokaður eða leyfir ekki beina bókun. Engu var bakfært.</target>
@@ -1466,138 +1598,6 @@
           <target>Ein lína fyrir hverja bakfærða færslu: entryNo, reversalEntryNo, documentNo, accountNo og CO2e upprunalegu færslunnar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Ein lína fyrir hverja bakfærða færslu: entryNo, reversalEntryNo, documentNo, accountNo og CO2e upprunalegu færslunnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Ledger Reverse Impl ori - Method GetResponse - NamedType EntriesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - NamedType 2998015122" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Run Sustainability.Journal.PreviewPost on the batch and send its expectedCount.</source>
-          <target>Keyrðu Sustainability.Journal.PreviewPost á keyrsluna og sendu expectedCount úr henni.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Keyrðu Sustainability.Journal.PreviewPost á keyrsluna og sendu expectedCount úr henni.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType CountFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - NamedType 2048439889" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Parameter expectedCount must be a whole number of 1 or more.</source>
-          <target>Færibreytan expectedCount verður að vera heiltala sem er 1 eða stærri.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Færibreytan expectedCount verður að vera heiltala sem er 1 eða stærri.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType CountInvalidErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - NamedType 251673366" size-unit="char" translate="yes" xml:space="preserve">
-          <source>You sent expectedCount %1, but the batch now has %2 lines. Nothing was posted.</source>
-          <target>Þú sendir expectedCount %1, en keyrslan hefur nú %2 línur. Ekkert var bókað.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = sent count, %2 = actual count||is-IS=Þú sendir expectedCount %1, en keyrslan hefur nú %2 línur. Ekkert var bókað.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType CountMismatchErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - NamedType 3265438577" size-unit="char" translate="yes" xml:space="preserve">
-          <source>This posting cannot be undone and was not run. The batch has %1 lines. Nothing was posted.</source>
-          <target>Ekki er hægt að afturkalla þessa bókun og hún var ekki keyrð. Keyrslan hefur %1 línur. Ekkert var bókað.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = line count||is-IS=Ekki er hægt að afturkalla þessa bókun og hún var ekki keyrð. Keyrslan hefur %1 línur. Ekkert var bókað.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType CountRequiredErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Post a checked sustainability journal batch to the sustainability ledger. Irreversible: requires expectedCount from Sustainability.Journal.PreviewPost.</source>
-          <target>Bóka yfirfarna keyrslu sjálfbærnibókar í sjálfbærnihöfuðbók. Óafturkræft: krefst expectedCount úr Sustainability.Journal.PreviewPost.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bóka yfirfarna keyrslu sjálfbærnibókar í sjálfbærnihöfuðbók. Óafturkræft: krefst expectedCount úr Sustainability.Journal.PreviewPost.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType DescriptionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
-          <source>post sustainability journal, record emissions, sustainability ledger posting</source>
-          <target>bóka sjálfbærnibók, skrá losun, bókun í sjálfbærnihöfuðbók</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=bóka sjálfbærnibók, skrá losun, bókun í sjálfbærnihöfuðbók</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
-          <source>You do not have permission to post sustainability journals.</source>
-          <target>Þú hefur ekki heimild til að bóka sjálfbærnibækur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki heimild til að bóka sjálfbærnibækur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType PermissionErr</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - NamedType 4114032018" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Ask an administrator for BIFROST SustPost ori and the required Business Central permissions.</source>
-          <target>Biðjið kerfisstjóra um BIFROST SustPost ori og nauðsynlegar Business Central heimildir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Biðjið kerfisstjóra um BIFROST SustPost ori og nauðsynlegar Business Central heimildir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - NamedType PermissionFixLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 1479631707 - NamedType 1449450473" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Runs the standard Sustainability Jnl.-Post codeunit on every line of the batch, the same posting path that PreviewPost rolls back. Inserts sustainability ledger and value entries, consumes document numbers from the batch number series and deletes the posted journal lines. No explicit Commit is called; the dispatcher commits the transaction on success, and any error rolls back the whole batch.</source>
-          <target>Keyrir staðlaða Sustainability Jnl.-Post á allar línur keyrslunnar, sömu bókunarleið og PreviewPost afturkallar. Stofnar sjálfbærni- og virðisfærslur, notar skjalanúmer úr númeraröð keyrslunnar og eyðir bókuðum línum. Ekki er kallað beint á Commit; sendirinn vistar færsluna ef allt tekst og villa afturkallar alla keyrsluna.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Keyrir staðlaða Sustainability Jnl.-Post á allar línur keyrslunnar, sömu bókunarleið og PreviewPost afturkallar. Stofnar sjálfbærni- og virðisfærslur, notar skjalanúmer úr númeraröð keyrslunnar og eyðir bókuðum línum. Ekki er kallað beint á Commit; sendirinn vistar færsluna ef allt tekst og villa afturkallar alla keyrsluna.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetEffect - NamedType ChangesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 1479631707 - NamedType 1687577938" size-unit="char" translate="yes" xml:space="preserve">
-          <source>An existing journal batch whose lines pass the standard sustainability journal check, and expectedCount equal to its current line count.</source>
-          <target>Fyrirliggjandi bókarkeyrsla með línum sem standast staðlaða athugun sjálfbærnibókar og expectedCount jafnt núverandi línufjölda.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi bókarkeyrsla með línum sem standast staðlaða athugun sjálfbærnibókar og expectedCount jafnt núverandi línufjölda.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetEffect - NamedType PreconditionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 3255554567 - NamedType 1582893390" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Post a previewed demo journal</source>
-          <target>Bóka forskoðaða sýnibók</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bóka forskoðaða sýnibók</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetExamples - NamedType TitleLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Call Sustainability.Journal.PreviewPost first and pass its expectedCount. A batch changed after the preview is refused with ConfirmationMismatch. Unknown keys are refused. Recurring journals are not supported. Hidden types remain callable when Sustainability is unconfigured.</source>
-          <target>Kallaðu fyrst á Sustainability.Journal.PreviewPost og sendu expectedCount úr henni. Keyrslu sem breyttist eftir forskoðun er hafnað með ConfirmationMismatch. Óþekktum lyklum er hafnað. Endurteknar bækur eru ekki studdar. Faldar tegundir eru áfram kallanlegar þegar sjálfbærni er óuppsett.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallaðu fyrst á Sustainability.Journal.PreviewPost og sendu expectedCount úr henni. Keyrslu sem breyttist eftir forskoðun er hafnað með ConfirmationMismatch. Óþekktum lyklum er hafnað. Endurteknar bækur eru ekki studdar. Faldar tegundir eru áfram kallanlegar þegar sjálfbærni er óuppsett.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetNotes - NamedType NotesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 3615801952 - NamedType 807217974" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Existing sustainability journal template code, up to 10 characters.</source>
-          <target>Fyrirliggjandi sniðmátskóði sjálfbærnibókar, allt að 10 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi sniðmátskóði sjálfbærnibókar, allt að 10 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetParameters - NamedType TemplateLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 3615801952 - NamedType 1533895450" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Existing batch in that template, up to 10 characters.</source>
-          <target>Fyrirliggjandi keyrsla í sniðmátinu, allt að 10 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi keyrsla í sniðmátinu, allt að 10 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetParameters - NamedType BatchLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 3615801952 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Required. Number of journal lines in the batch, as returned by Sustainability.Journal.PreviewPost. A missing or different count refuses the call and posts nothing.</source>
-          <target>Áskilið. Fjöldi bókarlína í keyrslunni, eins og Sustainability.Journal.PreviewPost skilar. Ef fjöldann vantar eða hann er annar er kallinu hafnað og ekkert bókað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Áskilið. Fjöldi bókarlína í keyrslunni, eins og Sustainability.Journal.PreviewPost skilar. Ef fjöldann vantar eða hann er annar er kallinu hafnað og ekkert bókað.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetParameters - NamedType CountLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 851404832" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Always false on success: the entries are posted.</source>
-          <target>Alltaf ósatt ef bókun tekst: færslurnar eru bókaðar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Alltaf ósatt ef bókun tekst: færslurnar eru bókaðar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType RollbackLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 3616618409" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Number of journal lines posted.</source>
-          <target>Fjöldi bókaðra bókarlína.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi bókaðra bókarlína.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType LinesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 3071622107" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Count of posted ledger and value entries.</source>
-          <target>Fjöldi bókaðra sjálfbærni- og virðisfærslna.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fjöldi bókaðra sjálfbærni- og virðisfærslna.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType CountLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 2666638023" size-unit="char" translate="yes" xml:space="preserve">
-          <source>First and last sustainability ledger entry numbers created; 0 when none.</source>
-          <target>Fyrsta og síðasta númer sjálfbærnifærslna sem voru stofnaðar; 0 ef engar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrsta og síðasta númer sjálfbærnifærslna sem voru stofnaðar; 0 ef engar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType RangeLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 2233849970" size-unit="char" translate="yes" xml:space="preserve">
-          <source>First and last sustainability value entry numbers created; 0 when none.</source>
-          <target>Fyrsta og síðasta númer virðisfærslna sem voru stofnaðar; 0 ef engar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrsta og síðasta númer virðisfærslna sem voru stofnaðar; 0 ef engar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType ValueRangeLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 392547388" size-unit="char" translate="yes" xml:space="preserve">
-          <source>The posted entries, in the same shape as PreviewPost: posting date, document, account, emission scope, gases, carbon fee, water, waste, energy and dimensions.</source>
-          <target>Bókaðar færslur á sama sniði og í PreviewPost: bókunardagur, skjal, reikningur, umfang losunar, lofttegundir, kolefnisgjald, vatn, úrgangur, orka og víddir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bókaðar færslur á sama sniði og í PreviewPost: bókunardagur, skjal, reikningur, umfang losunar, lofttegundir, kolefnisgjald, vatn, úrgangur, orka og víddir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType EntriesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 2834461760 - Method 4268477247 - NamedType 1308046429" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Totals per gas (CO2, CH4, N2O, CO2e) plus carbonFee, water, waste and energy; equal to the PreviewPost totals of the unchanged batch.</source>
-          <target>Samtölur á lofttegund (CO2, CH4, N2O, CO2e) auk kolefnisgjalds, vatns, úrgangs og orku; jafnar samtölum PreviewPost fyrir óbreytta keyrslu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Samtölur á lofttegund (CO2, CH4, N2O, CO2e) auk kolefnisgjalds, vatns, úrgangs og orku; jafnar samtölum PreviewPost fyrir óbreytta keyrslu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Journal Post Impl ori - Method GetResponse - NamedType TotalsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 884022185 - NamedType 1698601683" size-unit="char" translate="yes" xml:space="preserve">
           <source>Sustainability journal batch %1/%2 does not exist.</source>
