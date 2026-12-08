@@ -423,6 +423,72 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Stofna eða uppfæra einn sjálfbærnireikning: heiti, tegund, samtölu, flokk og undirflokk (athugaðir saman), beina bókun, lokun og altækar víddir. Skrifar grunngögn og bókar ekkert. Til að lesa stöður skal nota Sustainability.AccountBalance.Get.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - Method GetSelectionDescription - NamedType SelectionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 4053415511" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Create at least one sustainability account with Sustainability.Account.Set or in the Chart of Sustainability Accounts.</source>
+          <target>Stofnaðu a.m.k. einn sjálfbærnireikning með Sustainability.Account.Set eða í bókhaldslykli sjálfbærni.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu a.m.k. einn sjálfbærnireikning með Sustainability.Account.Set eða í bókhaldslykli sjálfbærni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType AccountActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 3477505240" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sustainability accounts</source>
+          <target>Sjálfbærnireikningar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sjálfbærnireikningar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType AccountNameLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 3158191920" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Create at least one account category with Sustainability.Category.Set or on the Sustainability Account Categories page.</source>
+          <target>Stofnaðu a.m.k. einn reikningsflokk með Sustainability.Category.Set eða á síðu flokka sjálfbærnireikninga.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu a.m.k. einn reikningsflokk með Sustainability.Category.Set eða á síðu flokka sjálfbærnireikninga.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType CategoryActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 2915252239" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Account categories</source>
+          <target>Reikningsflokkar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Reikningsflokkar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType CategoryNameLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 2058236071" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Create a journal template on the Sustainability Journal Templates page.</source>
+          <target>Stofnaðu sniðmát á síðu sniðmáta sjálfbærnifærslubóka.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðu sniðmát á síðu sniðmáta sjálfbærnifærslubóka.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType JournalActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 903062792" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Journal template</source>
+          <target>Sniðmát færslubókar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sniðmát færslubókar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType JournalNameLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 3591829845" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Sustainability.Journal.Create adds lines to an existing journal template and can create the batch.</source>
+          <target>Sustainability.Journal.Create bætir línum í fyrirliggjandi sniðmát færslubókar og getur stofnað bunkann.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sustainability.Journal.Create bætir línum í fyrirliggjandi sniðmát færslubókar og getur stofnað bunkann.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType JournalNoteLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 2724813753" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Read your emissions with Sustainability.EmissionSummary.Get.</source>
+          <target>Lestu losunina með Sustainability.EmissionSummary.Get.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Lestu losunina með Sustainability.EmissionSummary.Get.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType ReadyActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 1741617693" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Open Sustainability Setup and fill in Emission Unit of Measure Code.</source>
+          <target>Opnaðu uppsetningu sjálfbærni og fylltu út kóða mælieiningar losunar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Opnaðu uppsetningu sjálfbærni og fylltu út kóða mælieiningar losunar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType SetupActionLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 2223675934" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Emission unit of measure</source>
+          <target>Mælieining losunar</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Mælieining losunar</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType SetupNameLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 4116051316 - NamedType 908256272" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The Sustainability message types are listed once an emission unit of measure or an account exists. A caller that knows a type can run it before that.</source>
+          <target>Skilaboðagerðir sjálfbærni birtast í lista þegar mælieining losunar eða reikningur er til. Sá sem þekkir gerð getur keyrt hana fyrr.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skilaboðagerðir sjálfbærni birtast í lista þegar mælieining losunar eða reikningur er til. Sá sem þekkir gerð getur keyrt hana fyrr.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust App Status ori - NamedType VisibilityNoteLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 1514881569 - NamedType 2323544895" size-unit="char" translate="yes" xml:space="preserve">
           <source>an array of subcategory objects</source>
           <target>fylki af undirflokkshlutum</target>

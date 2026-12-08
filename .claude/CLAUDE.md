@@ -80,6 +80,9 @@ The app block is small. Allocate IDs densely and record every allocated id here 
 | Test codeunit | 98066 | Sust Jnl Update Perm Tst ori |
 | Test fixture codeunit | 98067 | Sust Jnl Update Fixture ori |
 | Test permission set | 98069 | Sust Upd Exec ori |
+| Codeunit | 70009219 | Sust App Status Subs ori (Help.Apps.Get OnGetAppStatus subscriber, #33) |
+| Codeunit | 70009220 | Sust App Status ori (read-only setup status, #33) |
+| Test codeunit | 98070 | Sust App Status Tst ori (#33) |
 
 Reserved for the release 1 issues (one number per message type; the enum extension, its enum value, the Impl
 codeunit and any capability table of a type all use that type's number, since they are different object types):
@@ -101,7 +104,7 @@ codeunit and any capability table of a type all use that type's number, since th
 | 70009218 | Sustainability.Journal.Update | 98065-98069 |
 
 A type that needs a second object of the same type (for example a helper codeunit) takes the next free number
-from 70009219 upwards and records it here in the same PR. Next free app id: 70009219. Permission set `BIFROST SustPost ori` is 70009216 (Journal.Post #10), shared with LedgerEntry.Reverse #11. Next free test id: 98070.
+from 70009219 upwards and records it here in the same PR. Next free app id: 70009221 (70009219-70009220 used by #33; 70009227-70009228 are taken). Permission set `BIFROST SustPost ori` is 70009216 (Journal.Post #10), shared with LedgerEntry.Reverse #11. Next free test id: 98071.
 
 ## Microsoft source
 Wrapped Microsoft app: Sustainability (`b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af`, floor 29.0.0.0 since #31). Source:
@@ -141,7 +144,7 @@ Repository: bc-origo-bifrost-sustainability
 Default branch: main
 
 ## Dependencies
-- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.19.0, public field-read policy facade required by issue #12)
+- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.22.0 since #33 for the Help.Apps.Get status event; 28.0.19.0 added the public field-read policy facade required by issue #12)
 - Sustainability (Microsoft, `b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af`, 29.0.0.0)
 
 ## Naming Rules
