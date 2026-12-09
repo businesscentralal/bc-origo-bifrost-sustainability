@@ -6,6 +6,7 @@ using Microsoft.Sustainability.Journal;
 using Microsoft.Sustainability.Setup;
 using Origo.Bifrost;
 using System.Automation;
+using System.Security.User;
 using System.TestLibraries.Utilities;
 
 /// <summary>Self-contained journal fixtures and public-dispatcher calls for issue 7.</summary>
@@ -13,6 +14,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
 {
     var
         Assert: Codeunit "Library Assert";
+        SnapshotLineTok: Label '%1|%2|%3|%4|%5|%6|%7|%8;', Locked = true;
 
     /// <summary>Creates isolated X-prefixed demo setup, accounts, a template and a batch.</summary>
     procedure Initialize()
@@ -147,10 +149,16 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
 
     /// <summary>Builds a valid request with one manual-emission line.</summary>
     procedure Request() RequestJson: JsonObject
+    begin
+        RequestJson := Request('XJ7-001');
+    end;
+
+    /// <summary>Builds a valid request with one manual-emission line carrying a document number.</summary>
+    procedure Request(DocumentNo: Text) RequestJson: JsonObject
     var
         Lines: JsonArray;
     begin
-        Lines.Add(Line());
+        Lines.Add(Line(DocumentNo));
         RequestJson.Add('templateName', 'XJ7');
         RequestJson.Add('batchName', 'XJ7');
         RequestJson.Add('lines', Lines);
@@ -159,8 +167,14 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
     /// <summary>Builds an independent valid line.</summary>
     procedure Line() LineJson: JsonObject
     begin
+        LineJson := Line('XJ7-001');
+    end;
+
+    /// <summary>Builds an independent valid line with a distinguishable document number.</summary>
+    procedure Line(DocumentNo: Text) LineJson: JsonObject
+    begin
         LineJson.Add('postingDate', '2026-01-15');
-        LineJson.Add('documentNo', 'XJ7-001');
+        LineJson.Add('documentNo', DocumentNo);
         LineJson.Add('accountNo', 'XJ7');
         LineJson.Add('emissionCO2', 10);
         LineJson.Add('emissionCH4', 2);
@@ -207,5 +221,108 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
     begin
         JournalLine.SetRange("Journal Template Name", 'XJ7');
         Assert.IsTrue(JournalLine.IsEmpty(), 'A refused request must retain no journal lines.');
+    end;
+
+    /// <summary>Serializes the exact fixture template and batch line set, including identity and values.</summary>
+    procedure BatchLineSnapshot() Snapshot: Text
+    var
+        JournalLine: Record "Sustainability Jnl. Line";
+    begin
+        JournalLine.SetRange("Journal Template Name", 'XJ7');
+        JournalLine.SetRange("Journal Batch Name", 'XJ7');
+        if JournalLine.FindSet() then
+            repeat
+                Snapshot += StrSubstNo(SnapshotLineTok, JournalLine."Line No.", JournalLine."Document No.", JournalLine."Account No.",
+                    Format(JournalLine."Posting Date", 0, 9), Format(JournalLine."Emission CO2", 0, 9), Format(JournalLine."Emission CH4", 0, 9),
+                    Format(JournalLine."Emission N2O", 0, 9), JournalLine."Country/Region Code");
+            until JournalLine.Next() = 0;
+    end;
+
+    /// <summary>Counts the exact fixture template and batch lines carrying a document number.</summary>
+    procedure BatchLineCount(DocumentNo: Code[20]): Integer
+    var
+        JournalLine: Record "Sustainability Jnl. Line";
+    begin
+        JournalLine.SetRange("Journal Template Name", 'XJ7');
+        JournalLine.SetRange("Journal Batch Name", 'XJ7');
+        if DocumentNo <> '' then
+            JournalLine.SetRange("Document No.", DocumentNo);
+        exit(JournalLine.Count());
+    end;
+
+    /// <summary>Removes the fixture-owned lines of the exact template and batch.</summary>
+    procedure DeleteBatchLines()
+    var
+        JournalLine: Record "Sustainability Jnl. Line";
+    begin
+        JournalLine.SetRange("Journal Template Name", 'XJ7');
+        JournalLine.SetRange("Journal Batch Name", 'XJ7');
+        JournalLine.DeleteAll();
+        Commit();
+    end;
+
+    /// <summary>Reads back whether the exact batch approval entry is still open for the fixture batch.</summary>
+    procedure IsOpenBatchApproval(EntryNo: Integer): Boolean
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+        ApprovalEntry: Record "Approval Entry";
+    begin
+        if not ApprovalEntry.Get(EntryNo) then
+            exit(false);
+        Batch.Get('XJ7', 'XJ7');
+        exit((ApprovalEntry.Status = ApprovalEntry.Status::Open) and (ApprovalEntry."Record ID to Approve" = Batch.RecordId()) and
+            (ApprovalEntry."Table ID" = Database::"Sustainability Jnl. Batch"));
+    end;
+
+    /// <summary>Makes the caller an approval administrator so the native active-batch check applies; returns the prior state.</summary>
+    procedure EnableApprovalAdministrator(var Existed: Boolean; var WasAdministrator: Boolean)
+    var
+        UserSetup: Record "User Setup";
+    begin
+        Existed := UserSetup.Get(UserId());
+        WasAdministrator := Existed and UserSetup."Approval Administrator";
+        if not Existed then begin
+            UserSetup.Init();
+            UserSetup."User ID" := CopyStr(UserId(), 1, MaxStrLen(UserSetup."User ID"));
+            UserSetup.Insert();
+        end;
+        UserSetup."Approval Administrator" := true;
+        UserSetup.Modify();
+        Commit();
+    end;
+
+    /// <summary>Restores the caller's User Setup exactly as found before EnableApprovalAdministrator.</summary>
+    procedure RestoreApprovalAdministrator(Existed: Boolean; WasAdministrator: Boolean)
+    var
+        UserSetup: Record "User Setup";
+    begin
+        if not UserSetup.Get(UserId()) then
+            exit;
+        if Existed then begin
+            UserSetup."Approval Administrator" := WasAdministrator;
+            UserSetup.Modify();
+        end else
+            UserSetup.Delete();
+        Commit();
+    end;
+
+    /// <summary>Asserts a response string property contains a fragment.</summary>
+    procedure AssertContains(Response: JsonObject; PropertyName: Text; Fragment: Text)
+    var
+        Token: JsonToken;
+        ResponseText: Text;
+    begin
+        Response.WriteTo(ResponseText);
+        Assert.IsTrue(Response.Get(PropertyName, Token), ResponseText);
+        Assert.IsTrue(Token.AsValue().AsText().Contains(Fragment), ResponseText);
+    end;
+
+    /// <summary>Asserts the serialized response does not contain a fragment.</summary>
+    procedure AssertNotContains(Response: JsonObject; Fragment: Text)
+    var
+        ResponseText: Text;
+    begin
+        Response.WriteTo(ResponseText);
+        Assert.IsFalse(ResponseText.Contains(Fragment), ResponseText);
     end;
 }
