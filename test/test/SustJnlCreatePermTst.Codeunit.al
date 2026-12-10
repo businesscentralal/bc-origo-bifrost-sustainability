@@ -102,6 +102,41 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
         VerifyActiveBatchRefusal(1039);
     end;
 
+    /// <summary>Checks a failure after the Approval Administrator grant still restores User Setup and removes every fixture-owned row.</summary>
+    [Test]
+    procedure Scenario_AC04_CleanupOnFailureAfterGrant()
+    var
+        UserSetup: Record "User Setup";
+        ErrorText: Text;
+        UserSetupExistedBefore: Boolean;
+        WasApprovalAdministratorBefore: Boolean;
+        Succeeded: Boolean;
+    begin
+        // Story #43, Change step 4 (ruling 7570588685) | Time: fixed date | Risk: a committed grant or fixture rows left behind on error
+        // [GIVEN] The caller's User Setup state before the scenario.
+        Assert.IsTrue(PermissionsMock.IsStarted(), 'Permission mocking must be active.');
+        LowerPermissions.SetOutsideO365Scope();
+        UserSetupExistedBefore := UserSetup.Get(UserId());
+        WasApprovalAdministratorBefore := UserSetupExistedBefore and UserSetup."Approval Administrator";
+        Fixture.Initialize();
+        Fixture.SetScenario(true, 1033, true);
+
+        // [WHEN] The active-batch scenario fails right after the committed grant, and the guarded cleanup runs.
+        Succeeded := Fixture.Run();
+        if not Succeeded then
+            ErrorText := GetLastErrorText();
+        Fixture.CleanupOwnedRows();
+
+        // [THEN] The original error surfaced, User Setup is as found and no fixture-owned approval or line remains.
+        Assert.IsFalse(Succeeded, 'The forced failure must fail the scenario.');
+        Assert.AreEqual('Forced failure after the Approval Administrator grant.', ErrorText, 'The captured error must be the original failure.');
+        Assert.AreEqual(1, Fixture.SeedLineCount(), 'The failure must happen after the committed seed.');
+        Assert.AreEqual(UserSetupExistedBefore, UserSetup.Get(UserId()), 'Cleanup must restore whether the caller has a User Setup row.');
+        if UserSetupExistedBefore then
+            Assert.AreEqual(WasApprovalAdministratorBefore, UserSetup."Approval Administrator", 'Cleanup must restore the Approval Administrator flag.');
+        Fixture.AssertNoOwnedRows();
+    end;
+
     local procedure VerifyPermission(FullAccess: Boolean; LanguageId: Integer)
     var
         Handler: Interface "Msg Interface ori";
@@ -146,110 +181,64 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
 
     local procedure VerifyApprovalRollback(LanguageId: Integer)
     var
-        RequestJson: JsonObject;
-        InvalidLine: JsonObject;
-        SeedResponse: JsonObject;
         Response: JsonObject;
-        Lines: JsonArray;
-        BeforeLines: Text;
-        AfterLines: Text;
-        SeedCount: Integer;
-        ApprovalEntryNo: Integer;
     begin
         // [GIVEN] Only an unrelated open approval; the target batch has no active approval.
-        Assert.IsTrue(PermissionsMock.IsStarted(), 'Permission mocking must be active.');
-        LowerPermissions.SetOutsideO365Scope();
-        Fixture.Initialize();
-        ApprovalEntryNo := Fixture.CreateUnrelatedOpenApproval();
-        SetFullRole();
-        SeedResponse := Fixture.Invoke(Fixture.Request(), LanguageId);
-        LowerPermissions.SetOutsideO365Scope();
-        SeedCount := Fixture.BatchLineCount('XJ7-001');
-        BeforeLines := Fixture.BatchLineSnapshot();
-
         // [WHEN] A distinguishable valid line is followed by a line failing native country/region validation.
-        RequestJson := Fixture.Request();
-        Lines.Add(Fixture.Line('XJ7-002'));
-        InvalidLine := Fixture.Line('XJ7-003');
-        InvalidLine.Add('countryRegionCode', 'XINVALID');
-        Lines.Add(InvalidLine);
-        RequestJson.Replace('lines', Lines);
-        SetFullRole();
-        Response := Fixture.Invoke(RequestJson, LanguageId);
-        LowerPermissions.SetOutsideO365Scope();
-        AfterLines := Fixture.BatchLineSnapshot();
-        Fixture.DeleteOpenApproval(ApprovalEntryNo);
-        Fixture.DeleteBatchLines();
+        RunGuardedScenario(false, LanguageId);
 
         // [THEN] The seed succeeded; the refusal comes from the second line and the batch line set is unchanged.
-        Fixture.AssertText(SeedResponse, 'status', 'Success');
-        Assert.AreEqual(1, SeedCount, 'The seed must create exactly one identifiable line in the target batch.');
+        Fixture.AssertText(Fixture.SeedResponse(), 'status', 'Success');
+        Assert.AreEqual(1, Fixture.SeedLineCount(), 'The seed must create exactly one identifiable line in the target batch.');
+        Response := Fixture.CreateResponse();
         Fixture.AssertText(Response, 'status', 'Error');
         Fixture.AssertText(Response, 'code', 'BusinessCentralError');
         Fixture.AssertText(Response, 'parameter', 'lines');
         Fixture.AssertContains(Response, 'error', 'XINVALID');
         Fixture.AssertNotContains(Response, 'Unhandled UI');
-        Assert.AreEqual(BeforeLines, AfterLines, 'The refused request must leave the exact target batch line set unchanged.');
+        Assert.AreEqual(Fixture.LinesBefore(), Fixture.LinesAfter(), 'The refused request must leave the exact target batch line set unchanged.');
     end;
 
     local procedure VerifyActiveBatchRefusal(LanguageId: Integer)
     var
-        SeedResponse: JsonObject;
         Response: JsonObject;
-        BeforeLines: Text;
-        AfterLines: Text;
-        SeedCount: Integer;
-        ApprovalEntryNo: Integer;
-        BatchApprovalEntryNo: Integer;
-        ApprovalStillOpen: Boolean;
-        UserSetupExisted: Boolean;
-        WasApprovalAdministrator: Boolean;
     begin
         // [GIVEN] A seed created with only an unrelated approval, then an active target-batch approval the caller may cancel.
-        Assert.IsTrue(PermissionsMock.IsStarted(), 'Permission mocking must be active.');
-        LowerPermissions.SetOutsideO365Scope();
-        Fixture.Initialize();
-        ApprovalEntryNo := Fixture.CreateUnrelatedOpenApproval();
-        SetFullRole();
-        SeedResponse := Fixture.Invoke(Fixture.Request(), LanguageId);
-        LowerPermissions.SetOutsideO365Scope();
-        SeedCount := Fixture.BatchLineCount('XJ7-001');
-        BeforeLines := Fixture.BatchLineSnapshot();
-        BatchApprovalEntryNo := Fixture.CreateBatchOpenApproval();
-        Fixture.EnableApprovalAdministrator(UserSetupExisted, WasApprovalAdministrator);
+        // [WHEN] An otherwise valid create runs while the batch approval is active and cancellation is declined.
         ConfirmCount := 0;
         ConfirmQuestion := '';
-
-        // [WHEN] An otherwise valid create runs while the batch approval is active and cancellation is declined.
-        SetFullRole();
-        Response := Fixture.Invoke(Fixture.Request('XJ7-002'), LanguageId);
-        LowerPermissions.SetOutsideO365Scope();
-        AfterLines := Fixture.BatchLineSnapshot();
-        ApprovalStillOpen := Fixture.IsOpenBatchApproval(BatchApprovalEntryNo);
-        Fixture.RestoreApprovalAdministrator(UserSetupExisted, WasApprovalAdministrator);
-        Fixture.DeleteOpenApproval(ApprovalEntryNo);
-        Fixture.DeleteOpenApproval(BatchApprovalEntryNo);
-        Fixture.DeleteBatchLines();
+        RunGuardedScenario(true, LanguageId);
 
         // [THEN] The native approval check refuses once, the line set is unchanged and the approval stays open.
-        Fixture.AssertText(SeedResponse, 'status', 'Success');
-        Assert.AreEqual(1, SeedCount, 'The seed must create exactly one identifiable line in the target batch.');
+        Fixture.AssertText(Fixture.SeedResponse(), 'status', 'Success');
+        Assert.AreEqual(1, Fixture.SeedLineCount(), 'The seed must create exactly one identifiable line in the target batch.');
         Assert.AreEqual(1, ConfirmCount, 'The native active-batch approval prompt must be asked exactly once.');
         Assert.IsTrue(ConfirmQuestion in [ActiveApprovalPromptEnuTxt, ActiveApprovalPromptIslTxt], 'Unexpected prompt: ' + ConfirmQuestion);
+        Response := Fixture.CreateResponse();
         Fixture.AssertText(Response, 'status', 'Error');
         Fixture.AssertText(Response, 'code', 'BusinessCentralError');
         Fixture.AssertText(Response, 'parameter', 'lines');
         Fixture.AssertNotContains(Response, 'Unhandled UI');
-        Assert.AreEqual(BeforeLines, AfterLines, 'The refused request must leave the exact target batch line set unchanged.');
-        Assert.IsTrue(ApprovalStillOpen, 'The declined cancellation must leave the target batch approval open.');
+        Assert.AreEqual(Fixture.LinesBefore(), Fixture.LinesAfter(), 'The refused request must leave the exact target batch line set unchanged.');
+        Assert.IsTrue(Fixture.BatchApprovalStillOpen(), 'The declined cancellation must leave the target batch approval open.');
     end;
 
-    local procedure SetFullRole()
+    /// <summary>Runs a fixture scenario, then always restores User Setup and removes owned rows before re-raising any error.</summary>
+    local procedure RunGuardedScenario(ActiveBatch: Boolean; LanguageId: Integer)
+    var
+        ErrorText: Text;
+        Succeeded: Boolean;
     begin
-        LowerPermissions.SetExactPermissionSet('BIFROST Full ori');
-        LowerPermissions.AddPermissionSet('BIFROST SustFull ori');
-        LowerPermissions.AddPermissionSet('Sust Jnl Exec ori');
-        LowerPermissions.AddPermissionSet('BIFROST API ori');
+        Assert.IsTrue(PermissionsMock.IsStarted(), 'Permission mocking must be active.');
+        LowerPermissions.SetOutsideO365Scope();
+        Fixture.Initialize();
+        Fixture.SetScenario(ActiveBatch, LanguageId, false);
+        Succeeded := Fixture.Run();
+        if not Succeeded then
+            ErrorText := GetLastErrorText();
+        Fixture.CleanupOwnedRows();
+        if not Succeeded then
+            Error(ErrorText);
     end;
 
     /// <summary>Declines only the native active-batch approval cancellation prompt and records it.</summary>

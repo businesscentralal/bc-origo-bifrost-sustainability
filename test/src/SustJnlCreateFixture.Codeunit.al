@@ -7,6 +7,7 @@ using Microsoft.Sustainability.Setup;
 using Origo.Bifrost;
 using System.Automation;
 using System.Security.User;
+using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
 
 /// <summary>Self-contained journal fixtures and public-dispatcher calls for issue 7.</summary>
@@ -14,7 +15,144 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
 {
     var
         Assert: Codeunit "Library Assert";
+        LowerPermissions: Codeunit "Library - Lower Permissions";
+        OwnedApprovalEntryNos: List of [Integer];
+        GuardedSeedResponse: JsonObject;
+        GuardedCreateResponse: JsonObject;
+        GuardedBeforeLines: Text;
+        GuardedAfterLines: Text;
+        GuardedSeedCount: Integer;
+        GuardedLanguageId: Integer;
+        GuardedBatchApprovalEntryNo: Integer;
+        GuardedActiveBatch: Boolean;
+        GuardedForceFailureAfterGrant: Boolean;
+        GuardedApprovalStillOpen: Boolean;
+        GrantActive: Boolean;
+        UserSetupExisted: Boolean;
+        WasApprovalAdministrator: Boolean;
         SnapshotLineTok: Label '%1|%2|%3|%4|%5|%6|%7|%8;', Locked = true;
+        ForcedFailureErr: Label 'Forced failure after the Approval Administrator grant.', Locked = true;
+
+    /// <summary>Runs the selected issue-43 scenario so the caller can capture any error, clean up and re-raise it.</summary>
+    trigger OnRun()
+    var
+        RequestJson: JsonObject;
+        InvalidLine: JsonObject;
+        Lines: JsonArray;
+    begin
+        // [GIVEN] A seed created with only an unrelated approval; the target batch has no active approval yet.
+        LowerPermissions.SetOutsideO365Scope();
+        CreateUnrelatedOpenApproval();
+        SetFullRole();
+        GuardedSeedResponse := Invoke(Request(), GuardedLanguageId);
+        LowerPermissions.SetOutsideO365Scope();
+        GuardedSeedCount := BatchLineCount('XJ7-001');
+        GuardedBeforeLines := BatchLineSnapshot();
+        if GuardedActiveBatch then begin
+            // An active target-batch approval the caller may cancel as approval administrator.
+            GuardedBatchApprovalEntryNo := CreateBatchOpenApproval();
+            EnableApprovalAdministrator();
+            if GuardedForceFailureAfterGrant then
+                Error(ForcedFailureErr);
+            RequestJson := Request('XJ7-002');
+        end else begin
+            // A distinguishable valid line followed by a line failing native country/region validation.
+            RequestJson := Request();
+            Lines.Add(Line('XJ7-002'));
+            InvalidLine := Line('XJ7-003');
+            InvalidLine.Add('countryRegionCode', 'XINVALID');
+            Lines.Add(InvalidLine);
+            RequestJson.Replace('lines', Lines);
+        end;
+        // [WHEN] The create runs through the public dispatcher under the Full role.
+        SetFullRole();
+        GuardedCreateResponse := Invoke(RequestJson, GuardedLanguageId);
+        LowerPermissions.SetOutsideO365Scope();
+        GuardedAfterLines := BatchLineSnapshot();
+        if GuardedActiveBatch then
+            GuardedApprovalStillOpen := IsOpenBatchApproval(GuardedBatchApprovalEntryNo);
+    end;
+
+    /// <summary>Selects the scenario OnRun executes: the invalid-second-line rollback or the active-batch refusal.</summary>
+    procedure SetScenario(ActiveBatch: Boolean; LanguageId: Integer; ForceFailureAfterGrant: Boolean)
+    begin
+        GuardedActiveBatch := ActiveBatch;
+        GuardedLanguageId := LanguageId;
+        GuardedForceFailureAfterGrant := ForceFailureAfterGrant;
+        GuardedApprovalStillOpen := false;
+        GuardedSeedCount := 0;
+        GuardedBeforeLines := '';
+        GuardedAfterLines := '';
+        Clear(GuardedSeedResponse);
+        Clear(GuardedCreateResponse);
+    end;
+
+    /// <summary>Restores the caller's User Setup and removes the fixture-owned approvals and batch lines; safe after any failure.</summary>
+    procedure CleanupOwnedRows()
+    var
+        EntryNo: Integer;
+    begin
+        LowerPermissions.SetOutsideO365Scope();
+        RestoreApprovalAdministrator();
+        foreach EntryNo in OwnedApprovalEntryNos do
+            DeleteOpenApproval(EntryNo);
+        Clear(OwnedApprovalEntryNos);
+        DeleteBatchLines();
+    end;
+
+    /// <summary>Asserts no fixture-owned approval entries or target batch lines remain.</summary>
+    procedure AssertNoOwnedRows()
+    var
+        ApprovalEntry: Record "Approval Entry";
+    begin
+        ApprovalEntry.SetRange("Sender ID", 'XJ7-SENDER');
+        Assert.IsTrue(ApprovalEntry.IsEmpty(), 'No fixture-owned approval entry may remain after cleanup.');
+        Assert.AreEqual(0, BatchLineCount(''), 'No fixture batch line may remain after cleanup.');
+    end;
+
+    /// <summary>Returns the seed response of the last guarded scenario.</summary>
+    procedure SeedResponse(): JsonObject
+    begin
+        exit(GuardedSeedResponse);
+    end;
+
+    /// <summary>Returns the create response of the last guarded scenario.</summary>
+    procedure CreateResponse(): JsonObject
+    begin
+        exit(GuardedCreateResponse);
+    end;
+
+    /// <summary>Returns the number of identifiable seed lines after the seed of the last guarded scenario.</summary>
+    procedure SeedLineCount(): Integer
+    begin
+        exit(GuardedSeedCount);
+    end;
+
+    /// <summary>Returns the batch line snapshot taken before the create of the last guarded scenario.</summary>
+    procedure LinesBefore(): Text
+    begin
+        exit(GuardedBeforeLines);
+    end;
+
+    /// <summary>Returns the batch line snapshot taken after the create of the last guarded scenario.</summary>
+    procedure LinesAfter(): Text
+    begin
+        exit(GuardedAfterLines);
+    end;
+
+    /// <summary>Returns whether the target batch approval was still open after the create of the last guarded scenario.</summary>
+    procedure BatchApprovalStillOpen(): Boolean
+    begin
+        exit(GuardedApprovalStillOpen);
+    end;
+
+    local procedure SetFullRole()
+    begin
+        LowerPermissions.SetExactPermissionSet('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('BIFROST SustFull ori');
+        LowerPermissions.AddPermissionSet('Sust Jnl Exec ori');
+        LowerPermissions.AddPermissionSet('BIFROST API ori');
+    end;
 
     /// <summary>Creates isolated X-prefixed demo setup, accounts, a template and a batch.</summary>
     procedure Initialize()
@@ -89,6 +227,8 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         Batch.Name := 'XJ7';
         Batch."No Series" := 'XJ7';
         Batch.Insert();
+        Clear(OwnedApprovalEntryNos);
+        GrantActive := false;
         Commit();
     end;
 
@@ -107,6 +247,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         Assert.AreNotEqual(UserId(), ApprovalEntry."Approver ID", 'The caller must not be the unrelated approver.');
         ApprovalEntry.Insert();
         EntryNo := ApprovalEntry."Entry No.";
+        OwnedApprovalEntryNos.Add(EntryNo);
         Commit();
     end;
 
@@ -115,8 +256,8 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
     var
         ApprovalEntry: Record "Approval Entry";
     begin
-        ApprovalEntry.Get(EntryNo);
-        ApprovalEntry.Delete();
+        if ApprovalEntry.Get(EntryNo) then
+            ApprovalEntry.Delete();
         Commit();
     end;
 
@@ -135,6 +276,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         Assert.AreNotEqual(UserId(), ApprovalEntry."Approver ID", 'The caller must not be the batch approver.');
         ApprovalEntry.Insert();
         EntryNo := ApprovalEntry."Entry No.";
+        OwnedApprovalEntryNos.Add(EntryNo);
         Commit();
     end;
 
@@ -274,35 +416,38 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
             (ApprovalEntry."Table ID" = Database::"Sustainability Jnl. Batch"));
     end;
 
-    /// <summary>Makes the caller an approval administrator so the native active-batch check applies; returns the prior state.</summary>
-    procedure EnableApprovalAdministrator(var Existed: Boolean; var WasAdministrator: Boolean)
+    /// <summary>Makes the caller an approval administrator so the native active-batch check applies; remembers the prior state.</summary>
+    procedure EnableApprovalAdministrator()
     var
         UserSetup: Record "User Setup";
     begin
-        Existed := UserSetup.Get(UserId());
-        WasAdministrator := Existed and UserSetup."Approval Administrator";
-        if not Existed then begin
+        UserSetupExisted := UserSetup.Get(UserId());
+        WasApprovalAdministrator := UserSetupExisted and UserSetup."Approval Administrator";
+        if not UserSetupExisted then begin
             UserSetup.Init();
             UserSetup."User ID" := CopyStr(UserId(), 1, MaxStrLen(UserSetup."User ID"));
             UserSetup.Insert();
         end;
         UserSetup."Approval Administrator" := true;
         UserSetup.Modify();
+        GrantActive := true;
         Commit();
     end;
 
-    /// <summary>Restores the caller's User Setup exactly as found before EnableApprovalAdministrator.</summary>
-    procedure RestoreApprovalAdministrator(Existed: Boolean; WasAdministrator: Boolean)
+    /// <summary>Restores the caller's User Setup exactly as found before EnableApprovalAdministrator; no-op without an active grant.</summary>
+    procedure RestoreApprovalAdministrator()
     var
         UserSetup: Record "User Setup";
     begin
-        if not UserSetup.Get(UserId()) then
+        if not GrantActive then
             exit;
-        if Existed then begin
-            UserSetup."Approval Administrator" := WasAdministrator;
-            UserSetup.Modify();
-        end else
-            UserSetup.Delete();
+        GrantActive := false;
+        if UserSetup.Get(UserId()) then
+            if UserSetupExisted then begin
+                UserSetup."Approval Administrator" := WasApprovalAdministrator;
+                UserSetup.Modify();
+            end else
+                UserSetup.Delete();
         Commit();
     end;
 
