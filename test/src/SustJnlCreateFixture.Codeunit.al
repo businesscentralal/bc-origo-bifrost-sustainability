@@ -48,7 +48,9 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         AccountExisted: Boolean;
         NoSeriesExisted: Boolean;
         FingerprintPartTok: Label '%1=%2;', Locked = true;
+        TwoValuesTok: Label '%1/%2', Locked = true;
         ThreeValuesTok: Label '%1/%2/%3', Locked = true;
+        FourValuesTok: Label '%1/%2/%3/%4', Locked = true;
         FiveValuesTok: Label '%1/%2/%3/%4/%5', Locked = true;
         SixValuesTok: Label '%1/%2/%3/%4/%5/%6', Locked = true;
         SnapshotLineTok: Label '%1|%2|%3|%4|%5|%6|%7|%8;', Locked = true;
@@ -197,19 +199,19 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         NoSeriesLine.SetRange("Series Code", 'XJ7');
         if NoSeriesLine.FindSet() then
             repeat
-                Fingerprint += StrSubstNo(FingerprintPartTok, 'noSeriesLine', StrSubstNo(ThreeValuesTok, NoSeriesLine."Line No.", NoSeriesLine."Starting No.", NoSeriesLine."Ending No."));
+                Fingerprint += StrSubstNo(FingerprintPartTok, 'noSeriesLine', StrSubstNo(FourValuesTok, NoSeriesLine."Line No.", NoSeriesLine."Starting No.", NoSeriesLine."Ending No.", NoSeriesLine.SystemId));
             until NoSeriesLine.Next() = 0;
         Batch.SetRange("Journal Template Name", 'XJ7');
-        Batch.SetLoadFields(Name, "No Series");
+        Batch.SetLoadFields(Name, "No Series", SystemId);
         if Batch.FindSet() then
             repeat
-                Fingerprint += StrSubstNo(FingerprintPartTok, Format(Batch.RecordId(), 0, 9), Batch."No Series");
+                Fingerprint += StrSubstNo(FingerprintPartTok, Format(Batch.RecordId(), 0, 9), StrSubstNo(TwoValuesTok, Batch."No Series", Batch.SystemId));
             until Batch.Next() = 0;
         JournalLine.SetRange("Journal Template Name", 'XJ7');
-        JournalLine.SetLoadFields("Document No.");
+        JournalLine.SetLoadFields("Document No.", SystemId);
         if JournalLine.FindSet() then
             repeat
-                Fingerprint += StrSubstNo(FingerprintPartTok, Format(JournalLine.RecordId(), 0, 9), JournalLine."Document No.");
+                Fingerprint += StrSubstNo(FingerprintPartTok, Format(JournalLine.RecordId(), 0, 9), StrSubstNo(TwoValuesTok, JournalLine."Document No.", JournalLine.SystemId));
             until JournalLine.Next() = 0;
     end;
 
@@ -287,6 +289,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         NoSeriesLine: Record "No. Series Line";
     begin
         // Removes the rows Initialize created and puts back the pre-existing rows it deleted or changed, without triggers.
+        // Re-inserted rows keep their saved SystemId (ruling 7574777931), so the tenant keeps the same rows and not copies of them.
         if not SetupSnapshotTaken then
             exit;
         SetupSnapshotTaken := false;
@@ -295,14 +298,14 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         if TempSavedJournalLine.FindSet() then
             repeat
                 JournalLine := TempSavedJournalLine;
-                JournalLine.Insert();
+                JournalLine.Insert(false, true);
             until TempSavedJournalLine.Next() = 0;
         Batch.SetRange("Journal Template Name", 'XJ7');
         Batch.DeleteAll();
         if TempSavedBatch.FindSet() then
             repeat
                 Batch := TempSavedBatch;
-                Batch.Insert();
+                Batch.Insert(false, true);
             until TempSavedBatch.Next() = 0;
         if not TemplateExisted then
             if JournalTemplate.Get('XJ7') then
@@ -348,7 +351,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         if TempSavedNoSeriesLine.FindSet() then
             repeat
                 NoSeriesLine := TempSavedNoSeriesLine;
-                NoSeriesLine.Insert();
+                NoSeriesLine.Insert(false, true);
             until TempSavedNoSeriesLine.Next() = 0;
         if not NoSeriesExisted then
             if NoSeries.Get('XJ7') then
