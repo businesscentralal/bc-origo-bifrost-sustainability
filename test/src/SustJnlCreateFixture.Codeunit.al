@@ -23,6 +23,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         Assert: Codeunit "Library Assert";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         OwnedApprovalEntryNos: List of [Integer];
+        SetupBaseline: Text;
         GuardedSeedResponse: JsonObject;
         GuardedCreateResponse: JsonObject;
         GuardedBeforeLines: Text;
@@ -32,6 +33,9 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         GuardedBatchApprovalEntryNo: Integer;
         GuardedActiveBatch: Boolean;
         GuardedForceFailureAfterGrant: Boolean;
+        GuardedPermissionScenario: Boolean;
+        GuardedFullAccess: Boolean;
+        GuardedForcePermissionFailure: Boolean;
         GuardedApprovalStillOpen: Boolean;
         GrantActive: Boolean;
         UserSetupExisted: Boolean;
@@ -49,14 +53,19 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         SixValuesTok: Label '%1/%2/%3/%4/%5/%6', Locked = true;
         SnapshotLineTok: Label '%1|%2|%3|%4|%5|%6|%7|%8;', Locked = true;
         ForcedFailureErr: Label 'Forced failure after the Approval Administrator grant.', Locked = true;
+        ForcedPermissionFailureErr: Label 'Forced failure after the Full permission checks.', Locked = true;
 
-    /// <summary>Runs the selected issue-43 scenario so the caller can capture any error, clean up and re-raise it.</summary>
+    /// <summary>Runs the selected test scenario so the caller can capture any error, clean up and re-raise it.</summary>
     trigger OnRun()
     var
         RequestJson: JsonObject;
         InvalidLine: JsonObject;
         Lines: JsonArray;
     begin
+        if GuardedPermissionScenario then begin
+            RunPermissionScenario();
+            exit;
+        end;
         // [GIVEN] A seed created with only an unrelated approval; the target batch has no active approval yet.
         LowerPermissions.SetOutsideO365Scope();
         CreateUnrelatedOpenApproval();
@@ -93,6 +102,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
     /// <summary>Selects the scenario OnRun executes: the invalid-second-line rollback or the active-batch refusal.</summary>
     procedure SetScenario(ActiveBatch: Boolean; LanguageId: Integer; ForceFailureAfterGrant: Boolean)
     begin
+        GuardedPermissionScenario := false;
         GuardedActiveBatch := ActiveBatch;
         GuardedLanguageId := LanguageId;
         GuardedForceFailureAfterGrant := ForceFailureAfterGrant;
@@ -104,6 +114,47 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         Clear(GuardedCreateResponse);
     end;
 
+    /// <summary>Selects the Full or Read scenario and optionally raises an error after its permission checks.</summary>
+    procedure SetPermissionScenario(FullAccess: Boolean; LanguageId: Integer; ForceFailure: Boolean)
+    begin
+        GuardedPermissionScenario := true;
+        GuardedFullAccess := FullAccess;
+        GuardedLanguageId := LanguageId;
+        GuardedForcePermissionFailure := ForceFailure;
+    end;
+
+    local procedure RunPermissionScenario()
+    var
+        Handler: Interface "Msg Interface ori";
+        Response: JsonObject;
+        Visible: Boolean;
+    begin
+        CreateUnrelatedOpenApproval();
+        if GuardedFullAccess then
+            SetFullRole()
+        else begin
+            LowerPermissions.SetExactPermissionSet('BIFROST Read ori');
+            LowerPermissions.AddPermissionSet('BIFROST SustRead ori');
+            LowerPermissions.AddPermissionSet('Sust Jnl Exec ori');
+            LowerPermissions.AddPermissionSet('BIFROST API ori');
+        end;
+        Handler := Enum::"Message Type ori"::"Sustainability.Journal.Create";
+        Visible := Handler.IsEnabled();
+        Response := Invoke(Request(), GuardedLanguageId);
+        LowerPermissions.SetOutsideO365Scope();
+        Assert.AreEqual(GuardedFullAccess, Visible, 'Discovery must reflect the capability permission.');
+        if GuardedFullAccess then begin
+            AssertText(Response, 'status', 'Success');
+            AssertLineCount(1);
+        end else begin
+            AssertText(Response, 'status', 'Error');
+            AssertText(Response, 'code', 'PermissionDenied');
+            AssertNoLines();
+        end;
+        if GuardedForcePermissionFailure then
+            Error(ForcedPermissionFailureErr);
+    end;
+
     /// <summary>Restores the caller's User Setup, removes the fixture-owned approvals and lines and returns the XJ7 setup rows to their state before Initialize; safe after any failure.</summary>
     procedure CleanupOwnedRows()
     var
@@ -113,13 +164,10 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         RestoreApprovalAdministrator();
         foreach EntryNo in OwnedApprovalEntryNos do
             DeleteOpenApproval(EntryNo);
-        Clear(OwnedApprovalEntryNos);
-        DeleteBatchLines();
         RestoreSetupRows();
     end;
 
-    /// <summary>Describes every XJ7 setup row Initialize creates or changes, so a test can compare the state before and after cleanup.</summary>
-    procedure SetupFingerprint() Fingerprint: Text
+    local procedure SetupFingerprint() Fingerprint: Text
     var
         JournalLine: Record "Sustainability Jnl. Line";
         Batch: Record "Sustainability Jnl. Batch";
@@ -134,7 +182,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         Fingerprint += StrSubstNo(FingerprintPartTok, 'template', JournalTemplate.Get('XJ7'));
         Fingerprint += StrSubstNo(FingerprintPartTok, 'setup', Setup.Get());
         if Category.Get('XJ7') then
-            Fingerprint += StrSubstNo(FingerprintPartTok, 'category', StrSubstNo(FiveValuesTok, Category."Emission Scope", Category."Calculation Foundation", Category.CO2, Category.CH4, Category.N2O))
+            Fingerprint += StrSubstNo(FingerprintPartTok, 'category', StrSubstNo(FiveValuesTok, Category."Emission Scope".AsInteger(), Category."Calculation Foundation".AsInteger(), Category.CO2, Category.CH4, Category.N2O))
         else
             Fingerprint += StrSubstNo(FingerprintPartTok, 'category', false);
         if Subcategory.Get('XJ7', 'XJ7') then
@@ -142,7 +190,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         else
             Fingerprint += StrSubstNo(FingerprintPartTok, 'subcategory', false);
         if Account.Get('XJ7') then
-            Fingerprint += StrSubstNo(FingerprintPartTok, 'account', StrSubstNo(SixValuesTok, Account.Name, Account.Category, Account.Subcategory, Account.Blocked, Account."Direct Posting", Account."Account Type"))
+            Fingerprint += StrSubstNo(FingerprintPartTok, 'account', StrSubstNo(SixValuesTok, Account.Name, Account.Category, Account.Subcategory, Account.Blocked, Account."Direct Posting", Account."Account Type".AsInteger()))
         else
             Fingerprint += StrSubstNo(FingerprintPartTok, 'account', false);
         Fingerprint += StrSubstNo(FingerprintPartTok, 'noSeries', NoSeries.Get('XJ7'));
@@ -152,9 +200,17 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
                 Fingerprint += StrSubstNo(FingerprintPartTok, 'noSeriesLine', StrSubstNo(ThreeValuesTok, NoSeriesLine."Line No.", NoSeriesLine."Starting No.", NoSeriesLine."Ending No."));
             until NoSeriesLine.Next() = 0;
         Batch.SetRange("Journal Template Name", 'XJ7');
-        Fingerprint += StrSubstNo(FingerprintPartTok, 'batches', Batch.Count());
+        Batch.SetLoadFields(Name, "No Series");
+        if Batch.FindSet() then
+            repeat
+                Fingerprint += StrSubstNo(FingerprintPartTok, Format(Batch.RecordId(), 0, 9), Batch."No Series");
+            until Batch.Next() = 0;
         JournalLine.SetRange("Journal Template Name", 'XJ7');
-        Fingerprint += StrSubstNo(FingerprintPartTok, 'lines', JournalLine.Count());
+        JournalLine.SetLoadFields("Document No.");
+        if JournalLine.FindSet() then
+            repeat
+                Fingerprint += StrSubstNo(FingerprintPartTok, Format(JournalLine.RecordId(), 0, 9), JournalLine."Document No.");
+            until JournalLine.Next() = 0;
     end;
 
     local procedure SnapshotSetupRows()
@@ -172,6 +228,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         // Taken once per cleanup cycle, so rows created by an earlier Initialize of the same cycle are never mistaken for pre-existing ones.
         if SetupSnapshotTaken then
             exit;
+        SetupBaseline := SetupFingerprint();
         TempSavedCategory.DeleteAll();
         TempSavedSubcategory.DeleteAll();
         TempSavedAccount.DeleteAll();
@@ -302,14 +359,15 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         Commit();
     end;
 
-    /// <summary>Asserts no fixture-owned approval entries or target batch lines remain.</summary>
+    /// <summary>Asserts cleanup removed this run's approvals and restored the pre-Initialize setup and journal rows.</summary>
     procedure AssertNoOwnedRows()
     var
         ApprovalEntry: Record "Approval Entry";
+        EntryNo: Integer;
     begin
-        ApprovalEntry.SetRange("Sender ID", 'XJ7-SENDER');
-        Assert.IsTrue(ApprovalEntry.IsEmpty(), 'No fixture-owned approval entry may remain after cleanup.');
-        Assert.AreEqual(0, BatchLineCount(''), 'No fixture batch line may remain after cleanup.');
+        foreach EntryNo in OwnedApprovalEntryNos do
+            Assert.IsFalse(ApprovalEntry.Get(EntryNo), 'No fixture-owned approval entry may remain after cleanup.');
+        Assert.AreEqual(SetupBaseline, SetupFingerprint(), 'Cleanup must restore the pre-Initialize XJ7 setup and journal rows.');
     end;
 
     /// <summary>Returns the seed response of the last guarded scenario.</summary>

@@ -1,6 +1,5 @@
 namespace Origo.Bifrost.Sustainability.Test;
 
-using Origo.Bifrost;
 using System.Security.User;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
@@ -108,7 +107,6 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
     var
         UserSetup: Record "User Setup";
         ErrorText: Text;
-        SetupBefore: Text;
         UserSetupExistedBefore: Boolean;
         WasApprovalAdministratorBefore: Boolean;
         Succeeded: Boolean;
@@ -119,15 +117,10 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
         LowerPermissions.SetOutsideO365Scope();
         UserSetupExistedBefore := UserSetup.Get(UserId());
         WasApprovalAdministratorBefore := UserSetupExistedBefore and UserSetup."Approval Administrator";
-        SetupBefore := Fixture.SetupFingerprint();
-        Fixture.Initialize();
         Fixture.SetScenario(true, 1033, true);
 
         // [WHEN] The active-batch scenario fails right after the committed grant, and the guarded cleanup runs.
-        Succeeded := Fixture.Run();
-        if not Succeeded then
-            ErrorText := GetLastErrorText();
-        Fixture.CleanupOwnedRows();
+        Succeeded := RunAndCleanup(ErrorText);
 
         // [THEN] The original error surfaced, User Setup is as found, no fixture-owned approval or line remains and the XJ7 setup rows are as found.
         Assert.IsFalse(Succeeded, 'The forced failure must fail the scenario.');
@@ -136,51 +129,26 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
         Assert.AreEqual(UserSetupExistedBefore, UserSetup.Get(UserId()), 'Cleanup must restore whether the caller has a User Setup row.');
         if UserSetupExistedBefore then
             Assert.AreEqual(WasApprovalAdministratorBefore, UserSetup."Approval Administrator", 'Cleanup must restore the Approval Administrator flag.');
-        Fixture.AssertNoOwnedRows();
-        Assert.AreEqual(SetupBefore, Fixture.SetupFingerprint(), 'Cleanup must remove the XJ7 setup rows this run created and restore the ones it changed.');
+    end;
+
+    /// <summary>Checks fixture cleanup still runs when the Full permission scenario fails after its committed approval.</summary>
+    [Test]
+    procedure Scenario_ACP_CleanupOnFailure()
+    var
+        ErrorText: Text;
+        Succeeded: Boolean;
+    begin
+        Fixture.SetPermissionScenario(true, 1033, true);
+        Succeeded := RunAndCleanup(ErrorText);
+
+        Assert.IsFalse(Succeeded, 'The forced failure must fail the permission scenario.');
+        Assert.AreEqual('Forced failure after the Full permission checks.', ErrorText, 'The captured error must be the original failure.');
     end;
 
     local procedure VerifyPermission(FullAccess: Boolean; LanguageId: Integer)
-    var
-        Handler: Interface "Msg Interface ori";
-        Response: JsonObject;
-        RequestJson: JsonObject;
-        Visible: Boolean;
-        ApprovalEntryNo: Integer;
     begin
-        // [GIVEN] Fixture setup outside mocked permissions, then exactly the intended role.
-        Assert.IsTrue(PermissionsMock.IsStarted(), 'Permission mocking must be active.');
-        LowerPermissions.SetOutsideO365Scope();
-        Fixture.Initialize();
-        ApprovalEntryNo := Fixture.CreateUnrelatedOpenApproval();
-        RequestJson := Fixture.Request();
-        if FullAccess then begin
-            LowerPermissions.SetExactPermissionSet('BIFROST Full ori');
-            LowerPermissions.AddPermissionSet('BIFROST SustFull ori');
-        end else begin
-            LowerPermissions.SetExactPermissionSet('BIFROST Read ori');
-            LowerPermissions.AddPermissionSet('BIFROST SustRead ori');
-        end;
-        // Test-only object execution grants no business data or capability permissions.
-        LowerPermissions.AddPermissionSet('Sust Jnl Exec ori');
-        LowerPermissions.AddPermissionSet('BIFROST API ori');
-        Handler := Enum::"Message Type ori"::"Sustainability.Journal.Create";
-        // [WHEN] Discovery and the real public dispatcher run under the restricted role.
-        Visible := Handler.IsEnabled();
-        Response := Fixture.Invoke(RequestJson, LanguageId);
-        LowerPermissions.SetOutsideO365Scope();
-        Fixture.DeleteOpenApproval(ApprovalEntryNo);
-        // [THEN] Read cannot discover or execute the write, while Full can do both.
-        Assert.AreEqual(FullAccess, Visible, 'Discovery must reflect the capability permission.');
-        if FullAccess then begin
-            Fixture.AssertText(Response, 'status', 'Success');
-            Fixture.AssertLineCount(1);
-        end else begin
-            Fixture.AssertText(Response, 'status', 'Error');
-            Fixture.AssertText(Response, 'code', 'PermissionDenied');
-            Fixture.AssertNoLines();
-        end;
-        Fixture.CleanupOwnedRows();
+        Fixture.SetPermissionScenario(FullAccess, LanguageId, false);
+        RunScenario();
     end;
 
     local procedure VerifyApprovalRollback(LanguageId: Integer)
@@ -227,22 +195,30 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
         Assert.IsTrue(Fixture.BatchApprovalStillOpen(), 'The declined cancellation must leave the target batch approval open.');
     end;
 
-    /// <summary>Runs a fixture scenario, then always restores User Setup and removes owned rows before re-raising any error.</summary>
     local procedure RunGuardedScenario(ActiveBatch: Boolean; LanguageId: Integer)
+    begin
+        Fixture.SetScenario(ActiveBatch, LanguageId, false);
+        RunScenario();
+    end;
+
+    local procedure RunScenario()
     var
         ErrorText: Text;
-        Succeeded: Boolean;
+    begin
+        if not RunAndCleanup(ErrorText) then
+            Error(ErrorText);
+    end;
+
+    local procedure RunAndCleanup(var ErrorText: Text) Succeeded: Boolean
     begin
         Assert.IsTrue(PermissionsMock.IsStarted(), 'Permission mocking must be active.');
         LowerPermissions.SetOutsideO365Scope();
         Fixture.Initialize();
-        Fixture.SetScenario(ActiveBatch, LanguageId, false);
         Succeeded := Fixture.Run();
         if not Succeeded then
             ErrorText := GetLastErrorText();
         Fixture.CleanupOwnedRows();
-        if not Succeeded then
-            Error(ErrorText);
+        Fixture.AssertNoOwnedRows();
     end;
 
     /// <summary>Declines only the native active-batch approval cancellation prompt and records it.</summary>
