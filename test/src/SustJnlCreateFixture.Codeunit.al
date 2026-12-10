@@ -14,6 +14,12 @@ using System.TestLibraries.Utilities;
 codeunit 98042 "Sust Jnl Create Fixture ori"
 {
     var
+        TempSavedCategory: Record "Sustain. Account Category" temporary;
+        TempSavedSubcategory: Record "Sustain. Account Subcategory" temporary;
+        TempSavedAccount: Record "Sustainability Account" temporary;
+        TempSavedNoSeriesLine: Record "No. Series Line" temporary;
+        TempSavedBatch: Record "Sustainability Jnl. Batch" temporary;
+        TempSavedJournalLine: Record "Sustainability Jnl. Line" temporary;
         Assert: Codeunit "Library Assert";
         LowerPermissions: Codeunit "Library - Lower Permissions";
         OwnedApprovalEntryNos: List of [Integer];
@@ -30,6 +36,17 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         GrantActive: Boolean;
         UserSetupExisted: Boolean;
         WasApprovalAdministrator: Boolean;
+        SetupSnapshotTaken: Boolean;
+        TemplateExisted: Boolean;
+        SetupExisted: Boolean;
+        CategoryExisted: Boolean;
+        SubcategoryExisted: Boolean;
+        AccountExisted: Boolean;
+        NoSeriesExisted: Boolean;
+        FingerprintPartTok: Label '%1=%2;', Locked = true;
+        ThreeValuesTok: Label '%1/%2/%3', Locked = true;
+        FiveValuesTok: Label '%1/%2/%3/%4/%5', Locked = true;
+        SixValuesTok: Label '%1/%2/%3/%4/%5/%6', Locked = true;
         SnapshotLineTok: Label '%1|%2|%3|%4|%5|%6|%7|%8;', Locked = true;
         ForcedFailureErr: Label 'Forced failure after the Approval Administrator grant.', Locked = true;
 
@@ -87,7 +104,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         Clear(GuardedCreateResponse);
     end;
 
-    /// <summary>Restores the caller's User Setup and removes the fixture-owned approvals and batch lines; safe after any failure.</summary>
+    /// <summary>Restores the caller's User Setup, removes the fixture-owned approvals and lines and returns the XJ7 setup rows to their state before Initialize; safe after any failure.</summary>
     procedure CleanupOwnedRows()
     var
         EntryNo: Integer;
@@ -98,6 +115,191 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
             DeleteOpenApproval(EntryNo);
         Clear(OwnedApprovalEntryNos);
         DeleteBatchLines();
+        RestoreSetupRows();
+    end;
+
+    /// <summary>Describes every XJ7 setup row Initialize creates or changes, so a test can compare the state before and after cleanup.</summary>
+    procedure SetupFingerprint() Fingerprint: Text
+    var
+        JournalLine: Record "Sustainability Jnl. Line";
+        Batch: Record "Sustainability Jnl. Batch";
+        JournalTemplate: Record "Sustainability Jnl. Template";
+        Account: Record "Sustainability Account";
+        Category: Record "Sustain. Account Category";
+        Subcategory: Record "Sustain. Account Subcategory";
+        Setup: Record "Sustainability Setup";
+        NoSeries: Record "No. Series";
+        NoSeriesLine: Record "No. Series Line";
+    begin
+        Fingerprint += StrSubstNo(FingerprintPartTok, 'template', JournalTemplate.Get('XJ7'));
+        Fingerprint += StrSubstNo(FingerprintPartTok, 'setup', Setup.Get());
+        if Category.Get('XJ7') then
+            Fingerprint += StrSubstNo(FingerprintPartTok, 'category', StrSubstNo(FiveValuesTok, Category."Emission Scope", Category."Calculation Foundation", Category.CO2, Category.CH4, Category.N2O))
+        else
+            Fingerprint += StrSubstNo(FingerprintPartTok, 'category', false);
+        if Subcategory.Get('XJ7', 'XJ7') then
+            Fingerprint += StrSubstNo(FingerprintPartTok, 'subcategory', StrSubstNo(ThreeValuesTok, Subcategory."Emission Factor CO2", Subcategory."Emission Factor CH4", Subcategory."Emission Factor N2O"))
+        else
+            Fingerprint += StrSubstNo(FingerprintPartTok, 'subcategory', false);
+        if Account.Get('XJ7') then
+            Fingerprint += StrSubstNo(FingerprintPartTok, 'account', StrSubstNo(SixValuesTok, Account.Name, Account.Category, Account.Subcategory, Account.Blocked, Account."Direct Posting", Account."Account Type"))
+        else
+            Fingerprint += StrSubstNo(FingerprintPartTok, 'account', false);
+        Fingerprint += StrSubstNo(FingerprintPartTok, 'noSeries', NoSeries.Get('XJ7'));
+        NoSeriesLine.SetRange("Series Code", 'XJ7');
+        if NoSeriesLine.FindSet() then
+            repeat
+                Fingerprint += StrSubstNo(FingerprintPartTok, 'noSeriesLine', StrSubstNo(ThreeValuesTok, NoSeriesLine."Line No.", NoSeriesLine."Starting No.", NoSeriesLine."Ending No."));
+            until NoSeriesLine.Next() = 0;
+        Batch.SetRange("Journal Template Name", 'XJ7');
+        Fingerprint += StrSubstNo(FingerprintPartTok, 'batches', Batch.Count());
+        JournalLine.SetRange("Journal Template Name", 'XJ7');
+        Fingerprint += StrSubstNo(FingerprintPartTok, 'lines', JournalLine.Count());
+    end;
+
+    local procedure SnapshotSetupRows()
+    var
+        JournalLine: Record "Sustainability Jnl. Line";
+        Batch: Record "Sustainability Jnl. Batch";
+        JournalTemplate: Record "Sustainability Jnl. Template";
+        Account: Record "Sustainability Account";
+        Category: Record "Sustain. Account Category";
+        Subcategory: Record "Sustain. Account Subcategory";
+        Setup: Record "Sustainability Setup";
+        NoSeries: Record "No. Series";
+        NoSeriesLine: Record "No. Series Line";
+    begin
+        // Taken once per cleanup cycle, so rows created by an earlier Initialize of the same cycle are never mistaken for pre-existing ones.
+        if SetupSnapshotTaken then
+            exit;
+        TempSavedCategory.DeleteAll();
+        TempSavedSubcategory.DeleteAll();
+        TempSavedAccount.DeleteAll();
+        TempSavedNoSeriesLine.DeleteAll();
+        TempSavedBatch.DeleteAll();
+        TempSavedJournalLine.DeleteAll();
+        TemplateExisted := JournalTemplate.Get('XJ7');
+        SetupExisted := Setup.Get();
+        NoSeriesExisted := NoSeries.Get('XJ7');
+        CategoryExisted := Category.Get('XJ7');
+        if CategoryExisted then begin
+            TempSavedCategory := Category;
+            TempSavedCategory.Insert();
+        end;
+        SubcategoryExisted := Subcategory.Get('XJ7', 'XJ7');
+        if SubcategoryExisted then begin
+            TempSavedSubcategory := Subcategory;
+            TempSavedSubcategory.Insert();
+        end;
+        AccountExisted := Account.Get('XJ7');
+        if AccountExisted then begin
+            TempSavedAccount := Account;
+            TempSavedAccount.Insert();
+        end;
+        NoSeriesLine.SetRange("Series Code", 'XJ7');
+        if NoSeriesLine.FindSet() then
+            repeat
+                TempSavedNoSeriesLine := NoSeriesLine;
+                TempSavedNoSeriesLine.Insert();
+            until NoSeriesLine.Next() = 0;
+        Batch.SetRange("Journal Template Name", 'XJ7');
+        if Batch.FindSet() then
+            repeat
+                TempSavedBatch := Batch;
+                TempSavedBatch.Insert();
+            until Batch.Next() = 0;
+        JournalLine.SetRange("Journal Template Name", 'XJ7');
+        if JournalLine.FindSet() then
+            repeat
+                TempSavedJournalLine := JournalLine;
+                TempSavedJournalLine.Insert();
+            until JournalLine.Next() = 0;
+        SetupSnapshotTaken := true;
+    end;
+
+    local procedure RestoreSetupRows()
+    var
+        JournalLine: Record "Sustainability Jnl. Line";
+        Batch: Record "Sustainability Jnl. Batch";
+        JournalTemplate: Record "Sustainability Jnl. Template";
+        Account: Record "Sustainability Account";
+        Category: Record "Sustain. Account Category";
+        Subcategory: Record "Sustain. Account Subcategory";
+        Setup: Record "Sustainability Setup";
+        NoSeries: Record "No. Series";
+        NoSeriesLine: Record "No. Series Line";
+    begin
+        // Removes the rows Initialize created and puts back the pre-existing rows it deleted or changed, without triggers.
+        if not SetupSnapshotTaken then
+            exit;
+        SetupSnapshotTaken := false;
+        JournalLine.SetRange("Journal Template Name", 'XJ7');
+        JournalLine.DeleteAll();
+        if TempSavedJournalLine.FindSet() then
+            repeat
+                JournalLine := TempSavedJournalLine;
+                JournalLine.Insert();
+            until TempSavedJournalLine.Next() = 0;
+        Batch.SetRange("Journal Template Name", 'XJ7');
+        Batch.DeleteAll();
+        if TempSavedBatch.FindSet() then
+            repeat
+                Batch := TempSavedBatch;
+                Batch.Insert();
+            until TempSavedBatch.Next() = 0;
+        if not TemplateExisted then
+            if JournalTemplate.Get('XJ7') then
+                JournalTemplate.Delete();
+        if AccountExisted then begin
+            // Initialize changes only these fields of a pre-existing account.
+            TempSavedAccount.FindFirst();
+            Account.Get('XJ7');
+            Account.Name := TempSavedAccount.Name;
+            Account.Category := TempSavedAccount.Category;
+            Account.Subcategory := TempSavedAccount.Subcategory;
+            Account.Blocked := TempSavedAccount.Blocked;
+            Account."Direct Posting" := TempSavedAccount."Direct Posting";
+            Account."Account Type" := TempSavedAccount."Account Type";
+            Account.Modify();
+        end else
+            if Account.Get('XJ7') then
+                Account.Delete();
+        if SubcategoryExisted then begin
+            TempSavedSubcategory.FindFirst();
+            Subcategory.Get('XJ7', 'XJ7');
+            Subcategory."Emission Factor CO2" := TempSavedSubcategory."Emission Factor CO2";
+            Subcategory."Emission Factor CH4" := TempSavedSubcategory."Emission Factor CH4";
+            Subcategory."Emission Factor N2O" := TempSavedSubcategory."Emission Factor N2O";
+            Subcategory.Modify();
+        end else
+            if Subcategory.Get('XJ7', 'XJ7') then
+                Subcategory.Delete();
+        if CategoryExisted then begin
+            TempSavedCategory.FindFirst();
+            Category.Get('XJ7');
+            Category."Emission Scope" := TempSavedCategory."Emission Scope";
+            Category."Calculation Foundation" := TempSavedCategory."Calculation Foundation";
+            Category.CO2 := TempSavedCategory.CO2;
+            Category.CH4 := TempSavedCategory.CH4;
+            Category.N2O := TempSavedCategory.N2O;
+            Category.Modify();
+        end else
+            if Category.Get('XJ7') then
+                Category.Delete();
+        NoSeriesLine.SetRange("Series Code", 'XJ7');
+        NoSeriesLine.DeleteAll();
+        if TempSavedNoSeriesLine.FindSet() then
+            repeat
+                NoSeriesLine := TempSavedNoSeriesLine;
+                NoSeriesLine.Insert();
+            until TempSavedNoSeriesLine.Next() = 0;
+        if not NoSeriesExisted then
+            if NoSeries.Get('XJ7') then
+                NoSeries.Delete();
+        if not SetupExisted then
+            if Setup.Get() then
+                Setup.Delete();
+        Commit();
     end;
 
     /// <summary>Asserts no fixture-owned approval entries or target batch lines remain.</summary>
@@ -167,6 +369,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         NoSeries: Record "No. Series";
         NoSeriesLine: Record "No. Series Line";
     begin
+        SnapshotSetupRows();
         JournalLine.SetRange("Journal Template Name", 'XJ7');
         JournalLine.DeleteAll();
         Batch.SetRange("Journal Template Name", 'XJ7');

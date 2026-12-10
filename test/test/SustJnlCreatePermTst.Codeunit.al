@@ -108,6 +108,7 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
     var
         UserSetup: Record "User Setup";
         ErrorText: Text;
+        SetupBefore: Text;
         UserSetupExistedBefore: Boolean;
         WasApprovalAdministratorBefore: Boolean;
         Succeeded: Boolean;
@@ -118,6 +119,7 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
         LowerPermissions.SetOutsideO365Scope();
         UserSetupExistedBefore := UserSetup.Get(UserId());
         WasApprovalAdministratorBefore := UserSetupExistedBefore and UserSetup."Approval Administrator";
+        SetupBefore := Fixture.SetupFingerprint();
         Fixture.Initialize();
         Fixture.SetScenario(true, 1033, true);
 
@@ -127,7 +129,7 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
             ErrorText := GetLastErrorText();
         Fixture.CleanupOwnedRows();
 
-        // [THEN] The original error surfaced, User Setup is as found and no fixture-owned approval or line remains.
+        // [THEN] The original error surfaced, User Setup is as found, no fixture-owned approval or line remains and the XJ7 setup rows are as found.
         Assert.IsFalse(Succeeded, 'The forced failure must fail the scenario.');
         Assert.AreEqual('Forced failure after the Approval Administrator grant.', ErrorText, 'The captured error must be the original failure.');
         Assert.AreEqual(1, Fixture.SeedLineCount(), 'The failure must happen after the committed seed.');
@@ -135,6 +137,7 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
         if UserSetupExistedBefore then
             Assert.AreEqual(WasApprovalAdministratorBefore, UserSetup."Approval Administrator", 'Cleanup must restore the Approval Administrator flag.');
         Fixture.AssertNoOwnedRows();
+        Assert.AreEqual(SetupBefore, Fixture.SetupFingerprint(), 'Cleanup must remove the XJ7 setup rows this run created and restore the ones it changed.');
     end;
 
     local procedure VerifyPermission(FullAccess: Boolean; LanguageId: Integer)
@@ -177,6 +180,7 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
             Fixture.AssertText(Response, 'code', 'PermissionDenied');
             Fixture.AssertNoLines();
         end;
+        Fixture.CleanupOwnedRows();
     end;
 
     local procedure VerifyApprovalRollback(LanguageId: Integer)
