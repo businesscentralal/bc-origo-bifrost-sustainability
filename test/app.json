@@ -2,7 +2,7 @@
   "id": "09e9f1ab-c3c7-40c8-a4c0-674daa06f066",
   "name": "Bifrost Sustainability - Tests",
   "publisher": "Origo",
-  "version": "29.0.1.0",
+  "version": "29.0.2.0",
   "brief": "Bifrost Sustainability - Tests",
   "description": "Tests for Bifrost Sustainability.",
   "privacyStatement": "https://www.origo.is/um-origo/stefnur/personuverndarstefna",
@@ -27,7 +27,7 @@
       "id": "4610dc38-9c6c-43da-bd9f-b6954d74694a",
       "name": "Bifrost Sustainability",
       "publisher": "Origo",
-      "version": "29.0.1.0"
+      "version": "29.0.2.0"
     },
     {
       "id": "5d86850b-0d76-4eca-bd7b-951ad998e997",
