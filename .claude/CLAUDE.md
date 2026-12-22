@@ -144,7 +144,7 @@ Repository: bc-origo-bifrost-sustainability
 Default branch: main
 
 ## Dependencies
-- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.22.0 since #33 for the Help.Apps.Get status event; 28.0.19.0 added the public field-read policy facade required by issue #12)
+- Bifrost Foundation (`7505e808-6e52-4b96-a328-82573391297a`, 28.0.26.0 since #52 for the `HttpRequired` overload of `App Registry ori`.AddApp; 28.0.22.0 added the Help.Apps.Get status event (#33); 28.0.19.0 added the public field-read policy facade required by issue #12)
 - Sustainability (Microsoft, `b3780cd9-f8f8-4a83-a4d5-0c2ad87b28af`, 29.0.0.0)
 
 ## Naming Rules

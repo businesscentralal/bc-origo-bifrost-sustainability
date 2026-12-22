@@ -40,6 +40,23 @@ codeunit 98000 "Sust Scaffold Tst ori"
         Assert.IsTrue(TempApps.Get(AppUnderTestId), 'Bifrost Sustainability should register itself with the Bifrost application registry.');
         Assert.AreEqual(AppNameTok, TempApps."App Name", 'The registry should carry the app display name.');
         Assert.AreEqual(0, TempApps."Setup Page Id", 'This app has no setup page of its own.');
+        Assert.IsFalse(TempApps."Http Required", 'This app makes no outbound HTTP calls of its own.');
+    end;
+
+    /// <summary>The registry marks the app as not needing outbound HTTP in English.</summary>
+    [Test]
+    procedure Scenario_AC02_AC03_HttpNotRequiredEnglish()
+    begin
+        // [SCENARIO] #52: the setup wizard must not wait for outbound HTTP on this app.
+        VerifyHttpNotRequired(1033);
+    end;
+
+    /// <summary>The registry marks the app as not needing outbound HTTP in Icelandic.</summary>
+    [Test]
+    procedure Scenario_AC02_AC03_HttpNotRequiredIcelandic()
+    begin
+        // [SCENARIO] #52: the setup wizard must not wait for outbound HTTP on this app.
+        VerifyHttpNotRequired(1039);
     end;
 
     /// <summary>Rebuilding the registry retains exactly one entry for this app.</summary>
@@ -77,6 +94,28 @@ codeunit 98000 "Sust Scaffold Tst ori"
     begin
         // [SCENARIO] Scaffold: registration preserves the licence-administrator boundary.
         VerifySetupAccess(1039);
+    end;
+
+    local procedure VerifyHttpNotRequired(LanguageId: Integer)
+    var
+        TempApps: Record "Registered App ori" temporary;
+        AppRegistry: Codeunit "App Registry ori";
+        PreviousLanguage: Integer;
+        IsRegistered: Boolean;
+    begin
+        // [GIVEN] The module id of the app under test and the session language
+        Initialize();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+
+        // [WHEN] Foundation builds the registry that the setup wizard reads
+        AppRegistry.GetApps(TempApps);
+        IsRegistered := TempApps.Get(AppUnderTestId);
+        GlobalLanguage(PreviousLanguage);
+
+        // [THEN] The app is registered without a need for outbound HTTP
+        Assert.IsTrue(IsRegistered, 'Bifrost Sustainability should register itself with the Bifrost application registry.');
+        Assert.IsFalse(TempApps."Http Required", 'This app makes no outbound HTTP calls of its own.');
     end;
 
     local procedure VerifySetupAccess(LanguageId: Integer)
