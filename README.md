@@ -97,6 +97,15 @@ The type does not grant permission to post journals.
 
 ### Create journal lines
 
+`Journal.Create` checks the complete request before creating a batch, lines or dimension sets.
+Missing required values and omitted, null or empty `lines` return `MissingParameter`.
+Wrong JSON shapes and failed date, decimal or boolean conversions return `InvalidParameterFormat`;
+text beyond the documented maximum returns `InvalidParameter`. Each input refusal includes
+`parameter` (for example `lines[1].postingDate`), `received`, `expected` and a translated `nextStep`
+confirming that no lines were created. Dates use `YYYY-MM-DD`, decimal numbers use a point, and
+`createBatch` uses `true` or `false`; previously accepted convertible values remain accepted.
+Native Business Central validation errors retain `BusinessCentralError` with parameter `lines`.
+
 ```json
 {"type":"Sustainability.Journal.Create","data":{"templateName":"GENERAL","batchName":"DEFAULT","lines":[{"postingDate":"2026-01-15","documentNo":"SUST0001","accountNo":"1000","emissionCO2":10}]}}
 ```
