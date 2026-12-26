@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Sustainability.Test;
 
+using Microsoft.Foundation.NoSeries;
 using Microsoft.Foundation.UOM;
 using Microsoft.Sustainability.Account;
 using Microsoft.Sustainability.Journal;
@@ -97,6 +98,97 @@ codeunit 98045 "Sust Journal Check Tst ori"
             Assert.IsTrue(FirstFound and SecondFound, 'Errors must identify both source lines.');
             Line.Get(TemplateName, BatchName, 10000);
             Assert.AreEqual(0D, Line."Posting Date", 'Validation must not repair lines.');
+        end;
+        GlobalLanguage(1033);
+    end;
+
+    /// <summary>#54 AC1/AC3/AC4: a batch with lines and no number series is not ready; it is ready once the series is set, and no number is used.</summary>
+    [Test]
+    procedure Scenario_54_AC1_AC3_AC4_MissingSeries()
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+        Line: Record "Sustainability Jnl. Line";
+        Ledger: Record "Sustainability Ledger Entry";
+        Response: JsonObject;
+        Token: JsonToken;
+        BatchModifiedAt: DateTime;
+        LineModifiedAt: DateTime;
+        LedgerCount: Integer;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Languages() do begin
+            Initialize(LanguageId);
+            Seed();
+            // [GIVEN] A valid line in a batch without a number series.
+            SetBatchSeries('');
+            Batch.Get(TemplateName, BatchName);
+            BatchModifiedAt := Batch.SystemModifiedAt;
+            Line.Get(TemplateName, BatchName, 10000);
+            LineModifiedAt := Line.SystemModifiedAt;
+            LedgerCount := Ledger.Count();
+            // [WHEN] The batch is checked by a user with read rights only.
+            LowerPermissions.SetExactPermissionSet('D365 READ');
+            LowerPermissions.AddPermissionSet('BIFROST Read ori');
+            Response := Dispatch(Request());
+            LowerPermissions.SetOutsideO365Scope();
+            // [THEN] One batch-level entry and a next step; nothing has changed.
+            AssertReady(Response, false, 1);
+            AssertMissingSeriesEntry(Response, 1);
+            Batch.Get(TemplateName, BatchName);
+            Assert.AreEqual('', Batch."No Series", 'Check must not set the series.');
+            Assert.AreEqual(BatchModifiedAt, Batch.SystemModifiedAt, 'Check must not modify the batch.');
+            Line.Get(TemplateName, BatchName, 10000);
+            Assert.AreEqual(LineModifiedAt, Line.SystemModifiedAt, 'Check must not modify the line.');
+            Assert.AreEqual(LedgerCount, Ledger.Count(), 'Check must not post ledger entries.');
+            // [WHEN] The series is set, [THEN] the same batch is ready, without a next step or a used number.
+            SetBatchSeries(TemplateName);
+            Response := Dispatch(Request());
+            AssertReady(Response, true, 1);
+            Response.Get('journalErrors', Token);
+            Assert.AreEqual(0, Token.AsArray().Count(), 'A batch with a series has no errors.');
+            Assert.IsFalse(Response.Contains('nextStep'), 'A ready batch keeps its previous answer.');
+            Assert.AreEqual('', LastNoUsed(), 'Check must not use a number.');
+        end;
+        GlobalLanguage(1033);
+    end;
+
+    /// <summary>#54: the missing series is reported together with line errors, and an empty batch keeps its single message.</summary>
+    [Test]
+    procedure Scenario_54_AC1_MissingSeriesCombined()
+    var
+        Line: Record "Sustainability Jnl. Line";
+        Response: JsonObject;
+        Token: JsonToken;
+        LineErrors: Integer;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Languages() do begin
+            Initialize(LanguageId);
+            Seed();
+            // [GIVEN] An invalid line; with a series only the line errors are returned, without a next step.
+            Line.Get(TemplateName, BatchName, 10000);
+            Line."Posting Date" := 0D;
+            Line.Modify();
+            Response := Dispatch(Request());
+            AssertReady(Response, false, 1);
+            Assert.IsFalse(Response.Contains('nextStep'), 'Line errors alone keep the previous answer.');
+            Response.Get('journalErrors', Token);
+            LineErrors := Token.AsArray().Count();
+            Assert.IsTrue(LineErrors > 0, 'The invalid line must be reported.');
+            // [WHEN] The series is missing too, [THEN] one entry is added to them.
+            SetBatchSeries('');
+            Response := Dispatch(Request());
+            AssertReady(Response, false, 1);
+            AssertMissingSeriesEntry(Response, LineErrors + 1);
+            // [WHEN] The batch is empty, [THEN] only the "no lines" message is returned.
+            Line.Delete();
+            Response := Dispatch(Request());
+            AssertReady(Response, false, 0);
+            Response.Get('journalErrors', Token);
+            Assert.AreEqual(1, Token.AsArray().Count(), 'An empty batch has exactly one message.');
+            Token.AsArray().Get(0, Token);
+            AssertText(Token.AsObject(), 'fieldName', '');
+            Assert.IsFalse(Response.Contains('nextStep'), 'An empty batch keeps its previous answer.');
         end;
         GlobalLanguage(1033);
     end;
@@ -325,6 +417,45 @@ codeunit 98045 "Sust Journal Check Tst ori"
         AccountNo := 'XCHECK';
     end;
 
+    local procedure SetBatchSeries(SeriesCode: Code[20])
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+    begin
+        Batch.Get(TemplateName, BatchName);
+        Batch."No Series" := SeriesCode;
+        Batch.Modify();
+        Commit();
+    end;
+
+    local procedure AssertMissingSeriesEntry(Response: JsonObject; ExpectedEntries: Integer)
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+        Token: JsonToken;
+        Row: JsonToken;
+        Next: JsonToken;
+    begin
+        Assert.IsTrue(Response.Get('journalErrors', Token), 'The journal errors must be returned.');
+        Assert.AreEqual(ExpectedEntries, Token.AsArray().Count(), 'Unexpected number of journal errors.');
+        Token.AsArray().Get(0, Row);
+        AssertText(Row.AsObject(), 'lineNo', '0');
+        AssertText(Row.AsObject(), 'fieldName', Batch.FieldCaption("No Series"));
+        if GlobalLanguage() = 1039 then
+            AssertText(Row.AsObject(), 'message', StrSubstNo('Keyrsla sjálfbærnibókar %1/%2 hefur enga númeraröð og því er ekki hægt að bóka hana.', TemplateName, BatchName))
+        else
+            AssertText(Row.AsObject(), 'message', StrSubstNo('Sustainability journal batch %1/%2 has no number series, so it cannot be posted.', TemplateName, BatchName));
+        Assert.IsTrue(Response.Get('nextStep', Next), 'A missing series needs a next step.');
+        Assert.IsTrue(Next.AsValue().AsText().Contains(TemplateName + '/' + BatchName), 'The next step must name the batch.');
+        Assert.IsTrue(Next.AsValue().AsText().Contains('Data.Records.Set'), 'The next step must say how to set the series.');
+    end;
+
+    local procedure LastNoUsed(): Code[20]
+    var
+        SeriesLine: Record "No. Series Line";
+    begin
+        SeriesLine.Get(TemplateName, 10000);
+        exit(SeriesLine."Last No. Used");
+    end;
+
     local procedure Languages() Result: List of [Integer]
     begin
         Result.Add(1033);
@@ -341,6 +472,8 @@ codeunit 98045 "Sust Journal Check Tst ori"
         Batch: Record "Sustainability Jnl. Batch";
         Line: Record "Sustainability Jnl. Line";
         UOM: Record "Unit of Measure";
+        NoSeries: Record "No. Series";
+        SeriesLine: Record "No. Series Line";
     begin
         if not Setup.Get() then
             Setup.Insert();
@@ -373,6 +506,19 @@ codeunit 98045 "Sust Journal Check Tst ori"
             Account."Direct Posting" := true;
             Account.Insert();
         end;
+        if not NoSeries.Get(TemplateName) then begin
+            NoSeries.Code := TemplateName;
+            NoSeries."Default Nos." := true;
+            NoSeries."Manual Nos." := true;
+            NoSeries.Insert();
+            SeriesLine."Series Code" := TemplateName;
+            SeriesLine."Line No." := 10000;
+            SeriesLine."Starting No." := 'XCHECK-001';
+            SeriesLine."Ending No." := 'XCHECK-999';
+            SeriesLine."Increment-by No." := 1;
+            SeriesLine.Open := true;
+            SeriesLine.Insert();
+        end;
         if not JournalTemplate.Get(TemplateName) then begin
             JournalTemplate.Name := TemplateName;
             JournalTemplate.Insert();
@@ -382,6 +528,8 @@ codeunit 98045 "Sust Journal Check Tst ori"
             Batch.Name := BatchName;
             Batch.Insert();
         end;
+        Batch."No Series" := TemplateName;
+        Batch.Modify();
         Line.SetRange("Journal Template Name", TemplateName);
         Line.SetRange("Journal Batch Name", BatchName);
         Line.DeleteAll();

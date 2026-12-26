@@ -68,6 +68,8 @@ ledger entries remain unchanged. The engine processes a temporary copy of the jo
 open-approval check runs before preview stops at line deletion, so Read users need no journal delete right. The response carries `rollback: true`. No page or action is added.
 
 Unknown batches return `RecordNotFound`; invalid or empty journals return `PreconditionFailed`.
+A batch with lines but no number series is also `PreconditionFailed`: `journalErrors` has one entry for the
+batch (`lineNo` 0, the No. Series field) and `nextStep` says how to set the series.
 Validation failures include `journalErrors` with `lineNo`, `fieldName` and `message`, using the
 standard journal check. Other posting errors return the Business Central message. All refusals
 carry `status: Error` and an error entry with `code`, `when` and `fix`. Unknown request keys are refused.
@@ -100,6 +102,8 @@ The type does not grant permission to post journals.
 ```
 
 The template must exist. `createBatch: true` creates a missing batch; otherwise the batch must exist too.
+The new batch has no number series. Set one on it (for example with `Data.Records.Set`) before you preview or post;
+`Sustainability.Journal.Check` reports a batch without one.
 Each line requires `postingDate` and `accountNo`. `documentNo` defaults from the batch number series.
 Supply either manual `emissionCO2`, `emissionCH4`, `emissionN2O`, or formula inputs `fuelOrElectricity`,
 `distance`, `customAmount`, `installationMultiplier`, `timeFactor`. Native account/category/subcategory
@@ -125,7 +129,7 @@ can still run it, subject to permissions and native validation.
 {"type":"Sustainability.Journal.Check","data":{"templateName":"GENERAL","batchName":"DEFAULT"}}
 ```
 
-Returns `status: Success`, `ready`, `lineCount`, and `journalErrors` containing `lineNo`, `fieldName`, and `message` from Microsoft's standard journal check. Empty batches return `ready: false`, zero lines and one explanatory message. Invalid lines also return `ready: false` with all collected errors. The check never posts or changes journal data; its transaction always rolls back and rejects explicit commits.
+Returns `status: Success`, `ready`, `lineCount`, and `journalErrors` containing `lineNo`, `fieldName`, and `message` from Microsoft's standard journal check. Empty batches return `ready: false`, zero lines and one explanatory message. Invalid lines also return `ready: false` with all collected errors. A batch with lines but no number series returns `ready: false` with one extra entry for the batch (`lineNo` 0, the No. Series field) and a `nextStep`, because posting needs the series. Other number series faults, such as a series that does not exist, are still reported by `Sustainability.Journal.PreviewPost`. The check never posts or changes journal data; its transaction always rolls back and rejects explicit commits.
 
 Unknown templates or batches return `RecordNotFound` with the requested codes and a corrective next step (the story's BatchNotFound reason). Unknown keys and invalid input are refused. Both names must be strings of 1–10 characters. Assign `BIFROST SustRead ori` and the required Business Central read permissions; a user lacking the capability receives `PermissionDenied` and cannot discover the type.
 

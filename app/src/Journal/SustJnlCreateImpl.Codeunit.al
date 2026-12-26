@@ -391,7 +391,7 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         LinesParameter: JsonObject;
         P0Lbl: Label 'Existing journal template, maximum 10 characters.', Comment = 'is-IS=Fyrirliggjandi bókarsniðmát, mest 10 stafir.';
         P1Lbl: Label 'Journal batch, maximum 10 characters.', Comment = 'is-IS=Bókarkeyrsla, mest 10 stafir.';
-        P2Lbl: Label 'Create a missing batch under the existing template. Defaults to false.', Comment = 'is-IS=Stofna keyrslu sem vantar undir fyrirliggjandi sniðmáti. Sjálfgefið false.';
+        P2Lbl: Label 'Create a missing batch under the existing template. Defaults to false. The new batch has no number series; set one on it before preview or posting.', Locked = true;
         P3Lbl: Label 'Nonempty array of lines. The complete request succeeds or rolls back.', Comment = 'is-IS=Listi lína sem má ekki vera tómur. Öll beiðnin tekst eða er afturkölluð.';
         P4Lbl: Label 'Posting date in YYYY-MM-DD format.', Comment = 'is-IS=Bókunardagur á sniðinu YYYY-MM-DD.';
         P5Lbl: Label 'Document number, maximum 20 characters. Defaults from the batch number series at the posting date. Required when there is no series.', Comment = 'is-IS=Skjalanúmer, mest 20 stafir. Sjálfgefið úr númeraröð keyrslu á bókunardegi. Skylda ef engin númeraröð er til.';
