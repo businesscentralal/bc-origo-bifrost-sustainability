@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Sustainability.Test;
 
+using Microsoft.Foundation.Address;
 using Microsoft.Sustainability.Ledger;
 using Microsoft.Sustainability.Scorecard;
 using Microsoft.Sustainability.Setup;
@@ -190,6 +191,182 @@ codeunit 98035 "Sust Goal Set Tst ori"
         Response := Invoke(StrSubstNo('{"scorecardNo":"%1","goals":[{"no":"G1","targetC02":1}]}', ScorecardNo), 0);
         AssertRefusal(Response, 'UnknownParameter');
         Assert.IsFalse(Scorecard.Get(ScorecardNo), 'A refusal must not create the scorecard.');
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    /// <summary>A start date without baseline dates is MissingParameter on the first blank baseline date, and nothing is created.</summary>
+    [Test]
+    procedure Scenario_56_MissingBaselineDates_Refused()
+    begin
+        VerifyMissingDate('"startDate":"2030-01-01","endDate":"2030-12-31"', 'baselineStartDate', 'baselineEndDate', 1033);
+        VerifyMissingDate('"startDate":"2030-01-01","endDate":"2030-12-31"', 'baselineStartDate', 'baselineEndDate', 1039);
+        VerifyMissingDate('"startDate":"2030-01-01","baselineStartDate":"2024-01-01"', 'baselineEndDate', 'baselineEndDate', 1033);
+        VerifyMissingDate('"startDate":"2030-01-01","baselineStartDate":"","baselineEndDate":"2024-12-31"', 'baselineStartDate', 'baselineEndDate', 1039);
+        VerifyMissingDate('"startDate":"2030-01-01","baselineStartDate":"2024-01-01","baselineEndDate":null', 'baselineEndDate', 'baselineEndDate', 1033);
+    end;
+
+    /// <summary>An end date without a start date is MissingParameter on startDate.</summary>
+    [Test]
+    procedure Scenario_56_EndDateWithoutStartDate_Refused()
+    begin
+        VerifyMissingDate('"endDate":"2030-12-31"', 'startDate', 'startDate', 1033);
+        VerifyMissingDate('"endDate":"2030-12-31","startDate":null,"baselineStartDate":"2024-01-01","baselineEndDate":"2024-12-31"', 'startDate', 'startDate', 1039);
+    end;
+
+    /// <summary>The path follows the goal's position; a later invalid goal leaves no scorecard change and no earlier goal.</summary>
+    [Test]
+    procedure Scenario_56_LaterGoalRefused_WholeRequestRolledBack()
+    begin
+        VerifyLaterGoalRefused('"startDate":"2030-01-01"', 'MissingParameter', 'goals[1].baselineStartDate', 1033);
+        VerifyLaterGoalRefused('"startDate":"2030-01-01"', 'MissingParameter', 'goals[1].baselineStartDate', 1039);
+        VerifyLaterGoalRefused('"countryRegionCode":"X56NONE"', 'InvalidParameter', 'goals[1].countryRegionCode', 1033);
+        VerifyLaterGoalRefused('"countryRegionCode":"X56NONE"', 'InvalidParameter', 'goals[1].countryRegionCode', 1039);
+    end;
+
+    /// <summary>An existing country/region is accepted and an empty code clears it.</summary>
+    [Test]
+    procedure Scenario_56_ExistingAndEmptyCountry_Accepted()
+    var
+        CountryRegion: Record "Country/Region";
+        Goal: Record "Sustainability Goal";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        CountryRegion.FindFirst();
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","goals":[{"no":"G1","countryRegionCode":"%2"}]}', ScorecardNo, CountryRegion.Code), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Goal.SetRange("Scorecard No.", ScorecardNo);
+        Goal.FindFirst();
+        Assert.AreEqual(CountryRegion.Code, Goal."Country/Region Code", 'Country code');
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","goals":[{"no":"G1","countryRegionCode":""}]}', ScorecardNo), 1039);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Goal.FindFirst();
+        Assert.AreEqual('', Goal."Country/Region Code", 'Cleared country code');
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    /// <summary>Clearing a required baseline date of a stored goal is refused without writes; clearing all four dates is allowed.</summary>
+    [Test]
+    procedure Scenario_56_ClearingDatesOnStoredGoal()
+    var
+        Scorecard: Record "Sustainability Scorecard";
+        Goal: Record "Sustainability Goal";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        Response := Invoke(FullRequest(ScorecardNo, OwnerId, false), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","name":"Must not be saved","goals":[{"no":"G-CO2","targetCO2":1,"baselineStartDate":null}]}', ScorecardNo), 1033);
+        AssertRefusal(Response, 'MissingParameter');
+        Assert.AreEqual('goals[0].baselineStartDate', Response.GetText('parameter'), Serialize(Response));
+        Scorecard.Get(ScorecardNo);
+        Assert.AreEqual('Net zero test', Scorecard.Name, 'The scorecard is unchanged.');
+        Goal.SetRange("Scorecard No.", ScorecardNo);
+        Goal.FindFirst();
+        Assert.AreEqual(500, Goal."Target Value for CO2", 'The target is unchanged.');
+        Assert.AreEqual(DMY2Date(1, 1, 2024), Goal."Baseline Start Date", 'The baseline is unchanged.');
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","goals":[{"no":"G-CO2","startDate":"","endDate":"","baselineStartDate":"","baselineEndDate":""}]}', ScorecardNo), 1039);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Goal.FindFirst();
+        Assert.AreEqual(0D, Goal."Start Date", 'Cleared start date');
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    /// <summary>A target-only update of a goal with a start date and no baseline dates still succeeds.</summary>
+    [Test]
+    procedure Scenario_56_TargetOnlyUpdate_OfOlderGoal_Succeeds()
+    var
+        Goal: Record "Sustainability Goal";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","goals":[{"no":"G1"}]}', ScorecardNo), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Goal.SetRange("Scorecard No.", ScorecardNo);
+        Goal.FindFirst();
+        Goal."Start Date" := DMY2Date(1, 1, 2030);
+        Goal.Modify();
+        Commit();
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","goals":[{"no":"G1","targetCO2":42}]}', ScorecardNo), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Goal.FindFirst();
+        Assert.AreEqual(42, Goal."Target Value for CO2", 'Target');
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    /// <summary>Dates of an earlier entry for the same goal count: the same goal twice in one request still succeeds.</summary>
+    [Test]
+    procedure Scenario_56_SameGoalTwice_Succeeds()
+    var
+        Goal: Record "Sustainability Goal";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","goals":[{"no":"G1","baselineStartDate":"2024-01-01","baselineEndDate":"2024-12-31"},{"no":"g1","startDate":"2030-01-01","endDate":"2030-12-31"}]}', ScorecardNo), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Goal.SetRange("Scorecard No.", ScorecardNo);
+        Assert.AreEqual(1, Goal.Count(), 'One goal');
+        Goal.FindFirst();
+        Assert.AreEqual(DMY2Date(1, 1, 2030), Goal."Start Date", 'Start date');
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    local procedure VerifyMissingDate(DateProperties: Text; ExpectedKey: Text; NextStepKey: Text; LanguageId: Integer)
+    var
+        Scorecard: Record "Sustainability Scorecard";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","goals":[{"no":"G1",%2}]}', ScorecardNo, DateProperties), LanguageId);
+        AssertRefusal(Response, 'MissingParameter');
+        Assert.AreEqual('goals[0].' + ExpectedKey, Response.GetText('parameter'), Serialize(Response));
+        Assert.IsTrue(Response.GetText('error').Contains('goals[0].' + ExpectedKey), Serialize(Response));
+        Assert.IsTrue(Response.GetText('nextStep').Contains(NextStepKey), Serialize(Response));
+        Assert.IsFalse(Scorecard.Get(ScorecardNo), 'A refusal must not create the scorecard.');
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    local procedure VerifyLaterGoalRefused(BadProperties: Text; ExpectedCode: Text; ExpectedParameter: Text; LanguageId: Integer)
+    var
+        Scorecard: Record "Sustainability Scorecard";
+        Goal: Record "Sustainability Goal";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+        RequestText: Text;
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        RequestText := StrSubstNo('{"scorecardNo":"%1","name":"Changed","goals":[{"no":"G1","targetCO2":9},{"no":"G2",%2}]}', ScorecardNo, BadProperties);
+
+        // Create: no scorecard and no first goal remain.
+        Response := Invoke(RequestText, LanguageId);
+        AssertRefusal(Response, ExpectedCode);
+        Assert.AreEqual(ExpectedParameter, Response.GetText('parameter'), Serialize(Response));
+        Assert.AreNotEqual('', Response.GetText('nextStep'), Serialize(Response));
+        Assert.IsFalse(Scorecard.Get(ScorecardNo), 'A refusal must not create the scorecard.');
+        Goal.SetRange("Scorecard No.", ScorecardNo);
+        Assert.IsTrue(Goal.IsEmpty(), 'A refusal must not create a goal.');
+
+        // Update: the stored scorecard and goal keep their values.
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","name":"Original","goals":[{"no":"G1","targetCO2":5}]}', ScorecardNo), LanguageId);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Response := Invoke(RequestText, LanguageId);
+        AssertRefusal(Response, ExpectedCode);
+        Scorecard.Get(ScorecardNo);
+        Assert.AreEqual('Original', Scorecard.Name, 'The scorecard is unchanged.');
+        Assert.AreEqual(1, Goal.Count(), 'No goal is added.');
+        Goal.FindFirst();
+        Assert.AreEqual(5, Goal."Target Value for CO2", 'The first goal is unchanged.');
         Cleanup(ScorecardNo, OwnerId);
     end;
 

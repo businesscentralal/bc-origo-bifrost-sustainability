@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Sustainability;
 
+using Microsoft.Finance.Dimension;
 using Microsoft.Sustainability.Account;
 using Microsoft.Sustainability.Journal;
 using Origo.Bifrost;
@@ -25,6 +26,9 @@ codeunit 70009210 "Sust Account Set Impl ori" implements "Msg Interface ori", "M
         WrongSubcategoryErr: Label 'The subcategory ''%1'' does not belong to the sustainability account category ''%2''.', Comment = '%1 = subcategory code, %2 = category code||is-IS=Undirflokkurinn ''%1'' tilheyrir ekki flokki sjálfbærnireiknings ''%2''.';
         ExistingSubcategoryTxt: Label 'A subcategory of the account''s category.', Comment = 'is-IS=Undirflokkur í flokki reikningsins.';
         AccountInUseErr: Label 'The sustainability account ''%1'' cannot be blocked because open journal lines use it in these batches: %2.', Comment = '%1 = account number, %2 = journal template and batch names||is-IS=Ekki er hægt að loka sjálfbærnireikningnum ''%1'' því að opnar færslubókarlínur nota hann í þessum bunkum: %2.';
+        UnknownDimensionValueErr: Label '''%1'' is not an existing value of global dimension %2 that is open for use.', Comment = '%1 = received value, %2 = global dimension number (1 or 2)||is-IS=''%1'' er ekki til sem opið gildi altæku víddarinnar %2.';
+        ExistingDimensionValueTxt: Label 'The code of an existing value of global dimension %1 that is not blocked.', Comment = '%1 = global dimension number (1 or 2)||is-IS=Kóði fyrirliggjandi gildis altæku víddarinnar %1 sem er ekki lokað.';
+        UseDimensionValueTxt: Label 'Send in %1 the code of an existing value of global dimension %2 that is not blocked, or an empty value to clear it.', Comment = '%1 = parameter name, %2 = global dimension number (1 or 2)||is-IS=Sendu í %1 kóða fyrirliggjandi gildis altæku víddarinnar %2 sem er ekki lokað, eða tómt gildi til að hreinsa það.';
         NoOpenLinesTxt: Label 'No open sustainability journal lines on the account.', Comment = 'is-IS=Engar opnar færslubókarlínur sjálfbærni á reikningnum.';
         InvalidAccountTypeErr: Label 'The parameter ''accountType'' has the invalid value ''%1''.', Comment = '%1 = received value||is-IS=Færibreytan ''accountType'' hefur ógilda gildið ''%1''.';
         AccountTypeValuesTxt: Label 'Posting, Heading, Total, Begin-Total or End-Total.', Comment = 'Values are request tokens||is-IS=Posting, Heading, Total, Begin-Total eða End-Total.';
@@ -134,11 +138,11 @@ codeunit 70009210 "Sust Account Set Impl ori" implements "Msg Interface ori", "M
         ContractMgt: Codeunit "Msg Contract Mgt ori";
     begin
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'Neither data.no nor the subject names the account (refusal MissingParameter). Nothing is written.', 'Send the account number in data.no or as the subject.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Refusal InvalidCategory: the category does not exist, or the subcategory does not belong to the category. Also an accountType outside the allowed set or a value longer than its field. Nothing is written.', 'Use an existing category and one of its subcategories, or a documented value.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'Refusal InvalidCategory: the category does not exist, or the subcategory does not belong to the category. A new or changed globalDimension1Code or globalDimension2Code that is not an existing, unblocked value of that global dimension. Also an accountType outside the allowed set or a value longer than its field. Nothing is written.', 'Use an existing category and one of its subcategories, an existing dimension value that is not blocked, or a documented value.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'directPosting or blocked is not true or false. Nothing is written.', 'Send a JSON boolean.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Refusal AccountInUse: blocked is true while open sustainability journal lines use the account; the message names their template and batch. Nothing is written.', 'Delete or move the open journal lines, then block the account.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller does not hold BIFROST SustFull ori. Nothing is written.', 'Have BIFROST SustFull ori (or Foundation''s Full role) assigned, then call again.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'A Business Central validation error, for example totaling on a Posting account, a dimension value that does not exist or a category change on an account with ledger entries. The error carries Business Central''s message; nothing is saved.', 'Correct the value named by the error and retry.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'A Business Central validation error, for example totaling on a Posting account or a category change on an account with ledger entries. The error carries Business Central''s message; nothing is saved.', 'Correct the value named by the error and retry.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'An unknown request key is warned about, or refused when the task envelope has strict true.', 'Use only declared parameter names.'));
         ContractMgt.AddRetryableWriteError(Errors);
         exit(true);
@@ -311,9 +315,33 @@ codeunit 70009210 "Sust Account Set Impl ori" implements "Msg Interface ori", "M
                     RaiseRefusal("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(WrongSubcategoryErr, SubcategoryCode, CategoryCode), 'subcategory', SubcategoryCode, ExistingSubcategoryTxt, StrSubstNo(CorrectParameterTxt, 'subcategory'));
         end;
 
+        if not SustainabilityAccount.Get(AccountNo) then
+            Clear(SustainabilityAccount);
+        CheckDimensionValue(RequestJson, 'globalDimension1Code', 1, SustainabilityAccount."Global Dimension 1 Code");
+        CheckDimensionValue(RequestJson, 'globalDimension2Code', 2, SustainabilityAccount."Global Dimension 2 Code");
+
         if HasKey(RequestJson, 'blocked') then
             if GetBoolean(RequestJson, 'blocked') then
                 CheckNoOpenJournalLines(AccountNo);
+    end;
+
+    /// <summary>Refuses a changed, non-empty global dimension value that Business Central's table relation would not accept.</summary>
+    local procedure CheckDimensionValue(RequestJson: JsonObject; PropertyName: Text; GlobalDimensionNo: Integer; StoredValue: Code[20])
+    var
+        DimensionValue: Record "Dimension Value";
+        CodeValue: Code[20];
+    begin
+        if not HasKey(RequestJson, PropertyName) then
+            exit;
+        CodeValue := CheckedCode20(GetText(RequestJson, PropertyName), PropertyName);
+        // An empty value clears the dimension, and an unchanged value is not validated again.
+        if (CodeValue = '') or (CodeValue = StoredValue) then
+            exit;
+        DimensionValue.SetRange("Global Dimension No.", GlobalDimensionNo);
+        DimensionValue.SetRange(Code, CodeValue);
+        DimensionValue.SetRange(Blocked, false);
+        if DimensionValue.IsEmpty() then
+            RaiseRefusal("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownDimensionValueErr, CodeValue, GlobalDimensionNo), PropertyName, CodeValue, StrSubstNo(ExistingDimensionValueTxt, GlobalDimensionNo), StrSubstNo(UseDimensionValueTxt, PropertyName, GlobalDimensionNo));
     end;
 
     local procedure CheckNoOpenJournalLines(AccountNo: Code[20])

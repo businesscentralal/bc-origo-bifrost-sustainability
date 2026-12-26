@@ -1,5 +1,6 @@
 namespace Origo.Bifrost.Sustainability;
 
+using Microsoft.Foundation.Address;
 using Microsoft.Sustainability.Scorecard;
 using Origo.Bifrost;
 
@@ -29,6 +30,13 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
         PermissionNextTxt: Label 'Ask an administrator for the Bifrost Sustainability Full role, which Bifrost Full includes.', Comment = 'is-IS=Biddu stjórnanda um hlutverkið Bifrost Sustainability Full sem Bifrost Full inniheldur.';
         MissingScorecardErr: Label 'scorecardNo is required. Nothing was changed.', Comment = 'is-IS=scorecardNo er áskilið. Engu var breytt.';
         MissingGoalNoErr: Label 'Every goal needs a no. Nothing was changed.', Comment = 'is-IS=Hvert markmið þarf no. Engu var breytt.';
+        MissingDateErr: Label 'The request is missing the required parameter %1. Nothing was changed.', Comment = '%1 = request parameter path, is-IS=Beiðnina vantar nauðsynlegu færibreytuna %1. Engu var breytt.';
+        ExpectedDateTxt: Label 'a date as YYYY-MM-DD', Comment = 'is-IS=dagsetning sem ÁÁÁÁ-MM-DD';
+        NeedsStartDateTxt: Label 'Send %1: a goal with an end date also needs a start date.', Comment = '%1 = request parameter path, is-IS=Sendu %1: markmið með lokadagsetningu þarf líka upphafsdagsetningu.';
+        NeedsBaselineTxt: Label 'Send %1: a goal with a start date needs both baselineStartDate and baselineEndDate.', Comment = '%1 = request parameter path, is-IS=Sendu %1: markmið með upphafsdagsetningu þarf bæði baselineStartDate og baselineEndDate.';
+        UnknownCountryErr: Label 'The country/region code ''%1'' in %2 does not exist. Nothing was changed.', Comment = '%1 = received value, %2 = request parameter path, is-IS=Lands-/svæðiskótinn ''%1'' í %2 er ekki til. Engu var breytt.';
+        ExpectedCountryTxt: Label 'the code of an existing country/region', Comment = 'is-IS=kóði fyrirliggjandi lands eða svæðis';
+        FixCountryTxt: Label 'Send in %1 the code of an existing country/region, or an empty value to clear it.', Comment = '%1 = request parameter path, is-IS=Sendu í %1 kóða fyrirliggjandi lands eða svæðis, eða tómt gildi til að hreinsa það.';
         UnknownKeyErr: Label 'Unknown parameter %1. Nothing was changed.', Comment = '%1 = request key, is-IS=Óþekkt viðfang %1. Engu var breytt.';
         InvalidValueErr: Label 'The value of %1 is not valid. Nothing was changed.', Comment = '%1 = request key, is-IS=Gildið í %1 er ekki gilt. Engu var breytt.';
         InvalidPeriodErr: Label 'InvalidPeriod: %1 Nothing was changed.', Comment = '%1 = the period rule that failed, is-IS=InvalidPeriod: %1 Engu var breytt.';
@@ -127,6 +135,7 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
         Goals: JsonArray;
         GoalToken: JsonToken;
         ValueToken: JsonToken;
+        DatedGoals: List of [Text];
         KeyName: Text;
         ScorecardNoText: Text;
         Index: Integer;
@@ -155,13 +164,13 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
             Goals.Get(Index, GoalToken);
             if not GoalToken.IsObject() then
                 exit(RefuseValue(Argument, StrSubstNo(GoalPathTok, Index)));
-            if not CheckGoal(Argument, CopyStr(UpperCase(ScorecardNoText), 1, 20), GoalToken.AsObject(), StrSubstNo(GoalPathTok, Index) + '.') then
+            if not CheckGoal(Argument, CopyStr(UpperCase(ScorecardNoText), 1, 20), GoalToken.AsObject(), StrSubstNo(GoalPathTok, Index) + '.', DatedGoals) then
                 exit(false);
         end;
         exit(true);
     end;
 
-    local procedure CheckGoal(var Argument: Record "Message Argument ori"; ScorecardNo: Code[20]; GoalJson: JsonObject; Prefix: Text): Boolean
+    local procedure CheckGoal(var Argument: Record "Message Argument ori"; ScorecardNo: Code[20]; GoalJson: JsonObject; Prefix: Text; var DatedGoals: List of [Text]): Boolean
     var
         Goal: Record "Sustainability Goal";
         ValueToken: JsonToken;
@@ -207,6 +216,9 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
             if not TryBoolean(ValueToken, BooleanValue) then
                 exit(RefuseValue(Argument, Prefix + 'mainGoal'));
 
+        if not CheckCountry(Argument, GoalJson, Prefix) then
+            exit(false);
+
         // The period rule is checked on the final values: request values over the stored goal.
         if FindGoal(ScorecardNo, GoalJson, Goal) then begin
             StartDate := Goal."Start Date";
@@ -229,7 +241,70 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
         if StartDate <> 0D then
             if ((BaselineEndDate <> 0D) and (BaselineEndDate >= StartDate)) or ((BaselineStartDate <> 0D) and (BaselineStartDate >= StartDate)) then
                 exit(RefusePeriod(Argument, Prefix + 'baselineEndDate', StrSubstNo(BaselineNotBeforeGoalTxt, GoalNoText)));
+
+        // Dates are written only when the entry sends a date key, so only then can a required date be missing.
+        if not SendsDateKey(GoalJson) then
+            exit(true);
+        // The stored goal does not show the dates of an earlier entry for the same goal: Business Central checks that entry.
+        if SeenDatedGoal(DatedGoals, GoalJson) then
+            exit(true);
+        if (StartDate = 0D) and (EndDate <> 0D) then
+            exit(RefuseMissingDate(Argument, Prefix + 'startDate', NeedsStartDateTxt));
+        if StartDate <> 0D then begin
+            if BaselineStartDate = 0D then
+                exit(RefuseMissingDate(Argument, Prefix + 'baselineStartDate', NeedsBaselineTxt));
+            if BaselineEndDate = 0D then
+                exit(RefuseMissingDate(Argument, Prefix + 'baselineEndDate', NeedsBaselineTxt));
+        end;
         exit(true);
+    end;
+
+    local procedure CheckCountry(var Argument: Record "Message Argument ori"; GoalJson: JsonObject; Prefix: Text): Boolean
+    var
+        CountryRegion: Record "Country/Region";
+        CountryCode: Code[10];
+        ParameterPath: Text;
+    begin
+        if not GoalJson.Contains('countryRegionCode') then
+            exit(true);
+        CountryCode := CopyStr(GoalJson.GetText('countryRegionCode'), 1, MaxStrLen(CountryCode));
+        if CountryCode = '' then
+            exit(true);
+        CountryRegion.SetRange(Code, CountryCode);
+        if not CountryRegion.IsEmpty() then
+            exit(true);
+        ParameterPath := Prefix + 'countryRegionCode';
+        Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownCountryErr, CountryCode, ParameterPath), ParameterPath, CountryCode, ExpectedCountryTxt, StrSubstNo(FixCountryTxt, ParameterPath));
+        exit(false);
+    end;
+
+    local procedure SendsDateKey(GoalJson: JsonObject): Boolean
+    begin
+        exit(GoalJson.Contains('startDate') or GoalJson.Contains('endDate') or GoalJson.Contains('baselineStartDate') or GoalJson.Contains('baselineEndDate'));
+    end;
+
+    /// <summary>True when an earlier entry with dates may address the same goal (same no, and no two different line numbers).</summary>
+    local procedure SeenDatedGoal(var DatedGoals: List of [Text]; GoalJson: JsonObject) Seen: Boolean
+    var
+        ValueToken: JsonToken;
+        GoalNo: Text;
+        LineNo: Text;
+        Entry: Text;
+    begin
+        GoalNo := UpperCase(GoalJson.GetText('no')) + '|';
+        if GoalJson.Get('lineNo', ValueToken) then
+            LineNo := Format(ValueToken.AsValue().AsInteger(), 0, 9);
+        foreach Entry in DatedGoals do
+            if Entry.StartsWith(GoalNo) then
+                if (LineNo = '') or (Entry = GoalNo) or (Entry = GoalNo + LineNo) then
+                    Seen := true;
+        DatedGoals.Add(GoalNo + LineNo);
+    end;
+
+    local procedure RefuseMissingDate(var Argument: Record "Message Argument ori"; ParameterPath: Text; NextStep: Text): Boolean
+    begin
+        Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingDateErr, ParameterPath), ParameterPath, '', ExpectedDateTxt, StrSubstNo(NextStep, ParameterPath));
+        exit(false);
     end;
 
     local procedure IsGoalKey(KeyName: Text): Boolean
@@ -394,7 +469,7 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
             Goal.Validate("Target Value for Water Int.", ValueToken.AsValue().AsDecimal());
         if GoalJson.Get('targetWasteIntensity', ValueToken) then
             Goal.Validate("Target Value for Waste Int.", ValueToken.AsValue().AsDecimal());
-        if GoalJson.Contains('startDate') or GoalJson.Contains('endDate') or GoalJson.Contains('baselineStartDate') or GoalJson.Contains('baselineEndDate') then begin
+        if SendsDateKey(GoalJson) then begin
             StartDate := Goal."Start Date";
             EndDate := Goal."End Date";
             BaselineStartDate := Goal."Baseline Start Date";
@@ -565,11 +640,11 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
     var
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'scorecardNo, or the no of a goal, is missing or blank.', 'Send scorecardNo and a no on every goal.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'scorecardNo, or the no of a goal, is missing or blank. Also a goal entry that sends a date and leaves a required date blank: goals[i].startDate when the goal has an end date, goals[i].baselineStartDate or goals[i].baselineEndDate when it has a start date.', 'Send scorecardNo, a no on every goal and the date named in parameter.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'A key that the contract does not list was sent, at the top level or in a goal.', 'Remove or correct the key.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'A value has the wrong type or is too long, or the period is invalid (the message starts with InvalidPeriod): endDate before startDate, baselineEndDate before baselineStartDate, or a baseline period that does not end before the goal period starts.', 'Correct the value or the dates.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'A value has the wrong type or is too long, a countryRegionCode names no existing country/region (parameter goals[i].countryRegionCode), or the period is invalid (the message starts with InvalidPeriod): endDate before startDate, baselineEndDate before baselineStartDate, or a baseline period that does not end before the goal period starts.', 'Correct the value or the dates; use the code of an existing country/region.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller does not have BIFROST SustFull ori.', 'Ask an administrator for the Bifrost Sustainability Full role.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central refused a value, for example an owner that is not a User Setup user marked Sustainability Manager, a second main goal, a start date without baseline dates, an unknown unit of measure, or a missing Sustainability Setup. The translated Business Central message is returned and nothing is changed.', 'Correct the value named in the message and send the request again.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central refused a value, for example an owner that is not a User Setup user marked Sustainability Manager, a second main goal, an unknown unit of measure, or a missing Sustainability Setup. The translated Business Central message is returned and nothing is changed.', 'Correct the value named in the message and send the request again.'));
         exit(true);
     end;
 

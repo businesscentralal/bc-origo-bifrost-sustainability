@@ -86,6 +86,33 @@ codeunit 98026 "Sust Account Set Perm Tst ori"
         Assert.IsTrue(SustainabilityAccount.IsEmpty(), 'A refused call must not create the account.');
     end;
 
+    /// <summary>A Full user under restricted permissions gets the structured dimension refusal, not a permission error.</summary>
+    [Test]
+    procedure Scenario_56_FullUser_UnknownDimensionValue_IsRefused()
+    var
+        Setup: Record "Setup ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        ResponseText: Text;
+        Response: JsonObject;
+    begin
+        LowerPermissions.SetOutsideO365Scope();
+        Setup.InsertIfNotExists();
+        Commit();
+        RequestContent.AddText('{"no":"X56PERM","globalDimension1Code":"X56NOSUCHVALUE"}');
+        LowerPermissions.SetExactPermissionSet('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('Sustainability Read');
+        LowerPermissions.AddPermissionSet('D365 BASIC');
+        Dispatcher.Execute(Enum::"Message Type ori"::"Sustainability.Account.Set", Enum::"Message Version ori"::"1.0", '', 'XSUST', 'application/json', RequestContent, ResponseContent, ResponseContentType, false);
+        LowerPermissions.SetOutsideO365Scope();
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        Assert.AreEqual('InvalidParameter', Response.GetText('code'), ResponseText);
+        Assert.AreEqual('globalDimension1Code', Response.GetText('parameter'), ResponseText);
+    end;
+
     /// <summary>Checks Full visibility under restricted permissions before asserting.</summary>
     [Test]
     procedure Scenario_ACP_FullUser_SeesType()
