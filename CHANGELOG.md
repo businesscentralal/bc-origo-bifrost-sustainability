@@ -1,9 +1,13 @@
 # Changelog
 
+## [29.0.2.0] - Unreleased
+
+### Fixed
+- `Sustainability.Journal.Create` checks request shapes, required values, conversions and text lengths before writes (#55). Input refusals name the zero-based parameter path and include received, expected and a translated next step. Native Business Central validation remains unchanged. Existing objects 70009213 and test codeunit 98040 updated; no new object IDs.
+
 ## [29.0.0.0] - Unreleased
 
 ### Changed
-- `Sustainability.Journal.Create` checks request shapes, required values, conversions and text lengths before writes (#55). Input refusals name the zero-based parameter path and include received, expected and a translated next step. Native Business Central validation remains unchanged. Existing objects 70009213 and test codeunit 98040 updated; no new object IDs.
 - `Sustainability.Journal.Check` reports a journal batch that has lines but no number series (#54): `ready` is false, `journalErrors` has one entry for the batch (`lineNo` 0, the No. Series field), and the new response field `nextStep` says how to set the series. `Sustainability.Journal.PreviewPost` and `Sustainability.Journal.Post` refuse such a batch with `PreconditionFailed`, the same entry and the same next step, before posting starts; they answered `BusinessCentralError` before. An empty batch and other number series faults keep their answers, and `Sustainability.Journal.Create` works as before. No new object IDs.
 - Outbound HTTP registration (#52, core#1986): codeunit 70009200 `Sust Registration ori` registers the app with `HttpRequired` = false, because the app makes no `HttpClient` calls of its own. The Foundation setup wizard then shows the app as "Not needed" and does not wait for Allow HttpClient Requests on it. The Foundation dependency is now 28.0.26.0, the first version with the five-parameter `AddApp`. The pull request build takes Foundation from the latest build of core `main`. Test codeunit 98000 checks the registered value in English and Icelandic. No new object IDs.
 - Runtime Package workflow sync (#49, core#1832): matrix majors below the app application floor are skipped with a step-summary explanation. The workflow is pinned byte-for-byte to core commit `19d3bfc1c7e25133bdf12ae57bc8cb47ff76cf4b`; the workflow replacement is delivered through the gated CI-config host push. No AL changes or new object IDs.
