@@ -294,6 +294,36 @@ codeunit 98050 "Sust Preview Post Tst ori"
         GlobalLanguage(1033);
     end;
 
+    /// <summary>#54 AC2/AC3/AC4: preview refuses a batch without a number series before posting starts, and succeeds once the series is set.</summary>
+    [Test]
+    procedure Scenario_54_AC2_AC3_AC4_MissingSeries()
+    var
+        Ledger: Record "Sustainability Ledger Entry";
+        Line: Record "Sustainability Jnl. Line";
+        Response: JsonObject;
+        LedgerCount: Integer;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Languages() do begin
+            Initialize(LanguageId);
+            Seed();
+            SetBatchSeries('');
+            LedgerCount := Ledger.Count();
+            Response := Dispatch(Request());
+            AssertText(Response, 'status', 'Error');
+            AssertText(Response, 'code', 'PreconditionFailed');
+            AssertMissingSeriesEntry(Response, 1);
+            Assert.AreEqual(LedgerCount, Ledger.Count(), 'The refusal must not create ledger entries.');
+            Assert.IsTrue(Line.Get(TemplateName, BatchName, 10000), 'The refusal must preserve the line.');
+            SetBatchSeries(TemplateName);
+            Response := Dispatch(Request());
+            AssertText(Response, 'status', 'Success');
+            AssertText(Response, 'entryCount', '1');
+            Assert.AreEqual('', LastNoUsed(), 'Neither the check nor the preview may use a number.');
+        end;
+        GlobalLanguage(1033);
+    end;
+
     /// <summary>A posting-only number-series failure is caught and rolled back.</summary>
     [Test]
     procedure Scenario_AC04_PostingError()
@@ -395,6 +425,45 @@ codeunit 98050 "Sust Preview Post Tst ori"
         TemplateName := 'XPREVIEW';
         BatchName := 'XDEFAULT';
         AccountNo := 'XPREVIEW';
+    end;
+
+    local procedure SetBatchSeries(SeriesCode: Code[20])
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+    begin
+        Batch.Get(TemplateName, BatchName);
+        Batch."No Series" := SeriesCode;
+        Batch.Modify();
+        Commit();
+    end;
+
+    local procedure AssertMissingSeriesEntry(Response: JsonObject; ExpectedEntries: Integer)
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+        Token: JsonToken;
+        Row: JsonToken;
+        Next: JsonToken;
+    begin
+        Assert.IsTrue(Response.Get('journalErrors', Token), 'The journal errors must be returned.');
+        Assert.AreEqual(ExpectedEntries, Token.AsArray().Count(), 'Unexpected number of journal errors.');
+        Token.AsArray().Get(0, Row);
+        AssertText(Row.AsObject(), 'lineNo', '0');
+        AssertText(Row.AsObject(), 'fieldName', Batch.FieldCaption("No Series"));
+        if GlobalLanguage() = 1039 then
+            AssertText(Row.AsObject(), 'message', StrSubstNo('Keyrsla sjálfbærnibókar %1/%2 hefur enga númeraröð og því er ekki hægt að bóka hana.', TemplateName, BatchName))
+        else
+            AssertText(Row.AsObject(), 'message', StrSubstNo('Sustainability journal batch %1/%2 has no number series, so it cannot be posted.', TemplateName, BatchName));
+        Assert.IsTrue(Response.Get('nextStep', Next), 'A missing series needs a next step.');
+        Assert.IsTrue(Next.AsValue().AsText().Contains(TemplateName + '/' + BatchName), 'The next step must name the batch.');
+        Assert.IsTrue(Next.AsValue().AsText().Contains('Data.Records.Set'), 'The next step must say how to set the series.');
+    end;
+
+    local procedure LastNoUsed(): Code[20]
+    var
+        SeriesLine: Record "No. Series Line";
+    begin
+        SeriesLine.Get(TemplateName, 10000);
+        exit(SeriesLine."Last No. Used");
     end;
 
     local procedure Languages() Result: List of [Integer]

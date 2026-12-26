@@ -37,6 +37,8 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
         EmptyErr: Label 'The sustainability journal batch has no lines.', Comment = 'is-IS=Keyrsla sjálfbærnibókar hefur engar línur.';
         NextStepLbl: Label 'Call Sustainability.Journal.Post with templateName %1, batchName %2 and expectedCount %3 to post this unchanged batch.', Comment = '%1 = template, %2 = batch, %3 = line count||is-IS=Kallaðu á Sustainability.Journal.Post með templateName %1, batchName %2 og expectedCount %3 til að bóka þessa óbreyttu keyrslu.';
         PostingErr: Label 'Business Central could not preview this journal. No posting changes were committed.', Comment = 'is-IS=Business Central gat ekki forskoðað þessa bók. Engar bókunarbreytingar voru vistaðar.';
+        SeriesErr: Label 'Sustainability journal batch %1/%2 has no number series, so it cannot be posted.', Comment = '%1 = template, %2 = batch||is-IS=Keyrsla sjálfbærnibókar %1/%2 hefur enga númeraröð og því er ekki hægt að bóka hana.';
+        SeriesFixLbl: Label 'Set a number series on sustainability journal batch %1/%2, for example with Data.Records.Set, then run Sustainability.Journal.Check again.', Comment = '%1 = template, %2 = batch||is-IS=Settu númeraröð á keyrslu sjálfbærnibókar %1/%2, til dæmis með Data.Records.Set, og keyrðu síðan Sustainability.Journal.Check aftur.';
 
     /// <summary>Executes the public message contract and converts posting failures to a response.</summary>
     procedure ExecuteBifrostTask(var Argument: Record "Message Argument ori")
@@ -96,7 +98,7 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
     begin
         if not ReadBatch(Argument, '', TemplateName, BatchName, Line) then
             exit;
-        if not CheckLines(Argument, Line) then
+        if not CheckLines(Argument, TemplateName, BatchName, Line) then
             exit;
         if Line.FindSet() then
             repeat
@@ -181,8 +183,33 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
         exit(true);
     end;
 
-    /// <summary>Runs the standard journal check on every line and refuses with the collected errors; shared with Sustainability.Journal.Post.</summary>
-    internal procedure CheckLines(var Argument: Record "Message Argument ori"; var Line: Record "Sustainability Jnl. Line"): Boolean
+    /// <summary>
+    /// Adds one batch-level entry (line 0) when the batch has no number series, because the standard line check does not test it
+    /// and posting always fails without one. Shared by Journal.Check, Journal.PreviewPost and Journal.Post. Reads only the batch, so no number is used.
+    /// </summary>
+    /// <param name="TemplateName">Template of the batch.</param>
+    /// <param name="BatchName">Batch to test.</param>
+    /// <param name="Errors">Journal errors to add the entry to.</param>
+    /// <param name="NextStep">Set to the corrective step when the entry is added; otherwise unchanged.</param>
+    internal procedure AddMissingSeries(TemplateName: Code[10]; BatchName: Code[10]; var Errors: JsonArray; var NextStep: Text)
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+        Problem: JsonObject;
+    begin
+        Batch.SetLoadFields("No Series");
+        if not Batch.Get(TemplateName, BatchName) then
+            exit;
+        if Batch."No Series" <> '' then
+            exit;
+        Problem.Add('lineNo', 0);
+        Problem.Add('fieldName', Batch.FieldCaption("No Series"));
+        Problem.Add('message', StrSubstNo(SeriesErr, TemplateName, BatchName));
+        Errors.Add(Problem);
+        NextStep := StrSubstNo(SeriesFixLbl, TemplateName, BatchName);
+    end;
+
+    /// <summary>Checks the batch number series and runs the standard journal check on every line, and refuses with the collected errors; shared with Sustainability.Journal.Post.</summary>
+    internal procedure CheckLines(var Argument: Record "Message Argument ori"; TemplateName: Code[10]; BatchName: Code[10]; var Line: Record "Sustainability Jnl. Line"): Boolean
     var
         TempErrors: Record "Error Message" temporary;
         Check: Codeunit "Sustainability Jnl.-Check";
@@ -190,25 +217,29 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
         Response: JsonObject;
         Errors: JsonArray;
         Problem: JsonObject;
+        NextStep: Text;
         ErrorLineNo: Integer;
     begin
+        NextStep := CheckFixLbl;
+        AddMissingSeries(TemplateName, BatchName, Errors, NextStep);
         Check.CheckAllJournalLinesWithErrorCollect(Line, TempErrors);
-        if not TempErrors.FindSet() then
+        if TempErrors.FindSet() then
+            repeat
+                Clear(Problem);
+                ErrorLineNo := 0;
+                if TempErrors."Record ID".TableNo() = Database::"Sustainability Jnl. Line" then begin
+                    SourceRecord := TempErrors."Record ID".GetRecord();
+                    ErrorLineNo := SourceRecord.Field(Line.FieldNo("Line No.")).Value();
+                end;
+                Problem.Add('lineNo', ErrorLineNo);
+                TempErrors.CalcFields("Field Name");
+                Problem.Add('fieldName', TempErrors."Field Name");
+                Problem.Add('message', TempErrors."Message");
+                Errors.Add(Problem);
+            until TempErrors.Next() = 0;
+        if Errors.Count() = 0 then
             exit(true);
-        repeat
-            Clear(Problem);
-            ErrorLineNo := 0;
-            if TempErrors."Record ID".TableNo() = Database::"Sustainability Jnl. Line" then begin
-                SourceRecord := TempErrors."Record ID".GetRecord();
-                ErrorLineNo := SourceRecord.Field(Line.FieldNo("Line No.")).Value();
-            end;
-            Problem.Add('lineNo', ErrorLineNo);
-            TempErrors.CalcFields("Field Name");
-            Problem.Add('fieldName', TempErrors."Field Name");
-            Problem.Add('message', TempErrors."Message");
-            Errors.Add(Problem);
-        until TempErrors.Next() = 0;
-        Refuse(Argument, 'PreconditionFailed', NotReadyErr, CheckFixLbl);
+        Refuse(Argument, 'PreconditionFailed', NotReadyErr, NextStep);
         Response := Argument.GetResponseJson();
         Response.Add('journalErrors', Errors);
         Argument.SetResponseJson(Response);
@@ -406,7 +437,7 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
     var
         Preconditions: JsonArray;
         ChangesLbl: Label 'Posting runs on a temporary journal snapshot inside the standard preview transaction. After processing every line, the standard approval check runs and preview rolls back before line deletion. Number-series updates and entries are rolled back. No Commit is called; explicit commits inside preview are rejected.', Comment = 'is-IS=Bókun keyrir á tímabundnu afriti bókarlína innan staðlaðrar forskoðunar. Eftir vinnslu allra lína er stöðluð samþykktarathugun keyrð og forskoðun afturkölluð fyrir eyðingu lína. Uppfærslu númeraraða og færslum er afturkallað. Ekki er kallað á Commit; slík vistun innan forskoðunar er ekki leyfð.';
-        PreconditionLbl: Label 'An existing journal batch whose lines pass the standard sustainability journal check.', Comment = 'is-IS=Fyrirliggjandi bókarkeyrsla með línum sem standast staðlaða athugun sjálfbærnibókar.';
+        PreconditionLbl: Label 'An existing journal batch that has a number series and whose lines pass the standard sustainability journal check.', Locked = true;
     begin
         Effect.Add('effect', 'read');
         Effect.Add('changes', ChangesLbl);
@@ -422,6 +453,7 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
     begin
         AddError(Errors, 'RecordNotFound', BatchErr, BatchFixLbl);
         AddError(Errors, 'PreconditionFailed', NotReadyErr, CheckFixLbl);
+        AddError(Errors, 'PreconditionFailed', SeriesErr, SeriesFixLbl);
         AddError(Errors, 'BusinessCentralError', PostingErr, CheckFixLbl);
         AddError(Errors, 'PermissionDenied', PermissionErr, PermissionFixLbl);
         AddError(Errors, 'UnknownParameter', UnknownErr, ParameterFixLbl);
@@ -485,7 +517,7 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
     /// <summary>Provides GetNotes for the public preview contract.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'An empty batch is PreconditionFailed. Unknown keys are refused. Hidden types remain callable when Sustainability is unconfigured. The preview never posts a ledger entry or consumes a journal line.', Comment = 'is-IS=Tóm keyrsla skilar PreconditionFailed. Óþekktum lyklum er hafnað. Faldar tegundir eru áfram kallanlegar þegar sjálfbærni er óuppsett. Forskoðun bókar aldrei færslu né eyðir bókarlínu.';
+        NotesLbl: Label 'An empty batch is PreconditionFailed. So is a batch without a number series: journalErrors then has one entry with lineNo 0 and nextStep says how to set the series. Unknown keys are refused. Hidden types remain callable when Sustainability is unconfigured. The preview never posts a ledger entry or consumes a journal line.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);

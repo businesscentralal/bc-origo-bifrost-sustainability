@@ -154,6 +154,42 @@ codeunit 98055 "Sust Journal Post Tst ori"
         GlobalLanguage(1033);
     end;
 
+    /// <summary>#54 AC2/AC3/AC4: post refuses a batch without a number series, keeps the lines, and posts once the series is set.</summary>
+    [Test]
+    [HandlerFunctions('PostedMessageHandler')]
+    procedure Scenario_54_AC2_AC3_AC4_MissingSeries()
+    var
+        Ledger: Record "Sustainability Ledger Entry";
+        Response: JsonObject;
+        UsedBefore: Code[20];
+        LedgerCount: Integer;
+        LanguageId: Integer;
+    begin
+        foreach LanguageId in Languages() do begin
+            Initialize(LanguageId);
+            Seed();
+            SetBatchSeries('');
+            UsedBefore := LastNoUsed();
+            LedgerCount := Ledger.Count();
+            Response := Dispatch(PostRequest(1));
+            AssertText(Response, 'status', 'Error');
+            AssertText(Response, 'code', 'PreconditionFailed');
+            AssertErrorEntry(Response);
+            AssertMissingSeriesEntry(Response, 1);
+            Assert.AreEqual(LedgerCount, Ledger.Count(), 'The refusal must not post.');
+            Assert.AreEqual(1, LineCount(), 'The refusal must keep the line.');
+            Assert.AreEqual(UsedBefore, LastNoUsed(), 'The refusal must not use a number.');
+            SetBatchSeries(TemplateName);
+            AssertText(Preview(), 'status', 'Success');
+            Response := Dispatch(PostRequest(1));
+            AssertText(Response, 'status', 'Success');
+            Assert.AreEqual(1, IntegerOf(Response, 'postedLines'), 'The line must be posted.');
+            Assert.AreEqual(LedgerCount + 1, Ledger.Count(), 'One ledger entry must be posted.');
+            Assert.AreEqual(0, LineCount(), 'The posted line must be removed.');
+        end;
+        GlobalLanguage(1033);
+    end;
+
     /// <summary>AC05 and parameters: unknown keys, invalid codes, unknown and empty batches never reach posting.</summary>
     [Test]
     procedure Scenario_AC05_RejectUnknownAndInvalidParameters()
@@ -316,6 +352,45 @@ codeunit 98055 "Sust Journal Post Tst ori"
         TemplateName := 'XPOST';
         BatchName := 'XDEFAULT';
         AccountNo := 'XPOST';
+    end;
+
+    local procedure SetBatchSeries(SeriesCode: Code[20])
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+    begin
+        Batch.Get(TemplateName, BatchName);
+        Batch."No Series" := SeriesCode;
+        Batch.Modify();
+        Commit();
+    end;
+
+    local procedure AssertMissingSeriesEntry(Response: JsonObject; ExpectedEntries: Integer)
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+        Token: JsonToken;
+        Row: JsonToken;
+        Next: JsonToken;
+    begin
+        Assert.IsTrue(Response.Get('journalErrors', Token), 'The journal errors must be returned.');
+        Assert.AreEqual(ExpectedEntries, Token.AsArray().Count(), 'Unexpected number of journal errors.');
+        Token.AsArray().Get(0, Row);
+        AssertText(Row.AsObject(), 'lineNo', '0');
+        AssertText(Row.AsObject(), 'fieldName', Batch.FieldCaption("No Series"));
+        if GlobalLanguage() = 1039 then
+            AssertText(Row.AsObject(), 'message', StrSubstNo('Keyrsla sjálfbærnibókar %1/%2 hefur enga númeraröð og því er ekki hægt að bóka hana.', TemplateName, BatchName))
+        else
+            AssertText(Row.AsObject(), 'message', StrSubstNo('Sustainability journal batch %1/%2 has no number series, so it cannot be posted.', TemplateName, BatchName));
+        Assert.IsTrue(Response.Get('nextStep', Next), 'A missing series needs a next step.');
+        Assert.IsTrue(Next.AsValue().AsText().Contains(TemplateName + '/' + BatchName), 'The next step must name the batch.');
+        Assert.IsTrue(Next.AsValue().AsText().Contains('Data.Records.Set'), 'The next step must say how to set the series.');
+    end;
+
+    local procedure LastNoUsed(): Code[20]
+    var
+        SeriesLine: Record "No. Series Line";
+    begin
+        SeriesLine.Get(TemplateName, 10000);
+        exit(SeriesLine."Last No. Used");
     end;
 
     local procedure Languages() Result: List of [Integer]

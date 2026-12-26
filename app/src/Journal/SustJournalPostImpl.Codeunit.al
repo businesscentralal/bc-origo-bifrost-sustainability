@@ -91,7 +91,7 @@ codeunit 70009216 "Sust Journal Post Impl ori" implements "Msg Interface ori", "
         LineCount := Line.Count();
         if not ConfirmCount(Argument, LineCount, ExpectedCount) then
             exit;
-        if not Shared.CheckLines(Argument, Line) then
+        if not Shared.CheckLines(Argument, TemplateName, BatchName, Line) then
             exit;
         Entry.ReadIsolation := IsolationLevel::UpdLock;
         if Entry.FindLast() then
@@ -255,7 +255,7 @@ codeunit 70009216 "Sust Journal Post Impl ori" implements "Msg Interface ori", "
     var
         Preconditions: JsonArray;
         ChangesLbl: Label 'Runs the standard Sustainability Jnl.-Post codeunit on every line of the batch, the same posting path that PreviewPost rolls back. Inserts sustainability ledger and value entries, consumes document numbers from the batch number series and deletes the posted journal lines. No explicit Commit is called; the dispatcher commits the transaction on success, and any error rolls back the whole batch.', Comment = 'is-IS=Keyrir staðlaða Sustainability Jnl.-Post á allar línur keyrslunnar, sömu bókunarleið og PreviewPost afturkallar. Stofnar sjálfbærni- og virðisfærslur, notar skjalanúmer úr númeraröð keyrslunnar og eyðir bókuðum línum. Ekki er kallað beint á Commit; sendirinn vistar færsluna ef allt tekst og villa afturkallar alla keyrsluna.';
-        PreconditionLbl: Label 'An existing journal batch whose lines pass the standard sustainability journal check, and expectedCount equal to its current line count.', Comment = 'is-IS=Fyrirliggjandi bókarkeyrsla með línum sem standast staðlaða athugun sjálfbærnibókar og expectedCount jafnt núverandi línufjölda.';
+        PreconditionLbl: Label 'An existing journal batch that has a number series and whose lines pass the standard sustainability journal check, and expectedCount equal to its current line count.', Locked = true;
     begin
         Effect.Add('effect', 'irreversible');
         Effect.Add('changes', ChangesLbl);
@@ -347,7 +347,7 @@ codeunit 70009216 "Sust Journal Post Impl ori" implements "Msg Interface ori", "
     /// <summary>Provides GetNotes for the public posting contract.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Call Sustainability.Journal.PreviewPost first and pass its expectedCount. A batch changed after the preview is refused with ConfirmationMismatch. Unknown keys are refused. Recurring journals are not supported. Hidden types remain callable when Sustainability is unconfigured.', Comment = 'is-IS=Kallaðu fyrst á Sustainability.Journal.PreviewPost og sendu expectedCount úr henni. Keyrslu sem breyttist eftir forskoðun er hafnað með ConfirmationMismatch. Óþekktum lyklum er hafnað. Endurteknar bækur eru ekki studdar. Faldar tegundir eru áfram kallanlegar þegar sjálfbærni er óuppsett.';
+        NotesLbl: Label 'Call Sustainability.Journal.PreviewPost first and pass its expectedCount. A batch changed after the preview is refused with ConfirmationMismatch. A batch without a number series is refused with PreconditionFailed: journalErrors has one entry with lineNo 0 and nextStep says how to set the series. Unknown keys are refused. Recurring journals are not supported. Hidden types remain callable when Sustainability is unconfigured.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);

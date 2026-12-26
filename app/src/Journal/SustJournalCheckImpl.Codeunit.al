@@ -73,6 +73,7 @@ codeunit 70009214 "Sust Journal Check Impl ori" implements "Msg Interface ori", 
         TempErrors: Record "Error Message" temporary;
         Line: Record "Sustainability Jnl. Line";
         Runner: Codeunit "Sust Journal Check Runner ori";
+        Shared: Codeunit "Sust Preview Post Impl ori";
         SourceRecord: RecordRef;
         Request: JsonObject;
         Response: JsonObject;
@@ -82,6 +83,7 @@ codeunit 70009214 "Sust Journal Check Impl ori" implements "Msg Interface ori", 
         TemplateName: Code[10];
         BatchName: Code[10];
         KeyName: Text;
+        NextStep: Text;
         LineCount: Integer;
         LineNo: Integer;
     begin
@@ -116,6 +118,9 @@ codeunit 70009214 "Sust Journal Check Impl ori" implements "Msg Interface ori", 
             exit;
         end;
         ClearLastError();
+        // An empty batch keeps its single "no lines" message.
+        if LineCount > 0 then
+            Shared.AddMissingSeries(TemplateName, BatchName, Errors, NextStep);
         if TempErrors.FindSet() then
             repeat
                 Clear(Problem);
@@ -147,6 +152,8 @@ codeunit 70009214 "Sust Journal Check Impl ori" implements "Msg Interface ori", 
         Response.Add('ready', Errors.Count() = 0);
         Response.Add('lineCount', LineCount);
         Response.Add('journalErrors', Errors);
+        if NextStep <> '' then
+            Response.Add('nextStep', NextStep);
         Argument.SetResponseJson(Response);
     end;
 
@@ -286,14 +293,16 @@ codeunit 70009214 "Sust Journal Check Impl ori" implements "Msg Interface ori", 
     procedure GetResponse(var Response: JsonObject): Boolean
     var
         Fields: JsonArray;
-        ReadyLbl: Label 'True only when the batch contains lines and the standard check finds no errors.', Comment = 'is-IS=Satt aðeins þegar keyrslan hefur línur og staðlaða athugunin finnur engar villur.';
+        ReadyLbl: Label 'True only when the batch contains lines, has a number series and the standard check finds no errors.', Locked = true;
         CountLbl: Label 'Number of lines checked in this batch.', Comment = 'is-IS=Fjöldi lína sem voru athugaðar í keyrslunni.';
-        ErrorsLbl: Label 'Collected errors with lineNo, fieldName and message. An empty batch has one message with lineNo 0.', Comment = 'is-IS=Safnaðar villur með lineNo, fieldName og message. Tóm keyrsla hefur ein skilaboð með lineNo 0.';
+        ErrorsLbl: Label 'Collected errors with lineNo, fieldName and message. An empty batch has one message with lineNo 0. A batch with lines but no number series has one entry with lineNo 0 and the No. Series field.', Locked = true;
+        SeriesHelpLbl: Label 'Only when the batch has lines but no number series: how to set the series.', Locked = true;
     begin
         Fields.Add(ContractMgt.ResponseField('status', 'string', 'Success'));
         Fields.Add(ContractMgt.ResponseField('ready', 'boolean', ReadyLbl));
         Fields.Add(ContractMgt.ResponseField('lineCount', 'integer', CountLbl));
         Fields.Add(ContractMgt.ResponseField('journalErrors', 'array', ErrorsLbl));
+        Fields.Add(ContractMgt.ResponseField('nextStep', 'string', SeriesHelpLbl));
         Response.Add('contentType', 'text/json');
         Response.Add('fields', Fields);
         exit(true);
@@ -320,7 +329,7 @@ codeunit 70009214 "Sust Journal Check Impl ori" implements "Msg Interface ori", 
     /// <summary>Provides GetNotes for the public journal check contract.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     var
-        NotesLbl: Label 'Empty and invalid batches return Success with ready false and journalErrors. Unknown batches return RecordNotFound (BatchNotFound). Unknown keys are refused. Unconfigured types are hidden but remain callable.', Comment = 'is-IS=Tómar og ógildar keyrslur skila Success með ready false og journalErrors. Óþekktar keyrslur skila RecordNotFound (BatchNotFound). Óþekktum lyklum er hafnað. Óuppsettar tegundir eru faldar en áfram kallanlegar.';
+        NotesLbl: Label 'Empty and invalid batches return Success with ready false and journalErrors. So does a batch with lines but no number series, because posting needs one; nextStep then says how to set it. Other number series faults are reported by Sustainability.Journal.PreviewPost. Unknown batches return RecordNotFound (BatchNotFound). Unknown keys are refused. Unconfigured types are hidden but remain callable.', Locked = true;
     begin
         Notes := NotesLbl;
         exit(true);
