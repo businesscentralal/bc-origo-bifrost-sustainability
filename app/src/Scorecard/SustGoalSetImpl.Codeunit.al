@@ -34,7 +34,7 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
         ExpectedDateTxt: Label 'a date as YYYY-MM-DD', Comment = 'is-IS=dagsetning sem ÁÁÁÁ-MM-DD';
         NeedsStartDateTxt: Label 'Send %1: a goal with an end date also needs a start date.', Comment = '%1 = request parameter path, is-IS=Sendu %1: markmið með lokadagsetningu þarf líka upphafsdagsetningu.';
         NeedsBaselineTxt: Label 'Send %1: a goal with a start date needs both baselineStartDate and baselineEndDate.', Comment = '%1 = request parameter path, is-IS=Sendu %1: markmið með upphafsdagsetningu þarf bæði baselineStartDate og baselineEndDate.';
-        UnknownCountryErr: Label 'The country/region code ''%1'' in %2 does not exist. Nothing was changed.', Comment = '%1 = received value, %2 = request parameter path, is-IS=Lands-/svæðiskótinn ''%1'' í %2 er ekki til. Engu var breytt.';
+        UnknownCountryErr: Label 'The country/region code ''%1'' in %2 does not exist. Nothing was changed.', Comment = '%1 = received value, %2 = request parameter path, is-IS=Lands-/svæðiskóðinn ''%1'' í %2 er ekki til. Engu var breytt.';
         ExpectedCountryTxt: Label 'the code of an existing country/region', Comment = 'is-IS=kóði fyrirliggjandi lands eða svæðis';
         FixCountryTxt: Label 'Send in %1 the code of an existing country/region, or an empty value to clear it.', Comment = '%1 = request parameter path, is-IS=Sendu í %1 kóða fyrirliggjandi lands eða svæðis, eða tómt gildi til að hreinsa það.';
         UnknownKeyErr: Label 'Unknown parameter %1. Nothing was changed.', Comment = '%1 = request key, is-IS=Óþekkt viðfang %1. Engu var breytt.';

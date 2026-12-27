@@ -406,9 +406,9 @@
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType UnknownCategoryErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 61036626 - NamedType 1140311810" size-unit="char" translate="yes" xml:space="preserve">
-          <source>'%1' is not an existing value of global dimension %2 that is open for use.</source>
-          <target>'%1' er ekki til sem opið gildi altæku víddarinnar %2.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = received value, %2 = global dimension number (1 or 2)||is-IS='%1' er ekki til sem opið gildi altæku víddarinnar %2.</note>
+          <source>'%1' in %3 is not an existing value of global dimension %2 that is open for use.</source>
+          <target>'%1' í %3 er ekki til sem opið gildi altæku víddarinnar %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = received value, %2 = global dimension number (1 or 2), %3 = request parameter name||is-IS='%1' í %3 er ekki til sem opið gildi altæku víddarinnar %2.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType UnknownDimensionValueErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 61036626 - NamedType 2987826012" size-unit="char" translate="yes" xml:space="preserve">
@@ -911,8 +911,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 2472912607" size-unit="char" translate="yes" xml:space="preserve">
           <source>The country/region code '%1' in %2 does not exist. Nothing was changed.</source>
-          <target>Lands-/svæðiskótinn '%1' í %2 er ekki til. Engu var breytt.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = received value, %2 = request parameter path, is-IS=Lands-/svæðiskótinn '%1' í %2 er ekki til. Engu var breytt.</note>
+          <target>Lands-/svæðiskóðinn '%1' í %2 er ekki til. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = received value, %2 = request parameter path, is-IS=Lands-/svæðiskóðinn '%1' í %2 er ekki til. Engu var breytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType UnknownCountryErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">

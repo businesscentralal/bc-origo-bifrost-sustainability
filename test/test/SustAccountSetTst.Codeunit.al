@@ -403,6 +403,7 @@ codeunit 98025 "Sust Account Set Tst ori"
 
         // [THEN] InvalidParameter names the request parameter and nothing is created
         VerifyRefusal(Response, 'InvalidParameter', ParameterName);
+        Assert.IsTrue(GetText(Response, 'error').Contains(ParameterName), 'error names the parameter: ' + GetText(Response, 'error'));
         Assert.IsTrue(GetText(Response, 'nextStep').Contains(ParameterName), 'nextStep names the parameter: ' + GetText(Response, 'nextStep'));
         VerifyAccountMissing(AccountNo);
         Assert.IsTrue(DefaultDimension.IsEmpty(), 'No default dimension is left.');
@@ -418,6 +419,7 @@ codeunit 98025 "Sust Account Set Tst ori"
 
         // [THEN] The refusal leaves the account and its default dimensions unchanged
         VerifyRefusal(Response, 'InvalidParameter', ParameterName);
+        Assert.IsTrue(GetText(Response, 'error').Contains(ParameterName), 'error names the parameter: ' + GetText(Response, 'error'));
         SustainabilityAccount.Get(AccountNo);
         Assert.AreEqual(NameBefore, SustainabilityAccount.Name, 'A refusal leaves nothing changed.');
         Assert.IsTrue(DefaultDimension.IsEmpty(), 'No default dimension is added.');

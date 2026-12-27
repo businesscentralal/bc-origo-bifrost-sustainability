@@ -26,7 +26,7 @@ codeunit 70009210 "Sust Account Set Impl ori" implements "Msg Interface ori", "M
         WrongSubcategoryErr: Label 'The subcategory ''%1'' does not belong to the sustainability account category ''%2''.', Comment = '%1 = subcategory code, %2 = category code||is-IS=Undirflokkurinn ''%1'' tilheyrir ekki flokki sjálfbærnireiknings ''%2''.';
         ExistingSubcategoryTxt: Label 'A subcategory of the account''s category.', Comment = 'is-IS=Undirflokkur í flokki reikningsins.';
         AccountInUseErr: Label 'The sustainability account ''%1'' cannot be blocked because open journal lines use it in these batches: %2.', Comment = '%1 = account number, %2 = journal template and batch names||is-IS=Ekki er hægt að loka sjálfbærnireikningnum ''%1'' því að opnar færslubókarlínur nota hann í þessum bunkum: %2.';
-        UnknownDimensionValueErr: Label '''%1'' is not an existing value of global dimension %2 that is open for use.', Comment = '%1 = received value, %2 = global dimension number (1 or 2)||is-IS=''%1'' er ekki til sem opið gildi altæku víddarinnar %2.';
+        UnknownDimensionValueErr: Label '''%1'' in %3 is not an existing value of global dimension %2 that is open for use.', Comment = '%1 = received value, %2 = global dimension number (1 or 2), %3 = request parameter name||is-IS=''%1'' í %3 er ekki til sem opið gildi altæku víddarinnar %2.';
         ExistingDimensionValueTxt: Label 'The code of an existing value of global dimension %1 that is not blocked.', Comment = '%1 = global dimension number (1 or 2)||is-IS=Kóði fyrirliggjandi gildis altæku víddarinnar %1 sem er ekki lokað.';
         UseDimensionValueTxt: Label 'Send in %1 the code of an existing value of global dimension %2 that is not blocked, or an empty value to clear it.', Comment = '%1 = parameter name, %2 = global dimension number (1 or 2)||is-IS=Sendu í %1 kóða fyrirliggjandi gildis altæku víddarinnar %2 sem er ekki lokað, eða tómt gildi til að hreinsa það.';
         NoOpenLinesTxt: Label 'No open sustainability journal lines on the account.', Comment = 'is-IS=Engar opnar færslubókarlínur sjálfbærni á reikningnum.';
@@ -341,7 +341,7 @@ codeunit 70009210 "Sust Account Set Impl ori" implements "Msg Interface ori", "M
         DimensionValue.SetRange(Code, CodeValue);
         DimensionValue.SetRange(Blocked, false);
         if DimensionValue.IsEmpty() then
-            RaiseRefusal("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownDimensionValueErr, CodeValue, GlobalDimensionNo), PropertyName, CodeValue, StrSubstNo(ExistingDimensionValueTxt, GlobalDimensionNo), StrSubstNo(UseDimensionValueTxt, PropertyName, GlobalDimensionNo));
+            RaiseRefusal("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownDimensionValueErr, CodeValue, GlobalDimensionNo, PropertyName), PropertyName, CodeValue, StrSubstNo(ExistingDimensionValueTxt, GlobalDimensionNo), StrSubstNo(UseDimensionValueTxt, PropertyName, GlobalDimensionNo));
     end;
 
     local procedure CheckNoOpenJournalLines(AccountNo: Code[20])
