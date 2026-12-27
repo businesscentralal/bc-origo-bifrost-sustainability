@@ -319,6 +319,28 @@ codeunit 98035 "Sust Goal Set Tst ori"
         Cleanup(ScorecardNo, OwnerId);
     end;
 
+    /// <summary>The goal number is a Code value: entries that differ only in case and surrounding spaces are one goal.</summary>
+    [Test]
+    procedure Scenario_56_SameGoalWithSpaces_Succeeds()
+    var
+        Goal: Record "Sustainability Goal";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","goals":[{"no":"G1","baselineStartDate":"2024-01-01","baselineEndDate":"2024-12-31"},{"no":" g1 ","startDate":"2030-01-01","endDate":"2030-12-31"}]}', ScorecardNo), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Goal.SetRange("Scorecard No.", ScorecardNo);
+        Assert.AreEqual(1, Goal.Count(), 'One goal');
+        Goal.FindFirst();
+        Assert.AreEqual(DMY2Date(1, 1, 2024), Goal."Baseline Start Date", 'Baseline start date');
+        Assert.AreEqual(DMY2Date(31, 12, 2024), Goal."Baseline End Date", 'Baseline end date');
+        Assert.AreEqual(DMY2Date(1, 1, 2030), Goal."Start Date", 'Start date');
+        Assert.AreEqual(DMY2Date(31, 12, 2030), Goal."End Date", 'End date');
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
     local procedure VerifyMissingDate(DateProperties: Text; ExpectedKey: Text; NextStepKey: Text; LanguageId: Integer)
     var
         Scorecard: Record "Sustainability Scorecard";

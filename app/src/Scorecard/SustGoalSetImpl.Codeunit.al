@@ -287,11 +287,14 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
     local procedure SeenDatedGoal(var DatedGoals: List of [Text]; GoalJson: JsonObject) Seen: Boolean
     var
         ValueToken: JsonToken;
+        GoalCode: Code[20];
         GoalNo: Text;
         LineNo: Text;
         Entry: Text;
     begin
-        GoalNo := UpperCase(GoalJson.GetText('no')) + '|';
+        // A Code value, as in the "No." field: "G1" and "g1 " are the same goal.
+        GoalCode := CopyStr(GoalJson.GetText('no'), 1, MaxStrLen(GoalCode));
+        GoalNo := GoalCode + '|';
         if GoalJson.Get('lineNo', ValueToken) then
             LineNo := Format(ValueToken.AsValue().AsInteger(), 0, 9);
         foreach Entry in DatedGoals do
