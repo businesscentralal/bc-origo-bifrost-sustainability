@@ -1823,8 +1823,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 3145036466" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the scorecard or goal number from Business Central, at most 20 characters.</source>
-          <target>Sendu númer mælaborðs eða markmiðs úr Business Central, í mesta lagi 20 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu númer mælaborðs eða markmiðs úr Business Central, í mesta lagi 20 stafir.</note>
+          <target>Sendu númer skorkorts eða markmiðs úr Business Central, í mesta lagi 20 stafir.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu númer skorkorts eða markmiðs úr Business Central, í mesta lagi 20 stafir.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType CodeTooLongFixLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 715967703" size-unit="char" translate="yes" xml:space="preserve">
@@ -1847,26 +1847,26 @@
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Returns a sustainability scorecard with each goal's baseline, current value, target and progress.</source>
-          <target>Skilar sjálfbærnimælaborði með grunnlínu, núverandi gildi, markgildi og framvindu hvers markmiðs.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skilar sjálfbærnimælaborði með grunnlínu, núverandi gildi, markgildi og framvindu hvers markmiðs.</note>
+          <target>Skilar sjálfbærniskorkorti með grunnlínu, núverandi gildi, markgildi og framvindu hvers markmiðs.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Skilar sjálfbærniskorkorti með grunnlínu, núverandi gildi, markgildi og framvindu hvers markmiðs.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 131648365" size-unit="char" translate="yes" xml:space="preserve">
           <source>Sustainability goal '%1' does not exist on scorecard '%2'.</source>
-          <target>Sjálfbærnimarkmiðið '%1' er ekki til á mælaborðinu '%2'.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = goal no., %2 = scorecard no.||is-IS=Sjálfbærnimarkmiðið '%1' er ekki til á mælaborðinu '%2'.</note>
+          <target>Sjálfbærnimarkmiðið '%1' er ekki til á skorkortinu '%2'.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = goal no., %2 = scorecard no.||is-IS=Sjálfbærnimarkmiðið '%1' er ekki til á skorkortinu '%2'.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType GoalNotFoundErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 1817013477" size-unit="char" translate="yes" xml:space="preserve">
           <source>Leave goalNo out to read every goal, or send a goal number that exists on the scorecard.</source>
-          <target>Slepptu goalNo til að lesa öll markmið, eða sendu númer markmiðs sem er til á mælaborðinu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu goalNo til að lesa öll markmið, eða sendu númer markmiðs sem er til á mælaborðinu.</note>
+          <target>Slepptu goalNo til að lesa öll markmið, eða sendu númer markmiðs sem er til á skorkortinu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Slepptu goalNo til að lesa öll markmið, eða sendu númer markmiðs sem er til á skorkortinu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType GoalNotFoundFixLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 1610953012" size-unit="char" translate="yes" xml:space="preserve">
           <source>goalNo is sent and no goal on the scorecard has that number.</source>
-          <target>goalNo er sent og ekkert markmið á mælaborðinu hefur það númer.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=goalNo er sent og ekkert markmið á mælaborðinu hefur það númer.</note>
+          <target>goalNo er sent og ekkert markmið á skorkortinu hefur það númer.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=goalNo er sent og ekkert markmið á skorkortinu hefur það númer.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType GoalNotFoundWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 411844913" size-unit="char" translate="yes" xml:space="preserve">
@@ -1907,8 +1907,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>sustainability scorecard, sustainability goal, scorecard, goal, progress, baseline, target, CO2, emissions, on track</source>
-          <target>sjálfbærnimælaborð, sjálfbærnimarkmið, mælaborð, markmið, framvinda, grunnlína, markgildi, CO2, losun, á réttri leið</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=sjálfbærnimælaborð, sjálfbærnimarkmið, mælaborð, markmið, framvinda, grunnlína, markgildi, CO2, losun, á réttri leið</note>
+          <target>sjálfbærniskorkort, sjálfbærnimarkmið, skorkort, markmið, framvinda, grunnlína, markgildi, CO2, losun, á réttri leið</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=sjálfbærniskorkort, sjálfbærnimarkmið, skorkort, markmið, framvinda, grunnlína, markgildi, CO2, losun, á réttri leið</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType KeywordsLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 3309742093" size-unit="char" translate="yes" xml:space="preserve">
@@ -1925,8 +1925,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 2445584783" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send scorecardNo with the scorecard number.</source>
-          <target>Sendu scorecardNo með númeri mælaborðsins.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu scorecardNo með númeri mælaborðsins.</note>
+          <target>Sendu scorecardNo með númeri skorkortsins.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu scorecardNo með númeri skorkortsins.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType MissingScorecardFixLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 4206922322" size-unit="char" translate="yes" xml:space="preserve">
@@ -1943,14 +1943,14 @@
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 3593894611" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reads one sustainability scorecard and its goals so a caller can see whether the company is on track. Baseline and current amounts are the flowfields on the goal. The request periods, when sent, become the flowfilters before those amounts are calculated. When a period is omitted, the goal's own baseline dates or its start and end date are used. Progress for a measure is how far the current amount has moved from the baseline toward the target. When the target equals the baseline, that progress is null.</source>
-          <target>Les eitt sjálfbærnimælaborð og markmið þess svo kallaandi sjái hvort fyrirtækið er á réttri leið. Grunnlína og núverandi upphæðir eru flæðisreitir markmiðsins. Tímabil beiðninnar, þegar þau eru send, verða flæðisíur áður en upphæðirnar eru reiknaðar. Þegar tímabili er sleppt eru eigin grunnlínudagsetningar markmiðsins eða upphafs- og lokadagur þess notaðar. Framvinda mælikvarða er hversu langt núverandi upphæð hefur færst frá grunnlínu að markgildi. Þegar markgildið er jafnt grunnlínunni er framvindan null.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Les eitt sjálfbærnimælaborð og markmið þess svo kallaandi sjái hvort fyrirtækið er á réttri leið. Grunnlína og núverandi upphæðir eru flæðisreitir markmiðsins. Tímabil beiðninnar, þegar þau eru send, verða flæðisíur áður en upphæðirnar eru reiknaðar. Þegar tímabili er sleppt eru eigin grunnlínudagsetningar markmiðsins eða upphafs- og lokadagur þess notaðar. Framvinda mælikvarða er hversu langt núverandi upphæð hefur færst frá grunnlínu að markgildi. Þegar markgildið er jafnt grunnlínunni er framvindan null.</note>
+          <target>Les eitt sjálfbærniskorkort og markmið þess svo kallaandi sjái hvort fyrirtækið er á réttri leið. Grunnlína og núverandi upphæðir eru flæðisreitir markmiðsins. Tímabil beiðninnar, þegar þau eru send, verða flæðisíur áður en upphæðirnar eru reiknaðar. Þegar tímabili er sleppt eru eigin grunnlínudagsetningar markmiðsins eða upphafs- og lokadagur þess notaðar. Framvinda mælikvarða er hversu langt núverandi upphæð hefur færst frá grunnlínu að markgildi. Þegar markgildið er jafnt grunnlínunni er framvindan null.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les eitt sjálfbærniskorkort og markmið þess svo kallaandi sjái hvort fyrirtækið er á réttri leið. Grunnlína og núverandi upphæðir eru flæðisreitir markmiðsins. Tímabil beiðninnar, þegar þau eru send, verða flæðisíur áður en upphæðirnar eru reiknaðar. Þegar tímabili er sleppt eru eigin grunnlínudagsetningar markmiðsins eða upphafs- og lokadagur þess notaðar. Framvinda mælikvarða er hversu langt núverandi upphæð hefur færst frá grunnlínu að markgildi. Þegar markgildið er jafnt grunnlínunni er framvindan null.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType OverviewLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 1902290539" size-unit="char" translate="yes" xml:space="preserve">
           <source>You do not have read permission for sustainability scorecards.</source>
-          <target>Þú hefur ekki lesheimild á sjálfbærnimælaborð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki lesheimild á sjálfbærnimælaborð.</note>
+          <target>Þú hefur ekki lesheimild á sjálfbærniskorkort.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Þú hefur ekki lesheimild á sjálfbærniskorkort.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType PermissionDeniedErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 1427289299" size-unit="char" translate="yes" xml:space="preserve">
@@ -1961,32 +1961,32 @@
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 2512505270" size-unit="char" translate="yes" xml:space="preserve">
           <source>The caller cannot read sustainability scorecards, goals or ledger entries.</source>
-          <target>Kallandinn getur ekki lesið sjálfbærnimælaborð, markmið eða færslubók.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki lesið sjálfbærnimælaborð, markmið eða færslubók.</note>
+          <target>Kallandinn getur ekki lesið sjálfbærniskorkort, markmið eða færslubók.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Kallandinn getur ekki lesið sjálfbærniskorkort, markmið eða færslubók.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType PermissionDeniedWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 441078526" size-unit="char" translate="yes" xml:space="preserve">
           <source>Sustainability scorecard '%1' does not exist.</source>
-          <target>Sjálfbærnimælaborðið '%1' er ekki til.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = scorecard no.||is-IS=Sjálfbærnimælaborðið '%1' er ekki til.</note>
+          <target>Sjálfbærniskorkortið '%1' er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = scorecard no.||is-IS=Sjálfbærniskorkortið '%1' er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType ScorecardNotFoundErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 3471238798" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send the number of a scorecard that exists in the company.</source>
-          <target>Sendu númer mælaborðs sem er til í fyrirtækinu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sendu númer mælaborðs sem er til í fyrirtækinu.</note>
+          <target>Sendu númer skorkorts sem er til í fyrirtækinu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Sendu númer skorkorts sem er til í fyrirtækinu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType ScorecardNotFoundFixLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 3548440755" size-unit="char" translate="yes" xml:space="preserve">
           <source>scorecardNo does not match a sustainability scorecard.</source>
-          <target>scorecardNo passar ekki við sjálfbærnimælaborð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=scorecardNo passar ekki við sjálfbærnimælaborð.</note>
+          <target>scorecardNo passar ekki við sjálfbærniskorkort.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=scorecardNo passar ekki við sjálfbærniskorkort.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType ScorecardNotFoundWhenLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 895773054" size-unit="char" translate="yes" xml:space="preserve">
           <source>Reads one scorecard and the progress of its goals. It does not change goals and it does not post.</source>
-          <target>Les eitt mælaborð og framvindu markmiða þess. Það breytir ekki markmiðum og bókar ekki.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Les eitt mælaborð og framvindu markmiða þess. Það breytir ekki markmiðum og bókar ekki.</note>
+          <target>Les eitt skorkort og framvindu markmiða þess. Það breytir ekki markmiðum og bókar ekki.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Les eitt skorkort og framvindu markmiða þess. Það breytir ekki markmiðum og bókar ekki.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Scorecard Get Impl ori - NamedType SelectionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 1071755897 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">

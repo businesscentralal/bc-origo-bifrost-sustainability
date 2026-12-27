@@ -221,6 +221,42 @@ codeunit 98020 "Sust Scorecard Get Tst ori"
         Assert.IsTrue(Listed(true), 'A configured company must show the type.');
     end;
 
+    /// <summary>The Icelandic catalogue consistently calls a scorecard skorkort.</summary>
+    [Test]
+    procedure Scenario_AC02_CatalogueUsesSkorkort_1039()
+    var
+        ResponseJson: JsonObject;
+        MessageTypeJson: JsonObject;
+    begin
+        // Story #57, AC02 | Time: Today/WorkDate ignored | Risk: None
+        // [WHEN] The public catalogue is read in Icelandic, regardless of company setup
+        ResponseJson := Invoke(Enum::"Message Type ori"::"Help.MessageTypes.Get", 'Sustainability.Scorecard.Get', '{"onlyEnabled":false}', 1039);
+
+        // [THEN] The description uses the same term as Goal.Set
+        AssertStatus(ResponseJson, 'Success');
+        Assert.AreEqual(1, ArrayValue(ResponseJson, 'result').Count(), 'The catalogue must return exactly the scorecard type.');
+        MessageTypeJson := ObjectAt(ResponseJson, 'result', 0);
+        Assert.AreEqual('Skilar sjálfbærniskorkorti með grunnlínu, núverandi gildi, markgildi og framvindu hvers markmiðs.', TextValue(MessageTypeJson, 'description'), 'The Icelandic catalogue description must use skorkort.');
+    end;
+
+    /// <summary>The English catalogue wording is unchanged by the Icelandic correction.</summary>
+    [Test]
+    procedure Scenario_AC03_CatalogueUnchanged_1033()
+    var
+        ResponseJson: JsonObject;
+        MessageTypeJson: JsonObject;
+    begin
+        // Story #57, AC03 | Time: Today/WorkDate ignored | Risk: None
+        // [WHEN] The public catalogue is read in English
+        ResponseJson := Invoke(Enum::"Message Type ori"::"Help.MessageTypes.Get", 'Sustainability.Scorecard.Get', '{"onlyEnabled":false}', 1033);
+
+        // [THEN] The English description retains its original text
+        AssertStatus(ResponseJson, 'Success');
+        Assert.AreEqual(1, ArrayValue(ResponseJson, 'result').Count(), 'The catalogue must return exactly the scorecard type.');
+        MessageTypeJson := ObjectAt(ResponseJson, 'result', 0);
+        Assert.AreEqual('Returns a sustainability scorecard with each goal''s baseline, current value, target and progress.', TextValue(MessageTypeJson, 'description'), 'The English catalogue description must remain unchanged.');
+    end;
+
     /// <summary>The contract names a read effect and the scorecard parameter.</summary>
     [Test]
     procedure Contract_MatchesTheRead()
