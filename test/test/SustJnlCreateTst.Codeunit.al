@@ -7,6 +7,7 @@ using Microsoft.Sustainability.Ledger;
 using Microsoft.Sustainability.Setup;
 using Origo.Bifrost;
 using System.TestLibraries.Utilities;
+using System.Utilities;
 
 /// <summary>Issue 7: exercises creation, rollback, contracts and visibility in both supported languages.</summary>
 codeunit 98040 "Sust Jnl Create Tst ori"
@@ -370,6 +371,384 @@ codeunit 98040 "Sust Jnl Create Tst ori"
         RunScenario('Contract', 1039);
     end;
 
+    /// <summary>Issue 55: Required input coverage through public dispatch in 1033.</summary>
+    [Test]
+    procedure Scenario_AC55_Required_1033()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckRequiredInputs(1033);
+    end;
+
+    /// <summary>Issue 55: Required input coverage through public dispatch in 1039.</summary>
+    [Test]
+    procedure Scenario_AC55_Required_1039()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckRequiredInputs(1039);
+    end;
+
+    /// <summary>Issue 55: Shapes input coverage through public dispatch in 1033.</summary>
+    [Test]
+    procedure Scenario_AC55_Shapes_1033()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckInputShapes(1033);
+    end;
+
+    /// <summary>Issue 55: Shapes input coverage through public dispatch in 1039.</summary>
+    [Test]
+    procedure Scenario_AC55_Shapes_1039()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckInputShapes(1039);
+    end;
+
+    /// <summary>Issue 55: Decimals input coverage through public dispatch in 1033.</summary>
+    [Test]
+    procedure Scenario_AC55_Decimals_1033()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckDecimalInputs(1033);
+    end;
+
+    /// <summary>Issue 55: Decimals input coverage through public dispatch in 1039.</summary>
+    [Test]
+    procedure Scenario_AC55_Decimals_1039()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckDecimalInputs(1039);
+    end;
+
+    /// <summary>Issue 55: TextLengths input coverage through public dispatch in 1033.</summary>
+    [Test]
+    procedure Scenario_AC55_TextLengths_1033()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckTextInputs(1033);
+    end;
+
+    /// <summary>Issue 55: TextLengths input coverage through public dispatch in 1039.</summary>
+    [Test]
+    procedure Scenario_AC55_TextLengths_1039()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckTextInputs(1039);
+    end;
+
+    /// <summary>Issue 55: LaterLine input coverage through public dispatch in 1033.</summary>
+    [Test]
+    procedure Scenario_AC55_LaterLine_1033()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckLaterLine(1033);
+    end;
+
+    /// <summary>Issue 55: LaterLine input coverage through public dispatch in 1039.</summary>
+    [Test]
+    procedure Scenario_AC55_LaterLine_1039()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckLaterLine(1039);
+    end;
+
+    /// <summary>Issue 55: Conversions input coverage through public dispatch in 1033.</summary>
+    [Test]
+    procedure Scenario_AC55_Conversions_1033()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckConversions(1033);
+    end;
+
+    /// <summary>Issue 55: Conversions input coverage through public dispatch in 1039.</summary>
+    [Test]
+    procedure Scenario_AC55_Conversions_1039()
+    begin
+        // Story #55 | Time: fixed fixture date | Risk: structured refusals before writes.
+        CheckConversions(1039);
+    end;
+
+    local procedure CheckRequiredInputs(LanguageId: Integer)
+    var
+        RequestJson: JsonObject;
+        LineJson: JsonObject;
+        Lines: JsonArray;
+        FieldName: Text;
+        NullValue: JsonValue;
+    begin
+        foreach FieldName in 'templateName,batchName,lines'.Split(',') do begin
+            Fixture.Initialize();
+            RequestJson := Fixture.Request();
+            RequestJson.Remove(FieldName);
+            VerifyInputRefusal(RequestJson, LanguageId, 'MissingParameter', FieldName);
+            Fixture.Initialize();
+            RequestJson := Fixture.Request();
+            NullValue.SetValueToNull();
+            RequestJson.Replace(FieldName, NullValue);
+            VerifyInputRefusal(RequestJson, LanguageId, 'MissingParameter', FieldName);
+        end;
+        foreach FieldName in 'templateName,batchName'.Split(',') do begin
+            Fixture.Initialize();
+            RequestJson := Fixture.Request();
+            RequestJson.Replace(FieldName, '');
+            VerifyInputRefusal(RequestJson, LanguageId, 'MissingParameter', FieldName);
+            Fixture.Initialize();
+            RequestJson := Fixture.Request();
+            RequestJson.Replace(FieldName, PadStr('X', 11, 'X'));
+            VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameter', FieldName);
+        end;
+        foreach FieldName in 'postingDate,accountNo'.Split(',') do begin
+            Fixture.Initialize();
+            RequestJson := Fixture.Request();
+            LineJson := Fixture.Line();
+            LineJson.Remove(FieldName);
+            Clear(Lines);
+            Lines.Add(LineJson);
+            RequestJson.Replace('lines', Lines);
+            VerifyInputRefusal(RequestJson, LanguageId, 'MissingParameter', 'lines[0].' + FieldName);
+        end;
+    end;
+
+    local procedure CheckInputShapes(LanguageId: Integer)
+    var
+        RequestJson: JsonObject;
+        LineJson: JsonObject;
+        Lines: JsonArray;
+        BadObject: JsonObject;
+        FieldName: Text;
+    begin
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        RequestJson.Replace('lines', BadObject);
+        VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameterFormat', 'lines');
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        Lines.Add(42);
+        RequestJson.Replace('lines', Lines);
+        VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameterFormat', 'lines[0]');
+        foreach FieldName in 'templateName,batchName,createBatch'.Split(',') do begin
+            Fixture.Initialize();
+            RequestJson := Fixture.Request();
+            RequestJson.Remove(FieldName);
+            RequestJson.Add(FieldName, BadObject);
+            VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameterFormat', FieldName);
+        end;
+        foreach FieldName in 'postingDate,accountNo,description,dimensions'.Split(',') do begin
+            Fixture.Initialize();
+            RequestJson := Fixture.Request();
+            LineJson := Fixture.Line();
+            LineJson.Remove(FieldName);
+            Clear(Lines);
+            LineJson.Add(FieldName, Lines);
+            Lines.Add(LineJson);
+            RequestJson.Replace('lines', Lines);
+            VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameterFormat', 'lines[0].' + FieldName);
+        end;
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        RequestJson.Add('createBatch', 'invalid');
+        VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameterFormat', 'createBatch');
+    end;
+
+    local procedure CheckDecimalInputs(LanguageId: Integer)
+    var
+        RequestJson: JsonObject;
+        LineJson: JsonObject;
+        Lines: JsonArray;
+        FieldName: Text;
+        BadValue: JsonToken;
+        VariantIndex: Integer;
+    begin
+        foreach FieldName in 'emissionCO2,emissionCH4,emissionN2O,fuelOrElectricity,distance,customAmount,installationMultiplier,timeFactor'.Split(',') do
+            for VariantIndex := 1 to 4 do begin
+                Fixture.Initialize();
+                RequestJson := Fixture.Request();
+                LineJson := Fixture.Line();
+                case VariantIndex of
+                    1:
+                        BadValue.ReadFrom('"abc"');
+                    2:
+                        BadValue.ReadFrom('{}');
+                    3:
+                        BadValue.ReadFrom('[]');
+                    4:
+                        BadValue.ReadFrom('null');
+                end;
+                LineJson.Remove(FieldName);
+                LineJson.Add(FieldName, BadValue);
+                Clear(Lines);
+                Lines.Add(LineJson);
+                RequestJson.Replace('lines', Lines);
+                VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameterFormat', 'lines[0].' + FieldName);
+            end;
+    end;
+
+    local procedure CheckTextInputs(LanguageId: Integer)
+    var
+        RequestJson: JsonObject;
+        LineJson: JsonObject;
+        Lines: JsonArray;
+        Dimensions: JsonObject;
+        FieldName: Text;
+        MaxLength: Integer;
+    begin
+        foreach FieldName in 'documentNo,accountNo,description,unitOfMeasure,energySourceCode,countryRegionCode,responsibilityCenter'.Split(',') do begin
+            Fixture.Initialize();
+            RequestJson := Fixture.Request();
+            LineJson := Fixture.Line();
+            case FieldName of
+                'description':
+                    MaxLength := 100;
+                'unitOfMeasure', 'countryRegionCode', 'responsibilityCenter':
+                    MaxLength := 10;
+                else
+                    MaxLength := 20;
+            end;
+            LineJson.Remove(FieldName);
+            LineJson.Add(FieldName, PadStr('X', MaxLength + 1, 'X'));
+            Clear(Lines);
+            Lines.Add(LineJson);
+            RequestJson.Replace('lines', Lines);
+            VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameter', 'lines[0].' + FieldName);
+        end;
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        LineJson := Fixture.Line();
+        Dimensions.Add('XJ7', PadStr('X', 21, 'X'));
+        LineJson.Add('dimensions', Dimensions);
+        Clear(Lines);
+        Lines.Add(LineJson);
+        RequestJson.Replace('lines', Lines);
+        VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameter', 'lines[0].dimensions.XJ7');
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        LineJson := Fixture.Line();
+        Clear(Dimensions);
+        Dimensions.Add('', 'XVALUE');
+        LineJson.Add('dimensions', Dimensions);
+        Clear(Lines);
+        Lines.Add(LineJson);
+        RequestJson.Replace('lines', Lines);
+        VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameter', 'lines[0].dimensions');
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        LineJson := Fixture.Line();
+        Clear(Dimensions);
+        Clear(Lines);
+        Dimensions.Add('XJ7', Lines);
+        LineJson.Add('dimensions', Dimensions);
+        Lines.Add(LineJson);
+        RequestJson.Replace('lines', Lines);
+        VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameterFormat', 'lines[0].dimensions.XJ7');
+
+    end;
+
+    local procedure CheckLaterLine(LanguageId: Integer)
+    var
+        RequestJson: JsonObject;
+        LineJson: JsonObject;
+        Lines: JsonArray;
+    begin
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        RequestJson.Replace('batchName', 'XNEW');
+        RequestJson.Add('createBatch', true);
+        Lines.Add(Fixture.Line());
+        LineJson := Fixture.Line();
+        LineJson.Replace('postingDate', '15.01.2026');
+        LineJson.Replace('emissionCO2', 'abc');
+        Lines.Add(LineJson);
+        RequestJson.Replace('lines', Lines);
+        VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameterFormat', 'lines[1].postingDate');
+        Fixture.Initialize();
+        VerifyInputRefusal(RequestJson, LanguageId, 'InvalidParameterFormat', 'lines[1].postingDate', true);
+    end;
+
+    local procedure CheckConversions(LanguageId: Integer)
+    var
+        RequestJson: JsonObject;
+        LineJson: JsonObject;
+        Lines: JsonArray;
+        Response: JsonObject;
+    begin
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        RequestJson.Add('createBatch', 'true');
+        LineJson := Fixture.Line();
+        LineJson.Replace('emissionCO2', '10.5');
+        Lines.Add(LineJson);
+        RequestJson.Replace('lines', Lines);
+        Response := Fixture.Invoke(RequestJson, LanguageId);
+        Fixture.CleanupOwnedRows();
+        Fixture.AssertText(Response, 'status', 'Success');
+    end;
+
+    local procedure VerifyInputRefusal(RequestJson: JsonObject; LanguageId: Integer; Code: Text; ParameterName: Text)
+    begin
+        VerifyInputRefusal(RequestJson, LanguageId, Code, ParameterName, false);
+    end;
+
+    local procedure VerifyInputRefusal(RequestJson: JsonObject; LanguageId: Integer; Code: Text; ParameterName: Text; OmitCommit: Boolean)
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+        DimensionSetEntry: Record "Dimension Set Entry";
+        JournalLine: Record "Sustainability Jnl. Line";
+        Response: JsonObject;
+        Token: JsonToken;
+        DimensionSetCount: Integer;
+        BatchCreated: Boolean;
+        LineCount: Integer;
+        ExpectedNextStep: Text;
+    begin
+        DimensionSetCount := DimensionSetEntry.Count();
+        if OmitCommit then
+            Response := InvokeOmitCommit(RequestJson, LanguageId)
+        else
+            Response := Fixture.Invoke(RequestJson, LanguageId);
+        BatchCreated := Batch.Get('XJ7', 'XNEW');
+        JournalLine.SetRange("Journal Template Name", 'XJ7');
+        LineCount := JournalLine.Count();
+        Fixture.CleanupOwnedRows();
+        Fixture.AssertText(Response, 'status', 'Error');
+        Fixture.AssertText(Response, 'code', Code);
+        Fixture.AssertText(Response, 'parameter', ParameterName);
+        Assert.IsTrue(Response.Get('received', Token), 'The received value is required.');
+        Assert.AreNotEqual('', Token.AsValue().AsText(), 'received must be filled.');
+        Assert.IsTrue(Response.Get('expected', Token), 'The expected format is required.');
+        Assert.AreNotEqual('', Token.AsValue().AsText(), 'expected must be filled.');
+        ExpectedNextStep := 'Correct the request using the contract and retry. No lines were created.';
+        if LanguageId = 1039 then
+            ExpectedNextStep := 'Leiðréttu beiðnina samkvæmt samningnum og reyndu aftur. Engar línur voru stofnaðar.';
+        Fixture.AssertText(Response, 'nextStep', ExpectedNextStep);
+        Assert.AreEqual(0, LineCount, 'Preflight must create no lines.');
+        Assert.IsFalse(BatchCreated, 'Preflight must create no batch.');
+        Assert.AreEqual(DimensionSetCount, DimensionSetEntry.Count(), 'Preflight must create no dimension set.');
+    end;
+
+    local procedure InvokeOmitCommit(RequestJson: JsonObject; LanguageId: Integer) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        ResponseBlob: Codeunit "Temp Blob";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseStream: InStream;
+        RequestText: Text;
+        ResponseText: Text;
+        ContentType: Text[100];
+        MessageId: Guid;
+        EmptyTaskId: Guid;
+        ResponseTime: Duration;
+    begin
+        RequestJson.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Commit();
+        Dispatcher.EnqueueAndProcess(Enum::"Message Type ori"::"Sustainability.Journal.Create", Enum::"Message Version ori"::"1.0", '', 'XJ7', 'application/json',
+            RequestContent, EmptyTaskId, LanguageId, MessageId, ResponseBlob, ContentType, ResponseTime, true);
+        ResponseBlob.CreateInStream(ResponseStream, TextEncoding::UTF8);
+        ResponseContent.Read(ResponseStream);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), 'Omit Commit must return a structured response.');
+    end;
+
     local procedure RunScenario(Scenario: Text; LanguageId: Integer)
     var
         Account: Record "Sustainability Account";
@@ -489,10 +868,10 @@ codeunit 98040 "Sust Jnl Create Tst ori"
             'Overlong':
                 begin
                     LineJson.Add('description', PadStr('X', 101, 'X'));
-                    ExpectedCode := 'BusinessCentralError';
+                    ExpectedCode := 'InvalidParameter';
                 end;
             'EmptyLines':
-                ExpectedCode := 'BusinessCentralError';
+                ExpectedCode := 'MissingParameter';
             'Visibility':
                 begin
                     VerifyVisibility(LanguageId);
@@ -583,6 +962,18 @@ codeunit 98040 "Sust Jnl Create Tst ori"
         Fixture.AssertText(Response, 'status', 'Error');
     end;
 
+    local procedure AssertErrorDocumented(Errors: JsonArray; Code: Text)
+    var
+        Entry: JsonToken;
+        CodeToken: JsonToken;
+    begin
+        foreach Entry in Errors do
+            if Entry.AsObject().Get('code', CodeToken) then
+                if CodeToken.AsValue().AsText() = Code then
+                    exit;
+        Assert.Fail('Missing input refusal in contract: ' + Code);
+    end;
+
     local procedure VerifyContract(LanguageId: Integer)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
@@ -603,7 +994,10 @@ codeunit 98040 "Sust Jnl Create Tst ori"
         Assert.IsTrue(Handler.GetParameters(Parameters), 'Parameter chapter is required.');
         Assert.AreEqual(4, Parameters.Count(), 'All root request keys must be documented.');
         Assert.IsTrue(Handler.GetErrors(Errors), 'Error chapter is required.');
-        Assert.AreEqual(6, Errors.Count(), 'Four named refusals, permission and native errors must be documented.');
+        Assert.AreEqual(9, Errors.Count(), 'Input, named, permission and native refusals must be documented.');
+        AssertErrorDocumented(Errors, 'MissingParameter');
+        AssertErrorDocumented(Errors, 'InvalidParameterFormat');
+        AssertErrorDocumented(Errors, 'InvalidParameter');
         Assert.IsTrue(ContractMgt.GetContract(Enum::"Message Type ori"::"Sustainability.Journal.Create", Contract), 'Foundation must assemble the complete contract without an invalid error code.');
         GlobalLanguage(PreviousLanguage);
     end;

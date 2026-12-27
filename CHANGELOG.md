@@ -1,8 +1,15 @@
 # Changelog
 
+## [29.0.2.0] - Unreleased
+
+### Fixed
+- `Sustainability.Journal.Create` checks request shapes, required values, conversions and text lengths before writes (#55). Input refusals name the zero-based parameter path and include received, expected and a translated next step. Native Business Central validation remains unchanged. Existing objects 70009213 and test codeunit 98040 updated; no new object IDs.
+
 ## [29.0.0.0] - Unreleased
 
+
 ### Changed
+- Fix #57: Icelandic `Sustainability.Scorecard.Get` catalogue, selection and refusal text consistently uses **skorkort**, matching `Sustainability.Goal.Set`; the dashboard keyword synonym is removed. English text and behavior are unchanged. Catalogue regression tests in codeunit 98020 cover both languages. No new object IDs.
 - `Sustainability.Account.Set` and `Sustainability.Goal.Set` name the bad request parameter instead of answering `BusinessCentralError` with Business Central's caption (#56): a new or changed `globalDimension1Code` or `globalDimension2Code` that is not an existing, unblocked value is `InvalidParameter`; an unknown `goals[i].countryRegionCode` is `InvalidParameter`; a goal entry that sends a date and leaves a required one blank is `MissingParameter` (`goals[i].startDate` when there is an end date, `goals[i].baselineStartDate` then `goals[i].baselineEndDate` when there is a start date). Unchanged stored dimension values, target-only updates and other Business Central refusals behave as before. No new object IDs.
 - `Sustainability.Journal.Check` reports a journal batch that has lines but no number series (#54): `ready` is false, `journalErrors` has one entry for the batch (`lineNo` 0, the No. Series field), and the new response field `nextStep` says how to set the series. `Sustainability.Journal.PreviewPost` and `Sustainability.Journal.Post` refuse such a batch with `PreconditionFailed`, the same entry and the same next step, before posting starts; they answered `BusinessCentralError` before. An empty batch and other number series faults keep their answers, and `Sustainability.Journal.Create` works as before. No new object IDs.
 - Outbound HTTP registration (#52, core#1986): codeunit 70009200 `Sust Registration ori` registers the app with `HttpRequired` = false, because the app makes no `HttpClient` calls of its own. The Foundation setup wizard then shows the app as "Not needed" and does not wait for Allow HttpClient Requests on it. The Foundation dependency is now 28.0.26.0, the first version with the five-parameter `AddApp`. The pull request build takes Foundation from the latest build of core `main`. Test codeunit 98000 checks the registered value in English and Icelandic. No new object IDs.
