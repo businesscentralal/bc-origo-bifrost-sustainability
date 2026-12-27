@@ -1,5 +1,10 @@
 # Changelog
 
+## [29.0.2.0] - Unreleased
+
+### Fixed
+- `Sustainability.Journal.Create` checks request shapes, required values, conversions and text lengths before writes (#55). Input refusals name the zero-based parameter path and include received, expected and a translated next step. Native Business Central validation remains unchanged. Existing objects 70009213 and test codeunit 98040 updated; no new object IDs.
+
 ## [29.0.0.0] - Unreleased
 
 

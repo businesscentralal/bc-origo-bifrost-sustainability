@@ -891,11 +891,35 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lína má ekki innihalda bæði handvirka losun og inntak fyrir formúlu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType AmbiguousErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 2323544895" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A non-empty array of journal line objects.</source>
+          <target>Fylki með einu eða fleiri bókarlínuhlutum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fylki með einu eða fleiri bókarlínuhlutum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType ArrayExpectedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3746490515 - NamedType 1698601683" size-unit="char" translate="yes" xml:space="preserve">
           <source>The sustainability template or batch does not exist.</source>
           <target>Sniðmát eða keyrsla sjálfbærnibókar er ekki til.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sniðmát eða keyrsla sjálfbærnibókar er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType BatchErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 3030677188" size-unit="char" translate="yes" xml:space="preserve">
+          <source>true or false.</source>
+          <target>true eða false.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=true eða false.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType BooleanExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 1098416156" size-unit="char" translate="yes" xml:space="preserve">
+          <source>JSON string YYYY-MM-DD.</source>
+          <target>JSON-strengur á sniðinu YYYY-MM-DD.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-strengur á sniðinu YYYY-MM-DD.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType DateExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 2613555569" size-unit="char" translate="yes" xml:space="preserve">
+          <source>JSON number with a point as decimal separator.</source>
+          <target>JSON-tala með punkti sem tugabrotaskilju.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-tala með punkti sem tugabrotaskilju.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType DecimalExpectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3746490515 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Creates unposted sustainability journal lines from manual emissions or formula inputs. A retry adds more lines.</source>
@@ -915,11 +939,23 @@
           <note from="Developer" annotates="general" priority="2">%1 = request key||is-IS=Ógilt gildi eða gildi vantar fyrir %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType InputErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 2901230963" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Not supplied.</source>
+          <target>Ekki tilgreint.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Ekki tilgreint.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType MissingReceivedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3746490515 - NamedType 3750629744" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the value reported by Business Central and retry the complete request.</source>
           <target>Leiðréttu gildið sem Business Central tilgreinir og sendu alla beiðnina aftur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu gildið sem Business Central tilgreinir og sendu alla beiðnina aftur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType NativeFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 3451652123" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A JSON object.</source>
+          <target>JSON-hlutur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-hlutur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType ObjectExpectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3746490515 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
           <source>The Full sustainability role and journal write permissions are required.</source>
@@ -932,6 +968,12 @@
           <target>Losunarumfang reikningsins samræmist ekki keyrslu bókarinnar.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Losunarumfang reikningsins samræmist ekki keyrslu bókarinnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType ScopeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 1879669363" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A text value within the documented maximum length.</source>
+          <target>Textagildi innan hámarkslengdar sem lýst er í samningnum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Textagildi innan hámarkslengdar sem lýst er í samningnum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType TextExpectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3746490515 - Method 1479631707 - NamedType 1449450473" size-unit="char" translate="yes" xml:space="preserve">
           <source>Inserts journal lines and, with createBatch, a missing batch. Standard validation can create dimension sets. No ledger posting.</source>
