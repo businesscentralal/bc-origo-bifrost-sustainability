@@ -23,6 +23,21 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         ScopeErr: Label 'The account emission scope does not match the journal batch.', Comment = 'is-IS=Losunarumfang reikningsins samræmist ekki keyrslu bókarinnar.';
         PermissionErr: Label 'The Full sustainability role and journal write permissions are required.', Comment = 'is-IS=Fullt sjálfbærnihlutverk og skrifheimildir fyrir bók eru nauðsynleg.';
         InputErr: Label 'Invalid or missing value for %1.', Comment = '%1 = request key||is-IS=Ógilt gildi eða gildi vantar fyrir %1.';
+        TextExpectedLbl: Label 'A text value within the documented maximum length.', Comment = 'is-IS=Textagildi innan hámarkslengdar sem lýst er í samningnum.';
+        DateExpectedLbl: Label 'JSON string YYYY-MM-DD.', Comment = 'is-IS=JSON-strengur á sniðinu YYYY-MM-DD.';
+        DecimalExpectedLbl: Label 'JSON number with a point as decimal separator.', Comment = 'is-IS=JSON-tala með punkti sem tugabrotaskilju.';
+        BooleanExpectedLbl: Label 'true or false.', Comment = 'is-IS=true eða false.';
+        ArrayExpectedLbl: Label 'A non-empty array of journal line objects.', Comment = 'is-IS=Fylki með einu eða fleiri bókarlínuhlutum.';
+        ObjectExpectedLbl: Label 'A JSON object.', Comment = 'is-IS=JSON-hlutur.';
+        MissingReceivedLbl: Label 'Not supplied.', Comment = 'is-IS=Ekki tilgreint.';
+        MissingHelpLbl: Label 'A required value is missing, null or empty, or lines is empty.', Locked = true;
+        MissingHelpFixLbl: Label 'Supply the named parameter and retry. No lines were created.', Locked = true;
+        FormatHelpLbl: Label 'A request value has the wrong JSON shape or cannot convert to the documented type.', Locked = true;
+        FormatHelpFixLbl: Label 'Correct the named parameter format and retry. No lines were created.', Locked = true;
+        LengthHelpLbl: Label 'A text value or dimension code exceeds its maximum length.', Locked = true;
+        LengthHelpFixLbl: Label 'Shorten the named parameter and retry. No lines were created.', Locked = true;
+        LinePathTok: Label 'lines[%1]', Locked = true;
+        FieldPathTok: Label '%1.%2', Locked = true;
         FixLbl: Label 'Correct the request using the contract and retry. No lines were created.', Comment = 'is-IS=Leiðréttu beiðnina samkvæmt samningnum og reyndu aftur. Engar línur voru stofnaðar.';
         NativeFixLbl: Label 'Correct the value reported by Business Central and retry the complete request.', Comment = 'is-IS=Leiðréttu gildið sem Business Central tilgreinir og sendu alla beiðnina aftur.';
         DescriptionLbl: Label 'Creates unposted sustainability journal lines from manual emissions or formula inputs. A retry adds more lines.', MaxLength = 250, Comment = 'is-IS=Stofnar óbókaðar sjálfbærnibókarlínur með handvirkri losun eða inntaki fyrir formúlur. Endurtekning bætir við fleiri línum.';
@@ -130,6 +145,8 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         if not CanWrite() then
             Error(PermissionErr);
         RequestJson := Argument.GetRequestJson();
+        if not CheckRequest(RequestJson, Argument) then
+            exit;
         TemplateName := CopyStr(ReadText(RequestJson, 'templateName', 10, true), 1, 10);
         BatchName := CopyStr(ReadText(RequestJson, 'batchName', 10, true), 1, 10);
         if RequestJson.Get('createBatch', Token) then
@@ -177,6 +194,170 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         Response.Add('lines', Results);
         Argument.SetResponseJson(Response);
         Argument."Content Type" := 'text/json';
+    end;
+
+    local procedure CheckRequest(RequestJson: JsonObject; var Argument: Record "Message Argument ori"): Boolean
+    var
+        Lines: JsonArray;
+        Token: JsonToken;
+        LineIndex: Integer;
+        Path: Text;
+    begin
+        if not CheckValue(RequestJson, 'templateName', 'templateName', 'text', 10, true, Argument) then
+            exit(false);
+        if not CheckValue(RequestJson, 'batchName', 'batchName', 'text', 10, true, Argument) then
+            exit(false);
+        if not CheckValue(RequestJson, 'createBatch', 'createBatch', 'boolean', 0, false, Argument) then
+            exit(false);
+        if not RequestJson.Get('lines', Token) then
+            exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::MissingParameter, 'lines', MissingReceivedLbl, ArrayExpectedLbl));
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() then
+                exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::MissingParameter, 'lines', ReceivedText(Token), ArrayExpectedLbl));
+        if not Token.IsArray() then
+            exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::InvalidParameterFormat, 'lines', ReceivedText(Token), ArrayExpectedLbl));
+        Lines := Token.AsArray();
+        if Lines.Count() = 0 then
+            exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::MissingParameter, 'lines', ReceivedText(Token), ArrayExpectedLbl));
+        LineIndex := 0;
+        foreach Token in Lines do begin
+            Path := StrSubstNo(LinePathTok, LineIndex);
+            if not Token.IsObject() then
+                exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::InvalidParameterFormat, Path, ReceivedText(Token), ObjectExpectedLbl));
+            if not CheckLineInput(Token.AsObject(), Path, Argument) then
+                exit(false);
+            LineIndex += 1;
+        end;
+        exit(true);
+    end;
+
+    local procedure CheckLineInput(LineJson: JsonObject; Path: Text; var Argument: Record "Message Argument ori"): Boolean
+    var
+        Dimensions: JsonObject;
+        Token: JsonToken;
+        FieldName: Text;
+        DimensionPath: Text;
+        DimensionCode: Text;
+        DimensionReceived: Text;
+        DimensionValue: JsonValue;
+    begin
+        if not CheckValue(LineJson, 'postingDate', Path + '.postingDate', 'date', 0, true, Argument) then
+            exit(false);
+        if not CheckValue(LineJson, 'accountNo', Path + '.accountNo', 'text', 20, true, Argument) then
+            exit(false);
+        foreach FieldName in LineJson.Keys() do
+            case FieldName of
+                'documentNo', 'energySourceCode':
+                    if not CheckValue(LineJson, FieldName, StrSubstNo(FieldPathTok, Path, FieldName), 'text', 20, false, Argument) then
+                        exit(false);
+                'description':
+                    if not CheckValue(LineJson, FieldName, StrSubstNo(FieldPathTok, Path, FieldName), 'text', 100, false, Argument) then
+                        exit(false);
+                'unitOfMeasure', 'countryRegionCode', 'responsibilityCenter':
+                    if not CheckValue(LineJson, FieldName, StrSubstNo(FieldPathTok, Path, FieldName), 'text', 10, false, Argument) then
+                        exit(false);
+                'fuelOrElectricity', 'distance', 'customAmount', 'installationMultiplier', 'timeFactor', 'emissionCO2', 'emissionCH4', 'emissionN2O':
+                    if not CheckValue(LineJson, FieldName, StrSubstNo(FieldPathTok, Path, FieldName), 'decimal', 0, false, Argument) then
+                        exit(false);
+                'dimensions':
+                    begin
+                        LineJson.Get(FieldName, Token);
+                        DimensionPath := Path + '.dimensions';
+                        if not Token.IsObject() then
+                            exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::InvalidParameterFormat, DimensionPath, ReceivedText(Token), ObjectExpectedLbl));
+                        Dimensions := Token.AsObject();
+                        foreach DimensionCode in Dimensions.Keys() do begin
+                            if (DimensionCode = '') or (StrLen(DimensionCode) > 20) then begin
+                                DimensionValue.SetValue(DimensionCode);
+                                DimensionValue.WriteTo(DimensionReceived);
+                                exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::InvalidParameter, DimensionPath, DimensionReceived, TextExpectedLbl));
+                            end;
+                            if not CheckValue(Dimensions, DimensionCode, StrSubstNo(FieldPathTok, DimensionPath, DimensionCode), 'text', 20, true, Argument) then
+                                exit(false);
+                        end;
+                    end;
+            end;
+        exit(true);
+    end;
+
+    local procedure CheckValue(ObjectJson: JsonObject; FieldName: Text; Path: Text; Kind: Text; MaxLength: Integer; Required: Boolean; var Argument: Record "Message Argument ori"): Boolean
+    var
+        Token: JsonToken;
+        Value: Text;
+        Expected: Text;
+    begin
+        Expected := ExpectedText(Kind);
+        if not ObjectJson.Get(FieldName, Token) then begin
+            if Required then
+                exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::MissingParameter, Path, MissingReceivedLbl, Expected));
+            exit(true);
+        end;
+        if Token.IsValue() then
+            if Token.AsValue().IsNull() and Required then
+                exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::MissingParameter, Path, ReceivedText(Token), Expected));
+        if not TryConvert(Token, Kind, Value) then begin
+            ClearLastError();
+            exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::InvalidParameterFormat, Path, ReceivedText(Token), Expected));
+        end;
+        if Required and (Value = '') then
+            exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::MissingParameter, Path, ReceivedText(Token), Expected));
+        if (MaxLength > 0) and (StrLen(Value) > MaxLength) then
+            exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::InvalidParameter, Path, ReceivedText(Token), Expected));
+        exit(true);
+    end;
+
+    [TryFunction]
+    local procedure TryConvert(Token: JsonToken; Kind: Text; var Value: Text)
+    var
+        DateValue: Date;
+        DecimalValue: Decimal;
+        BooleanValue: Boolean;
+    begin
+        // Match the write phase's native JSON conversions; do not tighten accepted scalar formats.
+        case Kind of
+            'date':
+                begin
+                    DateValue := Token.AsValue().AsDate();
+                    Value := Format(DateValue, 0, 9);
+                end;
+            'decimal':
+                begin
+                    DecimalValue := Token.AsValue().AsDecimal();
+                    Value := Format(DecimalValue, 0, 9);
+                end;
+            'boolean':
+                begin
+                    BooleanValue := Token.AsValue().AsBoolean();
+                    Value := Format(BooleanValue, 0, 9);
+                end;
+            else
+                Value := Token.AsValue().AsText();
+        end;
+    end;
+
+    local procedure ExpectedText(Kind: Text): Text
+    begin
+        case Kind of
+            'date':
+                exit(DateExpectedLbl);
+            'decimal':
+                exit(DecimalExpectedLbl);
+            'boolean':
+                exit(BooleanExpectedLbl);
+            else
+                exit(TextExpectedLbl);
+        end;
+    end;
+
+    local procedure ReceivedText(Token: JsonToken) Value: Text
+    begin
+        Token.WriteTo(Value);
+    end;
+
+    local procedure InputRefusal(var Argument: Record "Message Argument ori"; Code: Enum "Bifrost Error Code ori"; Path: Text; Received: Text; Expected: Text): Boolean
+    begin
+        Argument.RespondWithError(Code, StrSubstNo(InputErr, Path), Path, Received, Expected, FixLbl);
+        exit(false);
     end;
 
     local procedure CheckLine(LineJson: JsonObject; Batch: Record "Sustainability Jnl. Batch"; var Argument: Record "Message Argument ori"): Boolean
@@ -465,6 +646,9 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Declares named refusals and native errors with recovery instructions.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
+        Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::MissingParameter, MissingHelpLbl, MissingHelpFixLbl));
+        Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::InvalidParameterFormat, FormatHelpLbl, FormatHelpFixLbl));
+        Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::InvalidParameter, LengthHelpLbl, LengthHelpFixLbl));
         AddContractError(Errors, 'BatchNotFound', BatchErr);
         AddContractError(Errors, 'InvalidAccount', AccountErr);
         AddContractError(Errors, 'AmbiguousInput', AmbiguousErr);
