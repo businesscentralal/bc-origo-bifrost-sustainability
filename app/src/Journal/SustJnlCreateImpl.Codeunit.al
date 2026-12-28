@@ -36,6 +36,8 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         FormatHelpFixLbl: Label 'Correct the named parameter format and retry. No lines were created.', Locked = true;
         LengthHelpLbl: Label 'A text value or dimension code exceeds its maximum length.', Locked = true;
         LengthHelpFixLbl: Label 'Shorten the named parameter and retry. No lines were created.', Locked = true;
+        UnknownKeyHelpLbl: Label 'A key that the contract does not list was sent, in the request data or in a line. Nothing was changed.', Locked = true;
+        UnknownKeyHelpFixLbl: Label 'Remove or correct the key and retry. Send only declared parameters.', Locked = true;
         LinePathTok: Label 'lines[%1]', Locked = true;
         FieldPathTok: Label '%1.%2', Locked = true;
         FixLbl: Label 'Correct the request using the contract and retry. No lines were created.', Comment = 'is-IS=Leiðréttu beiðnina samkvæmt samningnum og reyndu aftur. Engar línur voru stofnaðar.';
@@ -649,6 +651,7 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::MissingParameter, MissingHelpLbl, MissingHelpFixLbl));
         Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::InvalidParameterFormat, FormatHelpLbl, FormatHelpFixLbl));
         Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::InvalidParameter, LengthHelpLbl, LengthHelpFixLbl));
+        Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::UnknownParameter, UnknownKeyHelpLbl, UnknownKeyHelpFixLbl));
         AddContractError(Errors, 'BatchNotFound', BatchErr);
         AddContractError(Errors, 'InvalidAccount', AccountErr);
         AddContractError(Errors, 'AmbiguousInput', AmbiguousErr);

@@ -3,6 +3,7 @@
 ## [29.0.2.0] - Unreleased
 
 ### Fixed
+- The help of `Sustainability.Journal.Create` and `Sustainability.Journal.Update` lists the `UnknownParameter` error that an undeclared request key already returns (#59). Behaviour is unchanged.
 - `Sustainability.Journal.Create` checks request shapes, required values, conversions and text lengths before writes (#55). Input refusals name the zero-based parameter path and include received, expected and a translated next step. Native Business Central validation remains unchanged. Existing objects 70009213 and test codeunit 98040 updated; no new object IDs.
 
 ## [29.0.0.0] - Unreleased
