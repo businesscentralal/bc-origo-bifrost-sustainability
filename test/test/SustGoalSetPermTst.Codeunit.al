@@ -73,6 +73,33 @@ codeunit 98036 "Sust Goal Set Perm Tst ori"
         Assert.AreEqual(BeforeCount, Scorecard.Count(), 'A permission refusal must not write a scorecard.');
     end;
 
+    /// <summary>A Full user under restricted permissions gets the structured country refusal, not a permission error.</summary>
+    [Test]
+    procedure Scenario_56_FullUser_UnknownCountry_IsRefused()
+    var
+        Setup: Record "Setup ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        Request: BigText;
+        Response: BigText;
+        ResponseType: Text[100];
+        ResponseText: Text;
+        ResponseJson: JsonObject;
+    begin
+        LowerPermissions.SetOutsideO365Scope();
+        Setup.InsertIfNotExists();
+        Commit();
+        Request.AddText('{"scorecardNo":"X56-PERM","goals":[{"no":"G1","countryRegionCode":"X56NONE"}]}');
+        LowerPermissions.SetExactPermissionSet('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('Sustainability Read');
+        LowerPermissions.AddPermissionSet('D365 BASIC');
+        Dispatcher.Execute(Enum::"Message Type ori"::"Sustainability.Goal.Set", Enum::"Message Version ori"::"1.0", '', 'issue56-permissions', 'application/json', Request, Response, ResponseType, false);
+        LowerPermissions.SetOutsideO365Scope();
+        Response.GetSubText(ResponseText, 1);
+        ResponseJson.ReadFrom(ResponseText);
+        Assert.AreEqual('InvalidParameter', ResponseJson.GetText('code'), ResponseText);
+        Assert.AreEqual('goals[0].countryRegionCode', ResponseJson.GetText('parameter'), ResponseText);
+    end;
+
     /// <summary>Foundation Full includes the type: with Microsoft's Sustainability Read set it is visible in a configured company.</summary>
     [Test]
     procedure Scenario_ACV_FullRole_ConfiguredCompany_TypeIsVisible()

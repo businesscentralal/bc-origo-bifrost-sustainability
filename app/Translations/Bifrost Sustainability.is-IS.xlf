@@ -333,6 +333,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Kóði fyrirliggjandi flokks sjálfbærnireiknings.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType ExistingCategoryTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 61036626 - NamedType 3918798412" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The code of an existing value of global dimension %1 that is not blocked.</source>
+          <target>Kóði fyrirliggjandi gildis altæku víddarinnar %1 sem er ekki lokað.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = global dimension number (1 or 2)||is-IS=Kóði fyrirliggjandi gildis altæku víddarinnar %1 sem er ekki lokað.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType ExistingDimensionValueTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 61036626 - NamedType 3794095353" size-unit="char" translate="yes" xml:space="preserve">
           <source>A subcategory of the account's category.</source>
           <target>Undirflokkur í flokki reikningsins.</target>
@@ -398,6 +404,18 @@
           <target>Flokkur sjálfbærnireiknings '%1' er ekki til.</target>
           <note from="Developer" annotates="general" priority="2">%1 = category code||is-IS=Flokkur sjálfbærnireiknings '%1' er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType UnknownCategoryErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 61036626 - NamedType 1140311810" size-unit="char" translate="yes" xml:space="preserve">
+          <source>'%1' in %3 is not an existing value of global dimension %2 that is open for use.</source>
+          <target>'%1' í %3 er ekki til sem opið gildi altæku víddarinnar %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = received value, %2 = global dimension number (1 or 2), %3 = request parameter name||is-IS='%1' í %3 er ekki til sem opið gildi altæku víddarinnar %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType UnknownDimensionValueErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 61036626 - NamedType 2987826012" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send in %1 the code of an existing value of global dimension %2 that is not blocked, or an empty value to clear it.</source>
+          <target>Sendu í %1 kóða fyrirliggjandi gildis altæku víddarinnar %2 sem er ekki lokað, eða tómt gildi til að hreinsa það.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name, %2 = global dimension number (1 or 2)||is-IS=Sendu í %1 kóða fyrirliggjandi gildis altæku víddarinnar %2 sem er ekki lokað, eða tómt gildi til að hreinsa það.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType UseDimensionValueTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 61036626 - NamedType 2127484308" size-unit="char" translate="yes" xml:space="preserve">
           <source>The parameter '%1' is longer than the %2 characters allowed.</source>
@@ -783,6 +801,18 @@
           <note from="Developer" annotates="general" priority="2">%1 = goal no., is-IS=Lokadagsetning markmiðs %1 er á undan upphafsdagsetningu þess.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType EndBeforeStartTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 2163606058" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the code of an existing country/region</source>
+          <target>kóði fyrirliggjandi lands eða svæðis</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=kóði fyrirliggjandi lands eða svæðis</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType ExpectedCountryTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 3470841638" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a date as YYYY-MM-DD</source>
+          <target>dagsetning sem ÁÁÁÁ-MM-DD</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=dagsetning sem ÁÁÁÁ-MM-DD</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType ExpectedDateTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 2149872477" size-unit="char" translate="yes" xml:space="preserve">
           <source>a valid goal and baseline period</source>
           <target>gilt markmiðs- og grunnlínutímabil</target>
@@ -794,6 +824,12 @@
           <target>númer skorkorts</target>
           <note from="Developer" annotates="general" priority="2">is-IS=númer skorkorts</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType ExpectedScorecardTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 1371550977" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send in %1 the code of an existing country/region, or an empty value to clear it.</source>
+          <target>Sendu í %1 kóða fyrirliggjandi lands eða svæðis, eða tómt gildi til að hreinsa það.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter path, is-IS=Sendu í %1 kóða fyrirliggjandi lands eða svæðis, eða tómt gildi til að hreinsa það.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType FixCountryTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 879891180" size-unit="char" translate="yes" xml:space="preserve">
           <source>Use only the keys listed in the contract of Sustainability.Goal.Set.</source>
@@ -831,6 +867,12 @@
           <note from="Developer" annotates="general" priority="2">%1 = request key, is-IS=Gildið í %1 er ekki gilt. Engu var breytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType InvalidValueErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 1789506343" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The request is missing the required parameter %1. Nothing was changed.</source>
+          <target>Beiðnina vantar nauðsynlegu færibreytuna %1. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter path, is-IS=Beiðnina vantar nauðsynlegu færibreytuna %1. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType MissingDateErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 3967309767" size-unit="char" translate="yes" xml:space="preserve">
           <source>Every goal needs a no. Nothing was changed.</source>
           <target>Hvert markmið þarf no. Engu var breytt.</target>
@@ -843,6 +885,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=scorecardNo er áskilið. Engu var breytt.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType MissingScorecardErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 2942494734" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send %1: a goal with a start date needs both baselineStartDate and baselineEndDate.</source>
+          <target>Sendu %1: markmið með upphafsdagsetningu þarf bæði baselineStartDate og baselineEndDate.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter path, is-IS=Sendu %1: markmið með upphafsdagsetningu þarf bæði baselineStartDate og baselineEndDate.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType NeedsBaselineTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 401869767" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send %1: a goal with an end date also needs a start date.</source>
+          <target>Sendu %1: markmið með lokadagsetningu þarf líka upphafsdagsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter path, is-IS=Sendu %1: markmið með lokadagsetningu þarf líka upphafsdagsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType NeedsStartDateTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
           <source>You need BIFROST SustFull ori to create or update sustainability scorecards and goals.</source>
           <target>Þú þarft BIFROST SustFull ori til að stofna eða uppfæra sjálfbærniskorkort og markmið.</target>
@@ -854,6 +908,12 @@
           <target>Biddu stjórnanda um hlutverkið Bifrost Sustainability Full sem Bifrost Full inniheldur.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um hlutverkið Bifrost Sustainability Full sem Bifrost Full inniheldur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType PermissionNextTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 2472912607" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The country/region code '%1' in %2 does not exist. Nothing was changed.</source>
+          <target>Lands-/svæðiskóðinn '%1' í %2 er ekki til. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = received value, %2 = request parameter path, is-IS=Lands-/svæðiskóðinn '%1' í %2 er ekki til. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType UnknownCountryErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 2912406318" size-unit="char" translate="yes" xml:space="preserve">
           <source>Unknown parameter %1. Nothing was changed.</source>

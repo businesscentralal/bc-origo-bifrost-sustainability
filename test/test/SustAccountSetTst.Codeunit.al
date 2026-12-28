@@ -1,5 +1,7 @@
 namespace Origo.Bifrost.Sustainability.Test;
 
+using Microsoft.Finance.Dimension;
+using Microsoft.Finance.GeneralLedger.Setup;
 using Microsoft.Sustainability.Account;
 using Microsoft.Sustainability.Journal;
 using Microsoft.Sustainability.Ledger;
@@ -309,6 +311,138 @@ codeunit 98025 "Sust Account Set Tst ori"
         Response := Invoke(Request, '', 1033);
         Assert.AreEqual('Success', GetText(Response, 'status'), 'Hidden is not blocked: ' + GetText(Response, 'error'));
         Assert.IsTrue(MessageInterface.IsEnabled(), 'The first account makes the type visible.');
+    end;
+
+    [Test]
+    procedure Scenario_56_UnknownDimensionValue_IsRefused_English()
+    begin
+        VerifyDimensionRefused('globalDimension1Code', 1, false, 1033);
+        VerifyDimensionRefused('globalDimension2Code', 2, false, 1033);
+    end;
+
+    [Test]
+    procedure Scenario_56_UnknownDimensionValue_IsRefused_Icelandic()
+    begin
+        VerifyDimensionRefused('globalDimension1Code', 1, false, 1039);
+        VerifyDimensionRefused('globalDimension2Code', 2, false, 1039);
+    end;
+
+    [Test]
+    procedure Scenario_56_BlockedDimensionValue_IsRefused()
+    begin
+        VerifyDimensionRefused('globalDimension1Code', 1, true, 1033);
+        VerifyDimensionRefused('globalDimension2Code', 2, true, 1039);
+    end;
+
+    [Test]
+    procedure Scenario_56_DimensionValue_ValidUnchangedBlockedAndCleared()
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        DimensionValue: Record "Dimension Value";
+        Request: JsonObject;
+        Response: JsonObject;
+        AccountNo: Code[20];
+    begin
+        // [GIVEN] An account with an existing value of global dimension 1
+        Initialize();
+        AccountNo := NewAccountNo();
+        CreateDimensionValue(DimensionValue, 1, false);
+        Request := NewRequest(AccountNo, CategoryTok, SubcategoryTok);
+        Request.Add('globalDimension1Code', DimensionValue.Code);
+        Response := Invoke(Request, '', 1033);
+        Assert.AreEqual('Success', GetText(Response, 'status'), GetText(Response, 'error'));
+
+        // [WHEN] The value is blocked afterwards and the same request is sent again
+        DimensionValue.Blocked := true;
+        DimensionValue.Modify();
+        Commit();
+        Response := Invoke(Request, '', 1033);
+
+        // [THEN] The unchanged stored value stays accepted, and an empty value clears it
+        Assert.AreEqual('Success', GetText(Response, 'status'), GetText(Response, 'error'));
+        Request.Replace('globalDimension1Code', '');
+        Response := Invoke(Request, '', 1039);
+        Assert.AreEqual('Success', GetText(Response, 'status'), GetText(Response, 'error'));
+        SustainabilityAccount.Get(AccountNo);
+        Assert.AreEqual('', SustainabilityAccount."Global Dimension 1 Code", 'The empty value clears the dimension.');
+        SustainabilityAccount.Delete(true);
+        DimensionValue.Delete();
+        Commit();
+    end;
+
+    local procedure VerifyDimensionRefused(ParameterName: Text; GlobalDimensionNo: Integer; Blocked: Boolean; LanguageId: Integer)
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        DefaultDimension: Record "Default Dimension";
+        DimensionValue: Record "Dimension Value";
+        CreateRequest: JsonObject;
+        UpdateRequest: JsonObject;
+        Response: JsonObject;
+        AccountNo: Code[20];
+        BadCode: Code[20];
+        NameBefore: Text;
+    begin
+        // [GIVEN] A value that does not exist, or one that is blocked
+        Initialize();
+        AccountNo := NewAccountNo();
+        if Blocked then begin
+            CreateDimensionValue(DimensionValue, GlobalDimensionNo, true);
+            BadCode := DimensionValue.Code;
+        end else begin
+            BadCode := 'X56NOSUCHVALUE';
+            DimensionValue.SetRange(Code, BadCode);
+            Assert.IsTrue(DimensionValue.IsEmpty(), 'The test value must not exist.');
+        end;
+        DefaultDimension.SetRange("Table ID", Database::"Sustainability Account");
+        DefaultDimension.SetRange("No.", AccountNo);
+
+        // [WHEN] A new account is set with it
+        CreateRequest := NewRequest(AccountNo, CategoryTok, SubcategoryTok);
+        CreateRequest.Add(ParameterName, BadCode);
+        Response := Invoke(CreateRequest, '', LanguageId);
+
+        // [THEN] InvalidParameter names the request parameter and nothing is created
+        VerifyRefusal(Response, 'InvalidParameter', ParameterName);
+        Assert.IsTrue(GetText(Response, 'error').Contains(ParameterName), 'error names the parameter: ' + GetText(Response, 'error'));
+        Assert.IsTrue(GetText(Response, 'nextStep').Contains(ParameterName), 'nextStep names the parameter: ' + GetText(Response, 'nextStep'));
+        VerifyAccountMissing(AccountNo);
+        Assert.IsTrue(DefaultDimension.IsEmpty(), 'No default dimension is left.');
+
+        // [WHEN] An existing account is updated with it
+        Invoke(NewRequest(AccountNo, CategoryTok, SubcategoryTok), '', LanguageId);
+        SustainabilityAccount.Get(AccountNo);
+        NameBefore := SustainabilityAccount.Name;
+        UpdateRequest.Add('no', AccountNo);
+        UpdateRequest.Add('name', 'Must not be saved');
+        UpdateRequest.Add(ParameterName, BadCode);
+        Response := Invoke(UpdateRequest, '', LanguageId);
+
+        // [THEN] The refusal leaves the account and its default dimensions unchanged
+        VerifyRefusal(Response, 'InvalidParameter', ParameterName);
+        Assert.IsTrue(GetText(Response, 'error').Contains(ParameterName), 'error names the parameter: ' + GetText(Response, 'error'));
+        SustainabilityAccount.Get(AccountNo);
+        Assert.AreEqual(NameBefore, SustainabilityAccount.Name, 'A refusal leaves nothing changed.');
+        Assert.IsTrue(DefaultDimension.IsEmpty(), 'No default dimension is added.');
+        SustainabilityAccount.Delete(true);
+        if Blocked then
+            DimensionValue.Delete();
+        Commit();
+    end;
+
+    local procedure CreateDimensionValue(var DimensionValue: Record "Dimension Value"; GlobalDimensionNo: Integer; Blocked: Boolean)
+    var
+        GeneralLedgerSetup: Record "General Ledger Setup";
+    begin
+        GeneralLedgerSetup.Get();
+        DimensionValue.Init();
+        if GlobalDimensionNo = 1 then
+            DimensionValue."Dimension Code" := GeneralLedgerSetup."Global Dimension 1 Code"
+        else
+            DimensionValue."Dimension Code" := GeneralLedgerSetup."Global Dimension 2 Code";
+        DimensionValue.Code := CopyStr('X56' + DelChr(Format(CreateGuid()), '=', '{}-'), 1, MaxStrLen(DimensionValue.Code));
+        DimensionValue.Blocked := Blocked;
+        DimensionValue.Insert(true);
+        Commit();
     end;
 
     local procedure VerifyCreatesAccount(LanguageId: Integer)
