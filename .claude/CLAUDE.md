@@ -68,6 +68,7 @@ The app block is small. Allocate IDs densely and record every allocated id here 
 | Capability table | 70009213 | Sust Jnl Create Cap ori |
 | Test codeunit | 98040 | Sust Jnl Create Tst ori |
 | Test codeunit | 98041 | Sust Jnl Create Perm Tst ori |
+| Test codeunit | 98044 | Sust Jnl Staged Tst ori (staged input and output, #63) |
 | Test fixture codeunit | 98042 | Sust Jnl Create Fixture ori |
 | Test permission set | 98043 | Sust Jnl Exec ori |
 | Test codeunit | 98015 | Sust Account Balance Tst ori |

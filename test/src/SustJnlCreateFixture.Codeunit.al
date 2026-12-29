@@ -9,8 +9,9 @@ using System.Automation;
 using System.Security.User;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
+using System.Utilities;
 
-/// <summary>Self-contained journal fixtures and public-dispatcher calls for issue 7.</summary>
+/// <summary>Self-contained journal fixtures and public-dispatcher calls for issues 7 and 63.</summary>
 codeunit 98042 "Sust Jnl Create Fixture ori"
 {
     var
@@ -35,6 +36,7 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         GuardedForceFailureAfterGrant: Boolean;
         GuardedPermissionScenario: Boolean;
         GuardedFullAccess: Boolean;
+        GuardedStagedInput: Boolean;
         GuardedForcePermissionFailure: Boolean;
         GuardedApprovalStillOpen: Boolean;
         GrantActive: Boolean;
@@ -119,19 +121,36 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
     /// <summary>Selects the Full or Read scenario and optionally raises an error after its permission checks.</summary>
     procedure SetPermissionScenario(FullAccess: Boolean; LanguageId: Integer; ForceFailure: Boolean)
     begin
+        GuardedStagedInput := false;
         GuardedPermissionScenario := true;
         GuardedFullAccess := FullAccess;
         GuardedLanguageId := LanguageId;
         GuardedForcePermissionFailure := ForceFailure;
     end;
 
+    /// <summary>Selects the Full or Read scenario with the line in a staged file instead of the lines array.</summary>
+    procedure SetStagedPermissionScenario(FullAccess: Boolean; LanguageId: Integer)
+    begin
+        SetPermissionScenario(FullAccess, LanguageId, false);
+        GuardedStagedInput := true;
+    end;
+
     local procedure RunPermissionScenario()
     var
+        BlobStaging: Codeunit "Blob Staging ori";
+        TempBlob: Codeunit "Temp Blob";
+        RequestJson: JsonObject;
+        StagingId: Guid;
         Handler: Interface "Msg Interface ori";
         Response: JsonObject;
         Visible: Boolean;
     begin
         CreateUnrelatedOpenApproval();
+        RequestJson := Request();
+        if GuardedStagedInput then begin
+            StagingId := StageManualRecord();
+            RequestJson := StagedRequest(StagingId);
+        end;
         if GuardedFullAccess then
             SetFullRole()
         else begin
@@ -142,8 +161,11 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         end;
         Handler := Enum::"Message Type ori"::"Sustainability.Journal.Create";
         Visible := Handler.IsEnabled();
-        Response := Invoke(Request(), GuardedLanguageId);
+        Response := Invoke(RequestJson, GuardedLanguageId);
         LowerPermissions.SetOutsideO365Scope();
+        if GuardedStagedInput then
+            // The refused file is taken here, so the fixture leaves none behind.
+            Assert.AreEqual(not GuardedFullAccess, BlobStaging.Take(StagingId, TempBlob), 'Only a refused call keeps the staged file.');
         Assert.AreEqual(GuardedFullAccess, Visible, 'Discovery must reflect the capability permission.');
         if GuardedFullAccess then begin
             AssertText(Response, 'status', 'Success');
@@ -568,6 +590,42 @@ codeunit 98042 "Sust Jnl Create Fixture ori"
         RequestJson.Add('templateName', 'XJ7');
         RequestJson.Add('batchName', 'XJ7');
         RequestJson.Add('lines', Lines);
+    end;
+
+    /// <summary>Stages a bare array of records and returns the id of the file.</summary>
+    procedure StageRecords(Records: JsonArray): Guid
+    var
+        BlobStaging: Codeunit "Blob Staging ori";
+        TempBlob: Codeunit "Temp Blob";
+        ContentOut: OutStream;
+        ContentIn: InStream;
+    begin
+        TempBlob.CreateOutStream(ContentOut, TextEncoding::UTF8);
+        Records.WriteTo(ContentOut);
+        TempBlob.CreateInStream(ContentIn, TextEncoding::UTF8);
+        exit(BlobStaging.Create(ContentIn, 'xj7-lines.json', 'application/json', 'Sustainability test'));
+    end;
+
+    /// <summary>Builds a valid request that names a staged file.</summary>
+    procedure StagedRequest(StagingId: Guid) RequestJson: JsonObject
+    begin
+        RequestJson.Add('templateName', 'XJ7');
+        RequestJson.Add('batchName', 'XJ7');
+        RequestJson.Add('stagingId', Format(StagingId, 0, 4));
+    end;
+
+    local procedure StageManualRecord(): Guid
+    var
+        FieldsJson: JsonObject;
+        RecordJson: JsonObject;
+        Records: JsonArray;
+    begin
+        FieldsJson.Add('PostingDate', '2026-01-15');
+        FieldsJson.Add('AccountNo_', 'XJ7');
+        FieldsJson.Add('EmissionCO2', 10);
+        RecordJson.Add('fields', FieldsJson);
+        Records.Add(RecordJson);
+        exit(StageRecords(Records));
     end;
 
     /// <summary>Builds an independent valid line.</summary>

@@ -987,6 +987,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Stofnar óbókaðar sjálfbærnibókarlínur með handvirkri losun eða inntaki fyrir formúlur. Endurtekning bætir við fleiri línum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType DescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 432088345" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The dimension set %1 does not exist.</source>
+          <target>Víddarsamstæðan %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = dimension set ID||is-IS=Víddarsamstæðan %1 er ekki til.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType DimensionSetErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3746490515 - NamedType 2078768823" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the request using the contract and retry. No lines were created.</source>
           <target>Leiðréttu beiðnina samkvæmt samningnum og reyndu aftur. Engar línur voru stofnaðar.</target>
@@ -1029,179 +1035,65 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Losunarumfang reikningsins samræmist ekki keyrslu bókarinnar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType ScopeErr</note>
         </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 3913981255" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An existing, unblocked posting account.</source>
+          <target>Fyrirliggjandi, ólokaður bókunarreikningur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi, ólokaður bókunarreikningur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType StagedAccountExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 3323977311" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Correct the records, stage the file again and send the new stagingId. No lines were created and the staged file was kept.</source>
+          <target>Leiðréttu færslurnar, vistaðu skrána aftur og sendu nýja stagingId. Engar línur voru stofnaðar og vistaða skráin var ekki notuð.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Leiðréttu færslurnar, vistaðu skrána aftur og sendu nýja stagingId. Engar línur voru stofnaðar og vistaða skráin var ekki notuð.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType StagedFixLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 2007630707" size-unit="char" translate="yes" xml:space="preserve">
+          <source>ManualInput %1 does not agree with the field %2.</source>
+          <target>ManualInput %1 samræmist ekki reitnum %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = true or false, %2 = jsonName of a supplied field||is-IS=ManualInput %1 samræmist ekki reitnum %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType StagedManualInputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 4287252444" size-unit="char" translate="yes" xml:space="preserve">
+          <source>true with manual values, false with formula inputs, or no ManualInput.</source>
+          <target>true með handvirkum gildum, false með inntaki fyrir formúlu, eða ekkert ManualInput.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=true með handvirkum gildum, false með inntaki fyrir formúlu, eða ekkert ManualInput.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType StagedManualInputExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 1001691676" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A record cannot contain both the manual value %1 and the formula input %2.</source>
+          <target>Færsla má ekki innihalda bæði handvirka gildið %1 og formúluinntakið %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = jsonName of a manual value, %2 = jsonName of a formula input||is-IS=Færsla má ekki innihalda bæði handvirka gildið %1 og formúluinntakið %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType StagedMixedErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 1994895059" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Either manual values or formula inputs.</source>
+          <target>Annaðhvort handvirk gildi eða inntak fyrir formúlu.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Annaðhvort handvirk gildi eða inntak fyrir formúlu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType StagedMixedExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 3031620735" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The staged records have %1 problems. No lines were created.</source>
+          <target>Fjöldi vandamála í vistuðu færslunum: %1. Engar línur voru stofnaðar.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = number of problems, always more than one||is-IS=Fjöldi vandamála í vistuðu færslunum: %1. Engar línur voru stofnaðar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType StagedProblemsErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 1376509706" size-unit="char" translate="yes" xml:space="preserve">
+          <source>An account with the same emission scope as the journal batch.</source>
+          <target>Reikningur með sama losunarumfang og keyrsla bókarinnar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Reikningur með sama losunarumfang og keyrsla bókarinnar.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType StagedScopeExpectedLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 3746490515 - NamedType 1879669363" size-unit="char" translate="yes" xml:space="preserve">
           <source>A text value within the documented maximum length.</source>
           <target>Textagildi innan hámarkslengdar sem lýst er í samningnum.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Textagildi innan hámarkslengdar sem lýst er í samningnum.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType TextExpectedLbl</note>
         </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 1479631707 - NamedType 1449450473" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Inserts journal lines and, with createBatch, a missing batch. Standard validation can create dimension sets. No ledger posting.</source>
-          <target>Stofnar bókarlínur og keyrslu sem vantar ef createBatch er virkt. Stöðluð staðfesting getur stofnað víddarsamstæður. Engin fjárhagsbókun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnar bókarlínur og keyrslu sem vantar ef createBatch er virkt. Stöðluð staðfesting getur stofnað víddarsamstæður. Engin fjárhagsbókun.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetEffect - NamedType ChangesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 1479631707 - NamedType 2147065720" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Existing template, valid accounts with category and subcategory, and native journal setup.</source>
-          <target>Fyrirliggjandi sniðmát, gildir reikningar með flokki og undirflokki og innbyggð bókaruppsetning.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi sniðmát, gildir reikningar með flokki og undirflokki og innbyggð bókaruppsetning.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetEffect - NamedType PrerequisiteLbl</note>
-        </trans-unit>
         <trans-unit id="Codeunit 3746490515 - Method 1027590672 - NamedType 1290244428" size-unit="char" translate="yes" xml:space="preserve">
           <source>Sustainability.Journal.Create, sustainability, journal, emissions, formula, create</source>
           <target>Sustainability.Journal.Create, sjálfbærni, bók, losun, formúla, stofna</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Sustainability.Journal.Create, sjálfbærni, bók, losun, formúla, stofna</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetKeywords - NamedType KeywordsLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3650283039 - NamedType 2344026547" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Not idempotent: every successful retry adds lines. All lines and an optional batch form one transaction. The isolated Codeunit.Run commits only on success; the handler calls no Commit. Omit Commit participates in the caller transaction and lets native errors propagate for rollback. Visibility is not an execution block. Unknown keys are refused. Unit of measure is valid in both modes.</source>
-          <target>Ekki ítrekunaröruggt: hver heppnuð endurtekning bætir við línum. Allar línur og valfrjáls keyrsla mynda eina færsluheild. Einangrað Codeunit.Run vistar aðeins þegar aðgerð tekst; meðhöndlarinn kallar ekki á Commit. Omit Commit tekur þátt í færsluheild kallanda og lætur innbyggðar villur berast áfram til afturköllunar. Sýnileiki lokar ekki fyrir framkvæmd. Óþekktum lyklum er hafnað. Mælieining gildir í báðum hamum.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ekki ítrekunaröruggt: hver heppnuð endurtekning bætir við línum. Allar línur og valfrjáls keyrsla mynda eina færsluheild. Einangrað Codeunit.Run vistar aðeins þegar aðgerð tekst; meðhöndlarinn kallar ekki á Commit. Omit Commit tekur þátt í færsluheild kallanda og lætur innbyggðar villur berast áfram til afturköllunar. Sýnileiki lokar ekki fyrir framkvæmd. Óþekktum lyklum er hafnað. Mælieining gildir í báðum hamum.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetNotes - NamedType NotesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 2429417902" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Existing journal template, maximum 10 characters.</source>
-          <target>Fyrirliggjandi bókarsniðmát, mest 10 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi bókarsniðmát, mest 10 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P0Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 50548173" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Journal batch, maximum 10 characters.</source>
-          <target>Bókarkeyrsla, mest 10 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bókarkeyrsla, mest 10 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P1Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 3370458571" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Nonempty array of lines. The complete request succeeds or rolls back.</source>
-          <target>Listi lína sem má ekki vera tómur. Öll beiðnin tekst eða er afturkölluð.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Listi lína sem má ekki vera tómur. Öll beiðnin tekst eða er afturkölluð.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P3Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 1296420714" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Posting date in YYYY-MM-DD format.</source>
-          <target>Bókunardagur á sniðinu YYYY-MM-DD.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Bókunardagur á sniðinu YYYY-MM-DD.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P4Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 2532937737" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Document number, maximum 20 characters. Defaults from the batch number series at the posting date. Required when there is no series.</source>
-          <target>Skjalanúmer, mest 20 stafir. Sjálfgefið úr númeraröð keyrslu á bókunardegi. Skylda ef engin númeraröð er til.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Skjalanúmer, mest 20 stafir. Sjálfgefið úr númeraröð keyrslu á bókunardegi. Skylda ef engin númeraröð er til.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P5Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 2464432232" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Unblocked posting account with direct posting enabled. Maximum 20 characters.</source>
-          <target>Ólokaður bókunarreikningur með beina bókun virka. Mest 20 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Ólokaður bókunarreikningur með beina bókun virka. Mest 20 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P6Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 2958618631" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Description, maximum 100 characters; defaults from the account.</source>
-          <target>Lýsing, mest 100 stafir; sjálfgefið úr reikningi.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Lýsing, mest 100 stafir; sjálfgefið úr reikningi.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P7Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 1989601382" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Manual CO2 emission. Cannot be combined with formula inputs.</source>
-          <target>Handvirk CO2-losun. Má ekki blanda við inntak fyrir formúlur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Handvirk CO2-losun. Má ekki blanda við inntak fyrir formúlur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P8Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 1399940549" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Manual CH4 emission. Cannot be combined with formula inputs.</source>
-          <target>Handvirk CH4-losun. Má ekki blanda við inntak fyrir formúlur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Handvirk CH4-losun. Má ekki blanda við inntak fyrir formúlur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P9Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 1332738205" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Manual N2O emission. Cannot be combined with formula inputs.</source>
-          <target>Handvirk N2O-losun. Má ekki blanda við inntak fyrir formúlur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Handvirk N2O-losun. Má ekki blanda við inntak fyrir formúlur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P10Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 96221182" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Fuel or electricity input for the account category formula.</source>
-          <target>Eldsneyti eða rafmagn fyrir formúlu reikningsflokks.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Eldsneyti eða rafmagn fyrir formúlu reikningsflokks.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P11Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 2473982427" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Distance input for the account category formula.</source>
-          <target>Vegalengd fyrir formúlu reikningsflokks.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Vegalengd fyrir formúlu reikningsflokks.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P12Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 1979796028" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Custom amount for the account category formula.</source>
-          <target>Sérsniðin fjárhæð fyrir formúlu reikningsflokks.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Sérsniðin fjárhæð fyrir formúlu reikningsflokks.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P13Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 3773551065" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Installation multiplier; defaults to 1.</source>
-          <target>Margfaldari uppsetningar; sjálfgefið 1.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Margfaldari uppsetningar; sjálfgefið 1.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P14Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 2537034042" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Time factor, at most 1; defaults to zero.</source>
-          <target>Tímastuðull, mest 1; sjálfgefið núll.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Tímastuðull, mest 1; sjálfgefið núll.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P15Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 1340985239" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Existing unit of measure, maximum 10 characters. Valid for manual and formula lines.</source>
-          <target>Fyrirliggjandi mælieining, mest 10 stafir. Gildir fyrir handvirkar línur og formúlur.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi mælieining, mest 10 stafir. Gildir fyrir handvirkar línur og formúlur.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P16Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 1567956088" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Existing energy source code, maximum 20 characters.</source>
-          <target>Fyrirliggjandi orkugjafakóði, mest 20 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi orkugjafakóði, mest 20 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P17Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 2640553877" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Existing country or region code, maximum 10 characters.</source>
-          <target>Fyrirliggjandi lands- eða svæðiskóði, mest 10 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi lands- eða svæðiskóði, mest 10 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P18Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 1093125238" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Existing responsibility center, maximum 10 characters.</source>
-          <target>Fyrirliggjandi ábyrgðarstöð, mest 10 stafir.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Fyrirliggjandi ábyrgðarstöð, mest 10 stafir.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P19Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 3615801952 - NamedType 4167696308" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Dimension code to dimension value code map; both at most 20 characters. Merges with account defaults.</source>
-          <target>Vörpun víddarkóða á víddargildiskóða; báðir mest 20 stafir. Bætist við sjálfgefnar víddir reiknings.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Vörpun víddarkóða á víddargildiskóða; báðir mest 20 stafir. Bætist við sjálfgefnar víddir reiknings.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetParameters - NamedType P20Lbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 4268477247 - NamedType 3616618409" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Created lines in request order.</source>
-          <target>Stofnaðar línur í röð beiðninnar.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Stofnaðar línur í röð beiðninnar.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetResponse - NamedType LinesLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 4268477247 - NamedType 3112345243" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Assigned journal line number.</source>
-          <target>Úthlutað númer bókarlínu.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Úthlutað númer bókarlínu.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetResponse - NamedType NumberLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 4268477247 - NamedType 1807870741" size-unit="char" translate="yes" xml:space="preserve">
-          <source>Validated emission amount.</source>
-          <target>Staðfest losunarmagn.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Staðfest losunarmagn.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetResponse - NamedType EmissionLbl</note>
-        </trans-unit>
-        <trans-unit id="Codeunit 3746490515 - Method 4268477247 - NamedType 2879283410" size-unit="char" translate="yes" xml:space="preserve">
-          <source>CO2 equivalent from native emission factors for date, scope and country; zero when no factor exists. No posting.</source>
-          <target>CO2-ígildi úr innbyggðum losunarstuðlum fyrir dagsetningu, umfang og land; núll ef enginn stuðull er til. Engin bókun.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=CO2-ígildi úr innbyggðum losunarstuðlum fyrir dagsetningu, umfang og land; núll ef enginn stuðull er til. Engin bókun.</note>
-          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - Method GetResponse - NamedType EquivalentLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3638813176 - NamedType 1698601683" size-unit="char" translate="yes" xml:space="preserve">
           <source>The sustainability journal template or batch does not exist.</source>
