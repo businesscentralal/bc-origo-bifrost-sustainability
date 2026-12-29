@@ -988,14 +988,33 @@ codeunit 98040 "Sust Jnl Create Tst ori"
         Assert.Fail('Missing input refusal in contract: ' + Code);
     end;
 
+    local procedure AssertInputParameters(Parameters: JsonArray)
+    var
+        Entry: JsonToken;
+        Token: JsonToken;
+        Found: Integer;
+    begin
+        foreach Entry in Parameters do begin
+            Entry.AsObject().Get('name', Token);
+            if Token.AsValue().AsText() in ['lines', 'stagingId', 'output'] then begin
+                Found += 1;
+                if Entry.AsObject().Get('required', Token) then
+                    Assert.IsFalse(Token.AsValue().AsBoolean(), 'lines, stagingId and output are optional on their own.');
+            end;
+        end;
+        Assert.AreEqual(3, Found, 'lines, stagingId and output must be documented.');
+    end;
+
     local procedure VerifyContract(LanguageId: Integer)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
+        StagedLines: Codeunit "Staged Lines ori";
         Handler: Interface "Msg Contract ori";
         Contract: JsonObject;
         Effect: JsonObject;
         Parameters: JsonArray;
         Errors: JsonArray;
+        SharedErrors: JsonArray;
         Token: JsonToken;
         PreviousLanguage: Integer;
     begin
@@ -1006,9 +1025,14 @@ codeunit 98040 "Sust Jnl Create Tst ori"
         Effect.Get('idempotent', Token);
         Assert.IsFalse(Token.AsValue().AsBoolean(), 'The contract must warn that retries create more lines.');
         Assert.IsTrue(Handler.GetParameters(Parameters), 'Parameter chapter is required.');
-        Assert.AreEqual(4, Parameters.Count(), 'All root request keys must be documented.');
+        Assert.AreEqual(6, Parameters.Count(), 'All root request keys must be documented.');
+        AssertInputParameters(Parameters);
         Assert.IsTrue(Handler.GetErrors(Errors), 'Error chapter is required.');
-        Assert.AreEqual(10, Errors.Count(), 'Input, unknown key, named, permission and native refusals must be documented.');
+        StagedLines.AddErrors(SharedErrors);
+        // Ten refusals of the lines array (including unknown keys), the shared staged refusals and four app-owned staged refusals.
+        Assert.AreEqual(10 + SharedErrors.Count() + 4, Errors.Count(), 'Input, named, permission, native and staged refusals must be documented.');
+        AssertErrorDocumented(Errors, 'InvalidLine');
+        AssertErrorDocumented(Errors, 'PreconditionFailed');
         AssertErrorDocumented(Errors, 'MissingParameter');
         AssertErrorDocumented(Errors, 'InvalidParameterFormat');
         AssertErrorDocumented(Errors, 'InvalidParameter');

@@ -67,6 +67,42 @@ codeunit 98041 "Sust Jnl Create Perm Tst ori"
         VerifyPermission(true, 1039);
     end;
 
+    /// <summary>Checks a staged file is refused for a Read-only caller and kept, in English.</summary>
+    [Test]
+    procedure Scenario_ACP_StagedReadDenied_1033()
+    begin
+        // Story #63, AC6 | Time: fixed date | Risk: Foundation roles
+        Fixture.SetStagedPermissionScenario(false, 1033);
+        RunScenario();
+    end;
+
+    /// <summary>Checks a staged file is refused for a Read-only caller and kept, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_ACP_StagedReadDenied_1039()
+    begin
+        // Story #63, AC6 | Time: fixed date | Risk: Foundation roles
+        Fixture.SetStagedPermissionScenario(false, 1039);
+        RunScenario();
+    end;
+
+    /// <summary>Checks the Full permission set can create lines from a staged file, in English.</summary>
+    [Test]
+    procedure Scenario_ACP_StagedFullAllowed_1033()
+    begin
+        // Story #63, AC6 | Time: fixed date | Risk: Foundation roles
+        Fixture.SetStagedPermissionScenario(true, 1033);
+        RunScenario();
+    end;
+
+    /// <summary>Checks the Full permission set can create lines from a staged file, in Icelandic.</summary>
+    [Test]
+    procedure Scenario_ACP_StagedFullAllowed_1039()
+    begin
+        // Story #63, AC6 | Time: fixed date | Risk: Foundation roles
+        Fixture.SetStagedPermissionScenario(true, 1039);
+        RunScenario();
+    end;
+
     /// <summary>Checks the seed and an invalid-second-line rollback with no active target-batch approval in English.</summary>
     [Test]
     procedure Scenario_AC01_AC02_AC03_ApprovalRollback_1033()

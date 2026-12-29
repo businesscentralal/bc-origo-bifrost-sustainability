@@ -48,7 +48,7 @@ recorded in [.claude/CLAUDE.md](.claude/CLAUDE.md).
 | `Sustainability.Category.Set` | Create or update a category and its listed subcategories | Idempotent; unlisted subcategories remain | Message contract |
 | `Sustainability.AccountBalance.Get` | Read account net change and balance, including totals | Read-only and idempotent | [Contract](docs/account-balance.md) |
 | `Sustainability.EmissionSummary.Get` | read (idempotent, no Commit) | Safe to retry | Emissions (CO2, CH4, N2O, CO2e, carbon fee; optional water, waste, energy) per emission scope and period, with a grand total per scope. Needs `BIFROST SustRead ori` and Microsoft's `Sustainability Read`. |
-| `Sustainability.Journal.Create` | Write unposted lines; optionally create a batch | Every retry adds lines | `Help.Implementation.Get` |
+| `Sustainability.Journal.Create` | Write unposted lines from `lines` or from a staged file (`stagingId`); optionally create a batch | Every retry with `lines` adds lines; a used `stagingId` is refused | `Help.Implementation.Get` |
 | `Sustainability.Journal.PreviewPost` | Read; rolls back all posting changes | Idempotent | `Help.Implementation.Get` |
 | `Sustainability.Journal.Post` | Irreversible: posts the batch to the sustainability ledger; needs `expectedCount` and `BIFROST SustPost ori` | Not idempotent; a refusal or error posts nothing, a success consumes the lines | `Help.Implementation.Get` |
 | `Sustainability.LedgerEntry.Reverse` | Write; posts reversal entries (irreversible), needs `BIFROST SustPost ori` | Not idempotent: a second call is refused because the entries are already reversed; requires `expectedCount` | Public message-type help, en-US and is-IS |
@@ -98,7 +98,7 @@ The type does not grant permission to post journals.
 ### Create journal lines
 
 `Journal.Create` checks the complete request before creating a batch, lines or dimension sets.
-Missing required values and omitted, null or empty `lines` return `MissingParameter`.
+Missing required values, null or empty `lines`, and a request with neither `lines` nor `stagingId` return `MissingParameter`.
 Wrong JSON shapes and failed date, decimal or boolean conversions return `InvalidParameterFormat`;
 text beyond the documented maximum returns `InvalidParameter`. Each input refusal includes
 `parameter` (for example `lines[1].postingDate`), `received`, `expected` and a translated `nextStep`
@@ -131,6 +131,28 @@ adds more lines, so check the previous result before retrying.
 shared `Sust Configured ori` check: an emission unit of measure or at least one sustainability account,
 and the caller's write permissions. Hidden means absent from the roster; a caller who knows the type
 can still run it, subject to permissions and native validation.
+
+#### Lines from a staged file
+
+Send `stagingId` instead of `lines` to create any number of lines in one call. The staged file is a bare JSON array of
+`{"fields":{"<jsonName>":<value>}}` records, with the value rules of `Data.Records.Set`. Any writable field of the journal
+line may be sent; the template, the batch and the line number are refused in a record.
+
+```json
+[{"fields":{"PostingDate":"2026-01-15","AccountNo_":"1000","Fuel_Electricity":5,"DocumentType":"Invoice"}}]
+```
+
+- `PostingDate` and `AccountNo_` are required. A blank or missing `DocumentNo_` defaults from the batch number series.
+- A record holds manual values (`EmissionCO2`, `EmissionCH4`, `EmissionN2O`, `WaterIntensity`, `WasteIntensity`,
+  `DischargedIntoWater`) or formula inputs (`Fuel_Electricity`, `Distance`, `CustomAmount`, `InstallationMultiplier`,
+  `TimeFactor`), never both. `ManualInput` is derived; a sent value must agree.
+- `DimensionSetID` (an ID or an array of dimensions) replaces the default dimensions of the account, while `dimensions`
+  in `lines` merges with them.
+- Every record is checked before anything is written. A refusal names `stagingId[n].fields.<jsonName>`, n one-based; one
+  problem is answered directly, several as `InvalidLine` with `errors[]`. After a refusal the staged file is kept.
+- The file is deleted when the call succeeds (`stagingConsumed: true`), so the same `stagingId` cannot be used twice.
+- `output: "staged"` works with both inputs: the created lines go to a new staged file, and the answer holds `staged`,
+  `stagingId` and `noOfRecords` instead of `lines`.
 
 ### Check a sustainability journal
 

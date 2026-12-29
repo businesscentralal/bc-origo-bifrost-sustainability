@@ -2,6 +2,9 @@
 
 ## [29.0.2.0] - Unreleased
 
+### Added
+- `Sustainability.Journal.Create` accepts the lines as a staged file (#63): `stagingId` names a bare array of `{"fields":{jsonName: value}}` records without a count limit, and `output` `staged` puts the created lines in a new staged file. Any writable field of the journal line may be sent. Every record is checked before anything is written, a refusal names `stagingId[n].fields.<jsonName>` and keeps the file, and success deletes it. `ManualInput` is derived from the supplied values, so a formula record gives the emissions of the same line in `lines`. Exactly one of `lines` and `stagingId` is required; `lines` works as before. The shared work is done by Foundation's public codeunit `Staged Lines ori` (core#2138). The help chapters of this type are English only. Codeunit 70009213 and test codeunits 98040-98042 updated; new test codeunit **98044** `Sust Jnl Staged Tst ori`.
+
 ### Fixed
 - The help of `Sustainability.Journal.Create` and `Sustainability.Journal.Update` lists the `UnknownParameter` error that an undeclared request key already returns (#59). Behaviour is unchanged.
 - `Sustainability.Journal.Create` checks request shapes, required values, conversions and text lengths before writes (#55). Input refusals name the zero-based parameter path and include received, expected and a translated next step. Native Business Central validation remains unchanged. Existing objects 70009213 and test codeunit 98040 updated; no new object IDs.
