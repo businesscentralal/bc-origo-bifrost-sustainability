@@ -3,6 +3,7 @@
 ## [29.0.2.0] - Unreleased
 
 ### Fixed
+- `Sustainability.Account.Set` and `Sustainability.Goal.Set` say how to go on after two Business Central refusals (#66). An `accountType` other than Posting on a Posting account with ledger entries, and an `owner` or `goals[i].owner` that is not a User Setup user marked Sustainability Manager, still answer `BusinessCentralError`, now before anything is written, with the request parameter, the value sent, an error text in English and Icelandic and a next step. The other Business Central refusals of the two types are unchanged. Existing objects 70009210, 70009212 and test codeunits 98025, 98026, 98035, 98036 updated; no new object IDs.
 - `Sustainability.Journal.Create` checks request shapes, required values, conversions and text lengths before writes (#55). Input refusals name the zero-based parameter path and include received, expected and a translated next step. Native Business Central validation remains unchanged. Existing objects 70009213 and test codeunit 98040 updated; no new object IDs.
 
 ## [29.0.0.0] - Unreleased

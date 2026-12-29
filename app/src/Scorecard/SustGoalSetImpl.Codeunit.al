@@ -3,6 +3,7 @@ namespace Origo.Bifrost.Sustainability;
 using Microsoft.Foundation.Address;
 using Microsoft.Sustainability.Scorecard;
 using Origo.Bifrost;
+using System.Security.User;
 
 /// <summary>
 /// Creates or updates a sustainability scorecard and the goals listed in the request through the standard
@@ -37,6 +38,9 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
         UnknownCountryErr: Label 'The country/region code ''%1'' in %2 does not exist. Nothing was changed.', Comment = '%1 = received value, %2 = request parameter path, is-IS=Lands-/svæðiskóðinn ''%1'' í %2 er ekki til. Engu var breytt.';
         ExpectedCountryTxt: Label 'the code of an existing country/region', Comment = 'is-IS=kóði fyrirliggjandi lands eða svæðis';
         FixCountryTxt: Label 'Send in %1 the code of an existing country/region, or an empty value to clear it.', Comment = '%1 = request parameter path, is-IS=Sendu í %1 kóða fyrirliggjandi lands eða svæðis, eða tómt gildi til að hreinsa það.';
+        OwnerNotAllowedErr: Label 'The user ''%1'' in %2 is not a User Setup user marked Sustainability Manager. Nothing was changed.', Comment = '%1 = received value, %2 = request parameter path, is-IS=Notandinn ''%1'' í %2 er ekki í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn. Engu var breytt.';
+        ExpectedOwnerTxt: Label 'the User ID of a User Setup user marked Sustainability Manager', Comment = 'is-IS=notandakenni notanda sem er í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn';
+        FixOwnerTxt: Label 'Send in %1 the User ID of an existing User Setup user marked Sustainability Manager, or an empty value to clear the owner. An administrator can add or mark the user in User Setup.', Comment = '%1 = request parameter path, is-IS=Sendu í %1 notandakenni notanda sem er í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn, eða tómt gildi til að hreinsa eigandann. Stjórnandi getur bætt notandanum við eða valið reitinn í notandauppsetningu.';
         UnknownKeyErr: Label 'Unknown parameter %1. Nothing was changed.', Comment = '%1 = request key, is-IS=Óþekkt viðfang %1. Engu var breytt.';
         InvalidValueErr: Label 'The value of %1 is not valid. Nothing was changed.', Comment = '%1 = request key, is-IS=Gildið í %1 er ekki gilt. Engu var breytt.';
         InvalidPeriodErr: Label 'InvalidPeriod: %1 Nothing was changed.', Comment = '%1 = the period rule that failed, is-IS=InvalidPeriod: %1 Engu var breytt.';
@@ -156,7 +160,7 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
         if not CheckTextKey(Argument, Request, 'owner', '', 50) then
             exit(false);
         if not Request.Get('goals', ValueToken) then
-            exit(true);
+            exit(CheckOwner(Argument, Request, ''));
         if not ValueToken.IsArray() then
             exit(RefuseValue(Argument, 'goals'));
         Goals := ValueToken.AsArray();
@@ -167,7 +171,40 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
             if not CheckGoal(Argument, CopyStr(UpperCase(ScorecardNoText), 1, 20), GoalToken.AsObject(), StrSubstNo(GoalPathTok, Index) + '.', DatedGoals) then
                 exit(false);
         end;
+
+        // Owners come last, so a request that another check refuses keeps that answer.
+        if not CheckOwner(Argument, Request, '') then
+            exit(false);
+        for Index := 0 to Goals.Count() - 1 do begin
+            Goals.Get(Index, GoalToken);
+            if not CheckOwner(Argument, GoalToken.AsObject(), StrSubstNo(GoalPathTok, Index) + '.') then
+                exit(false);
+        end;
         exit(true);
+    end;
+
+    /// <summary>Refuses a sent owner that the table relation of the Owner fields does not accept: a User Setup user marked Sustainability Manager.</summary>
+    local procedure CheckOwner(var Argument: Record "Message Argument ori"; Json: JsonObject; Prefix: Text): Boolean
+    var
+        UserSetup: Record "User Setup";
+        OwnerId: Code[50];
+        ParameterPath: Text;
+        ReceivedOwner: Text;
+    begin
+        if not Json.Contains('owner') then
+            exit(true);
+        ReceivedOwner := Json.GetText('owner');
+        OwnerId := CopyStr(ReceivedOwner, 1, MaxStrLen(OwnerId));
+        // An empty owner clears the field.
+        if OwnerId = '' then
+            exit(true);
+        UserSetup.SetRange("User ID", OwnerId);
+        UserSetup.SetRange("Sustainability Manager", true);
+        if not UserSetup.IsEmpty() then
+            exit(true);
+        ParameterPath := Prefix + 'owner';
+        Argument.RespondWithError("Bifrost Error Code ori"::BusinessCentralError, StrSubstNo(OwnerNotAllowedErr, ReceivedOwner, ParameterPath), ParameterPath, ReceivedOwner, ExpectedOwnerTxt, StrSubstNo(FixOwnerTxt, ParameterPath));
+        exit(false);
     end;
 
     local procedure CheckGoal(var Argument: Record "Message Argument ori"; ScorecardNo: Code[20]; GoalJson: JsonObject; Prefix: Text; var DatedGoals: List of [Text]): Boolean
@@ -647,7 +684,7 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'A key that the contract does not list was sent, at the top level or in a goal.', 'Remove or correct the key.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'A value has the wrong type or is too long, a countryRegionCode names no existing country/region (parameter goals[i].countryRegionCode), or the period is invalid (the message starts with InvalidPeriod): endDate before startDate, baselineEndDate before baselineStartDate, or a baseline period that does not end before the goal period starts.', 'Correct the value or the dates; use the code of an existing country/region.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller does not have BIFROST SustFull ori.', 'Ask an administrator for the Bifrost Sustainability Full role.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'Business Central refused a value, for example an owner that is not a User Setup user marked Sustainability Manager, a second main goal, an unknown unit of measure, or a missing Sustainability Setup. The translated Business Central message is returned and nothing is changed.', 'Correct the value named in the message and send the request again.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'A rule of Business Central refuses a value; nothing is changed. An owner that is not a User Setup user marked Sustainability Manager is answered with parameter owner or goals[i].owner and a nextStep. Other refusals carry the translated Business Central message, for example a second main goal, an unknown unit of measure, or a missing Sustainability Setup.', 'For owner: send the User ID of an existing User Setup user marked Sustainability Manager, or an empty value to clear it; an administrator can add or mark the user. Otherwise correct the value named in the message and send the request again.'));
         exit(true);
     end;
 

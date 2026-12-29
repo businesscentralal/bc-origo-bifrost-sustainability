@@ -291,6 +291,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Lokadagur hreyfingar, meðtalinn, á sniðinu YYYY-MM-DD. Einnig sjálfgefinn stöðudagur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Bal Impl ori - NamedType ToDateLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 61036626 - NamedType 2627852272" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The sustainability account '%1' has ledger entries, so its type (accountType) cannot be changed from Posting to %2. Nothing was changed.</source>
+          <target>Sjálfbærnireikningurinn '%1' er með bókaðar færslur og því er ekki hægt að breyta tegund hans (accountType) úr Posting í %2. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = account number, %2 = received value||is-IS=Sjálfbærnireikningurinn '%1' er með bókaðar færslur og því er ekki hægt að breyta tegund hans (accountType) úr Posting í %2. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType AccountHasEntriesErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 61036626 - NamedType 2805267460" size-unit="char" translate="yes" xml:space="preserve">
           <source>The sustainability account '%1' cannot be blocked because open journal lines use it in these batches: %2.</source>
           <target>Ekki er hægt að loka sjálfbærnireikningnum '%1' því að opnar færslubókarlínur nota hann í þessum bunkum: %2.</target>
@@ -356,6 +362,18 @@
           <target>Færibreytan '%1' verður að vera true eða false.</target>
           <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=Færibreytan '%1' verður að vera true eða false.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType InvalidBooleanErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 61036626 - NamedType 3666227517" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Posting, or no accountType, because the account has ledger entries.</source>
+          <target>Posting, eða ekkert accountType, því að reikningurinn er með bókaðar færslur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Posting, eða ekkert accountType, því að reikningurinn er með bókaðar færslur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType KeepPostingTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 61036626 - NamedType 1929709701" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Leave accountType out to keep '%1' as a Posting account and update its other fields, or send a new account number (no or subject) with the accountType you want.</source>
+          <target>Slepptu accountType til að halda '%1' sem Posting-reikningi og uppfæra önnur svæði hans, eða sendu nýtt reikningsnúmer (no eða subject) með því accountType sem þú vilt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = account number||is-IS=Slepptu accountType til að halda '%1' sem Posting-reikningi og uppfæra önnur svæði hans, eða sendu nýtt reikningsnúmer (no eða subject) með því accountType sem þú vilt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType KeepTypeOrNewAccountTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 61036626 - NamedType 2450001600" size-unit="char" translate="yes" xml:space="preserve">
           <source>%1 characters at most.</source>
@@ -813,6 +831,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=dagsetning sem ÁÁÁÁ-MM-DD</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType ExpectedDateTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 212943609" size-unit="char" translate="yes" xml:space="preserve">
+          <source>the User ID of a User Setup user marked Sustainability Manager</source>
+          <target>notandakenni notanda sem er í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=notandakenni notanda sem er í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType ExpectedOwnerTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 2149872477" size-unit="char" translate="yes" xml:space="preserve">
           <source>a valid goal and baseline period</source>
           <target>gilt markmiðs- og grunnlínutímabil</target>
@@ -836,6 +860,12 @@
           <target>Notaðu aðeins lyklana sem eru taldir upp í samningi Sustainability.Goal.Set.</target>
           <note from="Developer" annotates="general" priority="2">is-IS=Notaðu aðeins lyklana sem eru taldir upp í samningi Sustainability.Goal.Set.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType FixKeyTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 986226050" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send in %1 the User ID of an existing User Setup user marked Sustainability Manager, or an empty value to clear the owner. An administrator can add or mark the user in User Setup.</source>
+          <target>Sendu í %1 notandakenni notanda sem er í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn, eða tómt gildi til að hreinsa eigandann. Stjórnandi getur bætt notandanum við eða valið reitinn í notandauppsetningu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request parameter path, is-IS=Sendu í %1 notandakenni notanda sem er í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn, eða tómt gildi til að hreinsa eigandann. Stjórnandi getur bætt notandanum við eða valið reitinn í notandauppsetningu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType FixOwnerTxt</note>
         </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 716623342" size-unit="char" translate="yes" xml:space="preserve">
           <source>Send a start date on or before the end date, and a baseline period that ends before the goal period starts.</source>
@@ -896,6 +926,12 @@
           <target>Sendu %1: markmið með lokadagsetningu þarf líka upphafsdagsetningu.</target>
           <note from="Developer" annotates="general" priority="2">%1 = request parameter path, is-IS=Sendu %1: markmið með lokadagsetningu þarf líka upphafsdagsetningu.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType NeedsStartDateTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 445100947" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The user '%1' in %2 is not a User Setup user marked Sustainability Manager. Nothing was changed.</source>
+          <target>Notandinn '%1' í %2 er ekki í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = received value, %2 = request parameter path, is-IS=Notandinn '%1' í %2 er ekki í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType OwnerNotAllowedErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 315309378" size-unit="char" translate="yes" xml:space="preserve">
           <source>You need BIFROST SustFull ori to create or update sustainability scorecards and goals.</source>

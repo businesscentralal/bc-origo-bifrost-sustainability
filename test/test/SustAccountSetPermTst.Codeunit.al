@@ -1,6 +1,7 @@
 namespace Origo.Bifrost.Sustainability.Test;
 
 using Microsoft.Sustainability.Account;
+using Microsoft.Sustainability.Ledger;
 using Origo.Bifrost;
 using System.TestLibraries.Security.AccessControl;
 using System.TestLibraries.Utilities;
@@ -111,6 +112,48 @@ codeunit 98026 "Sust Account Set Perm Tst ori"
         Response.ReadFrom(ResponseText);
         Assert.AreEqual('InvalidParameter', Response.GetText('code'), ResponseText);
         Assert.AreEqual('globalDimension1Code', Response.GetText('parameter'), ResponseText);
+    end;
+
+    /// <summary>A Full user under restricted permissions gets the structured type refusal, not a permission error on the ledger.</summary>
+    [Test]
+    procedure Scenario_66_FullUser_TypeChangeWithEntries_IsRefused()
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        SustainabilityLedgerEntry: Record "Sustainability Ledger Entry";
+        Setup: Record "Setup ori";
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        ResponseText: Text;
+        Response: JsonObject;
+        LastEntryNo: Integer;
+    begin
+        LowerPermissions.SetOutsideO365Scope();
+        Setup.InsertIfNotExists();
+        SustainabilityAccount.Init();
+        SustainabilityAccount."No." := 'X66PERM';
+        SustainabilityAccount.Insert(false);
+        if SustainabilityLedgerEntry.FindLast() then
+            LastEntryNo := SustainabilityLedgerEntry."Entry No.";
+        SustainabilityLedgerEntry.Init();
+        SustainabilityLedgerEntry."Entry No." := LastEntryNo + 1;
+        SustainabilityLedgerEntry."Account No." := SustainabilityAccount."No.";
+        SustainabilityLedgerEntry.Insert(false);
+        Commit();
+        RequestContent.AddText('{"no":"X66PERM","accountType":"Heading"}');
+        LowerPermissions.SetExactPermissionSet('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('Sustainability Read');
+        LowerPermissions.AddPermissionSet('D365 BASIC');
+        Dispatcher.Execute(Enum::"Message Type ori"::"Sustainability.Account.Set", Enum::"Message Version ori"::"1.0", '', 'XSUST', 'application/json', RequestContent, ResponseContent, ResponseContentType, false);
+        LowerPermissions.SetOutsideO365Scope();
+        SustainabilityLedgerEntry.Delete(false);
+        SustainabilityAccount.Delete(false);
+        Commit();
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+        Assert.AreEqual('BusinessCentralError', Response.GetText('code'), ResponseText);
+        Assert.AreEqual('accountType', Response.GetText('parameter'), ResponseText);
     end;
 
     /// <summary>Checks Full visibility under restricted permissions before asserting.</summary>
