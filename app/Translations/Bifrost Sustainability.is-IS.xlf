@@ -989,8 +989,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3746490515 - NamedType 432088345" size-unit="char" translate="yes" xml:space="preserve">
           <source>The dimension set %1 does not exist.</source>
-          <target>Víddarsamstæðan %1 er ekki til.</target>
-          <note from="Developer" annotates="general" priority="2">%1 = dimension set ID||is-IS=Víddarsamstæðan %1 er ekki til.</note>
+          <target>Víddasamstæðan %1 er ekki til.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = dimension set ID||is-IS=Víddasamstæðan %1 er ekki til.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType DimensionSetErr</note>
         </trans-unit>
         <trans-unit id="Codeunit 3746490515 - NamedType 2078768823" size-unit="char" translate="yes" xml:space="preserve">
