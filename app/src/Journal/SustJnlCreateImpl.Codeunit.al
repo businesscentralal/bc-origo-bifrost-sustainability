@@ -71,6 +71,8 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         DimensionSetFieldTok: Label 'DimensionSetID', Locked = true;
         StagedOutputFileTok: Label 'sustainability-journal-lines.json', Locked = true;
         MessageTypeTok: Label 'Sustainability.Journal.Create', Locked = true;
+        UnknownKeyHelpLbl: Label 'A key that the contract does not list was sent, in the request data or in a line. Nothing was changed.', Locked = true;
+        UnknownKeyHelpFixLbl: Label 'Remove or correct the key and retry. Send only declared parameters.', Locked = true;
         LinePathTok: Label 'lines[%1]', Locked = true;
         FieldPathTok: Label '%1.%2', Locked = true;
         FixLbl: Label 'Correct the request using the contract and retry. No lines were created.', Comment = 'is-IS=Leiðréttu beiðnina samkvæmt samningnum og reyndu aftur. Engar línur voru stofnaðar.';
@@ -989,6 +991,7 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         AddContractError(Errors, 'ScopeMismatch', ScopeHelpLbl);
         Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::PermissionDenied, PermissionHelpLbl, PermissionHelpLbl));
         Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::BusinessCentralError, NativeHelpLbl, NativeHelpFixLbl));
+        Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::UnknownParameter, UnknownKeyHelpLbl, UnknownKeyHelpFixLbl));
         StagedLines.AddErrors(Errors);
         Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::MissingParameter, StagedMissingHelpLbl, StagedHelpFixLbl));
         Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::InvalidParameter, StagedAccountHelpLbl, StagedHelpFixLbl));

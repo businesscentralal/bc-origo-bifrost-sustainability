@@ -15,6 +15,8 @@ codeunit 70009218 "Sust Jnl Update Impl ori" implements "Msg Interface ori", "Ms
         PermissionErr: Label 'The Full sustainability role and unrestricted journal read and write permissions are required.', Comment = 'is-IS=Fullt sjálfbærnihlutverk og óheftar les- og skrifheimildir fyrir bók eru nauðsynleg.';
         BatchErr: Label 'The sustainability journal template or batch does not exist.', Comment = 'is-IS=Sniðmát eða keyrsla sjálfbærnibókar er ekki til.';
         SelectionErr: Label 'Select lines or documents to delete.', Comment = 'is-IS=Veldu línur eða skjöl til að eyða.';
+        UnknownKeyHelpLbl: Label 'A key that the contract does not list was sent. Nothing was changed.', Locked = true;
+        UnknownKeyHelpFixLbl: Label 'Remove or correct the key and retry. Send only declared parameters.', Locked = true;
         MissingErr: Label 'A selected line or document does not exist in the named journal batch.', Comment = 'is-IS=Valin lína eða skjal er ekki til í tilgreindri bókarkeyrslu.';
         InputErr: Label 'Invalid or missing value for %1.', Comment = '%1 = request key||is-IS=Ógilt gildi eða gildi vantar fyrir %1.';
         FixLbl: Label 'Correct the request using the contract and retry. No lines were deleted.', Comment = 'is-IS=Leiðréttu beiðnina samkvæmt samningnum og reyndu aftur. Engum línum var eytt.';
@@ -356,6 +358,7 @@ codeunit 70009218 "Sust Jnl Update Impl ori" implements "Msg Interface ori", "Ms
     /// <summary>Lists translated selection, access and native rollback refusals.</summary>
     procedure GetErrors(var Errors: JsonArray): Boolean
     begin
+        Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::UnknownParameter, UnknownKeyHelpLbl, UnknownKeyHelpFixLbl));
         Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::InvalidParameter, SelectionErr, FixLbl));
         Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InputErr, 'templateName / batchName / deleteLineIds / deleteDocumentNos'), FixLbl));
         Errors.Add(ContractMgt.ErrorEntry(Enum::"Bifrost Error Code ori"::RecordNotFound, BatchErr, FixLbl));

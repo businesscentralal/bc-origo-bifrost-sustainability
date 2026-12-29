@@ -904,6 +904,8 @@ codeunit 98040 "Sust Jnl Create Tst ori"
                 end;
             end else
                 Fixture.AssertText(Response, 'code', ExpectedCode);
+            if ExpectedCode = 'UnknownParameter' then
+                AssertResponseCodeInHelp(Response);
             Fixture.AssertNoLines();
             if Scenario = 'BatchRollback' then
                 Assert.IsFalse(Batch.Get('XJ7', 'XNEW'), 'A failed request must also roll back the created batch.');
@@ -962,6 +964,18 @@ codeunit 98040 "Sust Jnl Create Tst ori"
         Fixture.AssertText(Response, 'status', 'Error');
     end;
 
+    local procedure AssertResponseCodeInHelp(Response: JsonObject)
+    var
+        Handler: Interface "Msg Contract ori";
+        Errors: JsonArray;
+        Token: JsonToken;
+    begin
+        Handler := Enum::"Message Type ori"::"Sustainability.Journal.Create";
+        Assert.IsTrue(Handler.GetErrors(Errors), 'Error chapter is required.');
+        Response.Get('code', Token);
+        AssertErrorDocumented(Errors, Token.AsValue().AsText());
+    end;
+
     local procedure AssertErrorDocumented(Errors: JsonArray; Code: Text)
     var
         Entry: JsonToken;
@@ -1015,13 +1029,14 @@ codeunit 98040 "Sust Jnl Create Tst ori"
         AssertInputParameters(Parameters);
         Assert.IsTrue(Handler.GetErrors(Errors), 'Error chapter is required.');
         StagedLines.AddErrors(SharedErrors);
-        // Nine refusals of the lines array, the shared staged refusals and four app-owned staged refusals.
-        Assert.AreEqual(9 + SharedErrors.Count() + 4, Errors.Count(), 'Input, named, permission, native and staged refusals must be documented.');
+        // Ten refusals of the lines array (including unknown keys), the shared staged refusals and four app-owned staged refusals.
+        Assert.AreEqual(10 + SharedErrors.Count() + 4, Errors.Count(), 'Input, named, permission, native and staged refusals must be documented.');
         AssertErrorDocumented(Errors, 'InvalidLine');
         AssertErrorDocumented(Errors, 'PreconditionFailed');
         AssertErrorDocumented(Errors, 'MissingParameter');
         AssertErrorDocumented(Errors, 'InvalidParameterFormat');
         AssertErrorDocumented(Errors, 'InvalidParameter');
+        AssertErrorDocumented(Errors, 'UnknownParameter');
         Assert.IsTrue(ContractMgt.GetContract(Enum::"Message Type ori"::"Sustainability.Journal.Create", Contract), 'Foundation must assemble the complete contract without an invalid error code.');
         GlobalLanguage(PreviousLanguage);
     end;
