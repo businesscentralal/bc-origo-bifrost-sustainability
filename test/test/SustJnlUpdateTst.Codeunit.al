@@ -676,6 +676,8 @@ codeunit 98065 "Sust Jnl Update Tst ori"
         end else begin
             Fixture.AssertText(Response, 'status', 'Error');
             Fixture.AssertText(Response, 'code', ExpectedCode);
+            if ExpectedCode = 'UnknownParameter' then
+                AssertResponseCodeInHelp(Response);
             ExpectedRemaining := 3;
         end;
         Assert.AreEqual(ExpectedRemaining, Fixture.LineCount('XJU12'), 'Only the complete valid selection may be deleted.');
@@ -683,6 +685,24 @@ codeunit 98065 "Sust Jnl Update Tst ori"
         Assert.AreEqual(LedgerBefore, Fixture.LedgerCount(), 'No ledger posting or deletion.');
         Fixture.Cleanup();
         Clear(Fixture);
+    end;
+
+    local procedure AssertResponseCodeInHelp(Response: JsonObject)
+    var
+        Handler: Interface "Msg Contract ori";
+        Errors: JsonArray;
+        Entry: JsonToken;
+        CodeToken: JsonToken;
+        Token: JsonToken;
+    begin
+        Handler := Enum::"Message Type ori"::"Sustainability.Journal.Update";
+        Assert.IsTrue(Handler.GetErrors(Errors), 'Error chapter is required.');
+        Response.Get('code', Token);
+        foreach Entry in Errors do
+            if Entry.AsObject().Get('code', CodeToken) then
+                if CodeToken.AsValue().AsText() = Token.AsValue().AsText() then
+                    exit;
+        Assert.Fail('Missing refusal in contract: ' + Token.AsValue().AsText());
     end;
 
     local procedure AssertResponseLengths(Response: JsonObject; Deleted: Integer; Remaining: Integer)

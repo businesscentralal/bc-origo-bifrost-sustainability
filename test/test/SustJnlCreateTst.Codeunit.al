@@ -904,6 +904,8 @@ codeunit 98040 "Sust Jnl Create Tst ori"
                 end;
             end else
                 Fixture.AssertText(Response, 'code', ExpectedCode);
+            if ExpectedCode = 'UnknownParameter' then
+                AssertResponseCodeInHelp(Response);
             Fixture.AssertNoLines();
             if Scenario = 'BatchRollback' then
                 Assert.IsFalse(Batch.Get('XJ7', 'XNEW'), 'A failed request must also roll back the created batch.');
@@ -962,6 +964,18 @@ codeunit 98040 "Sust Jnl Create Tst ori"
         Fixture.AssertText(Response, 'status', 'Error');
     end;
 
+    local procedure AssertResponseCodeInHelp(Response: JsonObject)
+    var
+        Handler: Interface "Msg Contract ori";
+        Errors: JsonArray;
+        Token: JsonToken;
+    begin
+        Handler := Enum::"Message Type ori"::"Sustainability.Journal.Create";
+        Assert.IsTrue(Handler.GetErrors(Errors), 'Error chapter is required.');
+        Response.Get('code', Token);
+        AssertErrorDocumented(Errors, Token.AsValue().AsText());
+    end;
+
     local procedure AssertErrorDocumented(Errors: JsonArray; Code: Text)
     var
         Entry: JsonToken;
@@ -994,10 +1008,11 @@ codeunit 98040 "Sust Jnl Create Tst ori"
         Assert.IsTrue(Handler.GetParameters(Parameters), 'Parameter chapter is required.');
         Assert.AreEqual(4, Parameters.Count(), 'All root request keys must be documented.');
         Assert.IsTrue(Handler.GetErrors(Errors), 'Error chapter is required.');
-        Assert.AreEqual(9, Errors.Count(), 'Input, named, permission and native refusals must be documented.');
+        Assert.AreEqual(10, Errors.Count(), 'Input, unknown key, named, permission and native refusals must be documented.');
         AssertErrorDocumented(Errors, 'MissingParameter');
         AssertErrorDocumented(Errors, 'InvalidParameterFormat');
         AssertErrorDocumented(Errors, 'InvalidParameter');
+        AssertErrorDocumented(Errors, 'UnknownParameter');
         Assert.IsTrue(ContractMgt.GetContract(Enum::"Message Type ori"::"Sustainability.Journal.Create", Contract), 'Foundation must assemble the complete contract without an invalid error code.');
         GlobalLanguage(PreviousLanguage);
     end;
