@@ -370,6 +370,122 @@ codeunit 98025 "Sust Account Set Tst ori"
         Commit();
     end;
 
+    /// <summary>A Posting account with ledger entries keeps its type: every other type is refused with a next step and nothing is written.</summary>
+    [Test]
+    procedure Scenario_66_TypeChangeWithEntries_IsRefused_English()
+    begin
+        VerifyTypeChangeRefused('Heading', 1033, 'has ledger entries', 'Leave accountType out');
+        VerifyTypeChangeRefused('total', 1033, 'has ledger entries', 'Leave accountType out');
+        VerifyTypeChangeRefused('Begin-Total', 1033, 'has ledger entries', 'Leave accountType out');
+        VerifyTypeChangeRefused('End-Total', 1033, 'has ledger entries', 'Leave accountType out');
+    end;
+
+    [Test]
+    procedure Scenario_66_TypeChangeWithEntries_IsRefused_Icelandic()
+    begin
+        VerifyTypeChangeRefused('Heading', 1039, 'er með bókaðar færslur', 'Slepptu accountType');
+    end;
+
+    /// <summary>The same type and a name-only update still succeed on an account with ledger entries.</summary>
+    [Test]
+    procedure Scenario_66_SameTypeAndNameOnly_WithEntries_Succeed()
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        Request: JsonObject;
+        Response: JsonObject;
+        AccountNo: Code[20];
+    begin
+        AccountNo := CreateAccountWithEntry();
+
+        Request.Add('no', AccountNo);
+        Request.Add('accountType', 'Posting');
+        Response := Invoke(Request, '', 1033);
+        Assert.AreEqual('Success', GetText(Response, 'status'), 'The stored type may be sent again: ' + GetText(Response, 'error'));
+
+        Clear(Request);
+        Request.Add('no', AccountNo);
+        Request.Add('name', 'Renamed with entries');
+        Response := Invoke(Request, '', 1039);
+        Assert.AreEqual('Success', GetText(Response, 'status'), 'The name may be changed: ' + GetText(Response, 'error'));
+        SustainabilityAccount.Get(AccountNo);
+        Assert.AreEqual('Renamed with entries', SustainabilityAccount.Name, 'The name must be stored.');
+        Assert.IsTrue(SustainabilityAccount."Account Type" = SustainabilityAccount."Account Type"::Posting, 'The type must be unchanged.');
+        DeleteAccountAndEntries(AccountNo);
+    end;
+
+    /// <summary>A Posting account without ledger entries, and a Heading account with entries, change type as before.</summary>
+    [Test]
+    procedure Scenario_66_TypeChange_StillAllowed()
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        Request: JsonObject;
+        Response: JsonObject;
+        AccountNo: Code[20];
+    begin
+        Initialize();
+        AccountNo := NewAccountNo();
+        Invoke(NewRequest(AccountNo, CategoryTok, SubcategoryTok), '', 1033);
+        Request.Add('no', AccountNo);
+        Request.Add('accountType', 'Heading');
+        Response := Invoke(Request, '', 1033);
+        Assert.AreEqual('Success', GetText(Response, 'status'), 'No ledger entries, so the type may change: ' + GetText(Response, 'error'));
+        SustainabilityAccount.Get(AccountNo);
+        Assert.IsTrue(SustainabilityAccount."Account Type" = SustainabilityAccount."Account Type"::Heading, 'Heading must be stored.');
+
+        CreateLedgerEntry(AccountNo);
+        Clear(Request);
+        Request.Add('no', AccountNo);
+        Request.Add('accountType', 'Total');
+        Response := Invoke(Request, '', 1039);
+        Assert.AreEqual('Success', GetText(Response, 'status'), 'Business Central only protects Posting accounts: ' + GetText(Response, 'error'));
+        DeleteAccountAndEntries(AccountNo);
+    end;
+
+    /// <summary>Under Omit Commit the new refusal leaves the handler like the other refusals of the type: as a raised error, with nothing written.</summary>
+    [Test]
+    procedure Scenario_66_OmitCommit_BehavesLikeOtherRefusals()
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        Request: JsonObject;
+        AccountNo: Code[20];
+        VersionBefore: BigInteger;
+    begin
+        AccountNo := CreateAccountWithEntry();
+        SustainabilityAccount.Get(AccountNo);
+        VersionBefore := SustainabilityAccount.SystemRowVersion;
+
+        Request.Add('no', AccountNo);
+        Request.Add('category', 'X66NOSUCHCATEGORY');
+        asserterror InvokeOmitCommit(Request);
+        Assert.IsTrue(GetLastErrorText().Contains('X66NOSUCHCATEGORY'), 'The existing refusal is raised: ' + GetLastErrorText());
+
+        Clear(Request);
+        Request.Add('no', AccountNo);
+        Request.Add('accountType', 'Heading');
+        asserterror InvokeOmitCommit(Request);
+        Assert.IsTrue(GetLastErrorText().Contains('accountType'), 'The new refusal is raised the same way: ' + GetLastErrorText());
+        SustainabilityAccount.Get(AccountNo);
+        Assert.AreEqual(VersionBefore, SustainabilityAccount.SystemRowVersion, 'The account must not be written.');
+        DeleteAccountAndEntries(AccountNo);
+    end;
+
+    /// <summary>A request that an earlier check refuses keeps that refusal.</summary>
+    [Test]
+    procedure Scenario_66_EarlierCheckAnswersFirst()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        AccountNo: Code[20];
+    begin
+        AccountNo := CreateAccountWithEntry();
+        Request.Add('no', AccountNo);
+        Request.Add('accountType', 'Heading');
+        Request.Add('category', 'X66NOSUCHCATEGORY');
+        Response := Invoke(Request, '', 1033);
+        VerifyRefusal(Response, 'InvalidParameter', 'category');
+        DeleteAccountAndEntries(AccountNo);
+    end;
+
     local procedure VerifyDimensionRefused(ParameterName: Text; GlobalDimensionNo: Integer; Blocked: Boolean; LanguageId: Integer)
     var
         SustainabilityAccount: Record "Sustainability Account";
@@ -426,6 +542,94 @@ codeunit 98025 "Sust Account Set Tst ori"
         SustainabilityAccount.Delete(true);
         if Blocked then
             DimensionValue.Delete();
+        Commit();
+    end;
+
+    local procedure VerifyTypeChangeRefused(NewType: Text; LanguageId: Integer; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        Request: JsonObject;
+        Response: JsonObject;
+        AccountNo: Code[20];
+        VersionBefore: BigInteger;
+    begin
+        // [GIVEN] A Posting account with a ledger entry
+        AccountNo := CreateAccountWithEntry();
+        SustainabilityAccount.Get(AccountNo);
+        VersionBefore := SustainabilityAccount.SystemRowVersion;
+
+        // [WHEN] Another type is sent together with a new name
+        Request.Add('no', AccountNo);
+        Request.Add('name', 'Must not be saved');
+        Request.Add('accountType', NewType);
+        Response := Invoke(Request, '', LanguageId);
+
+        // [THEN] The refusal names the parameter, the value sent and both ways forward
+        VerifyRefusal(Response, 'BusinessCentralError', 'accountType');
+        Assert.AreEqual(NewType, GetText(Response, 'received'), 'received is the value sent.');
+        Assert.AreNotEqual('', GetText(Response, 'expected'), 'expected must be given.');
+        Assert.IsTrue(GetText(Response, 'error').Contains(ExpectedError), 'Unexpected error: ' + GetText(Response, 'error'));
+        Assert.IsTrue(GetText(Response, 'error').Contains(AccountNo), 'error names the account: ' + GetText(Response, 'error'));
+        Assert.IsTrue(GetText(Response, 'error').Contains('accountType'), 'error names the parameter: ' + GetText(Response, 'error'));
+        Assert.IsTrue(GetText(Response, 'nextStep').Contains(ExpectedNextStep), 'Unexpected nextStep: ' + GetText(Response, 'nextStep'));
+        Assert.IsTrue(GetText(Response, 'nextStep').Contains('(no '), 'nextStep names the new number: ' + GetText(Response, 'nextStep'));
+
+        // [THEN] The stored account is not written
+        SustainabilityAccount.Get(AccountNo);
+        Assert.AreEqual(VersionBefore, SustainabilityAccount.SystemRowVersion, 'The account must not be written.');
+        Assert.AreNotEqual('Must not be saved', SustainabilityAccount.Name, 'The name must be unchanged.');
+        Assert.IsTrue(SustainabilityAccount."Account Type" = SustainabilityAccount."Account Type"::Posting, 'The type must be unchanged.');
+        DeleteAccountAndEntries(AccountNo);
+    end;
+
+    local procedure InvokeOmitCommit(Request: JsonObject)
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        RequestText: Text;
+        ResponseContentType: Text[100];
+    begin
+        Request.WriteTo(RequestText);
+        RequestContent.AddText(RequestText);
+        Dispatcher.Execute(Enum::"Message Type ori"::"Sustainability.Account.Set", Enum::"Message Version ori"::"1.0", '', 'XSUST', 'application/json', RequestContent, ResponseContent, ResponseContentType, true);
+    end;
+
+    local procedure CreateAccountWithEntry() AccountNo: Code[20]
+    var
+        Response: JsonObject;
+    begin
+        Initialize();
+        AccountNo := NewAccountNo();
+        Response := Invoke(NewRequest(AccountNo, CategoryTok, SubcategoryTok), '', 1033);
+        Assert.AreEqual('Success', GetText(Response, 'status'), 'The account must be created: ' + GetText(Response, 'error'));
+        CreateLedgerEntry(AccountNo);
+    end;
+
+    local procedure CreateLedgerEntry(AccountNo: Code[20])
+    var
+        SustainabilityLedgerEntry: Record "Sustainability Ledger Entry";
+        LastEntryNo: Integer;
+    begin
+        if SustainabilityLedgerEntry.FindLast() then
+            LastEntryNo := SustainabilityLedgerEntry."Entry No.";
+        SustainabilityLedgerEntry.Init();
+        SustainabilityLedgerEntry."Entry No." := LastEntryNo + 1;
+        SustainabilityLedgerEntry."Account No." := AccountNo;
+        SustainabilityLedgerEntry."Posting Date" := WorkDate();
+        SustainabilityLedgerEntry.Insert(false);
+        Commit();
+    end;
+
+    local procedure DeleteAccountAndEntries(AccountNo: Code[20])
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        SustainabilityLedgerEntry: Record "Sustainability Ledger Entry";
+    begin
+        SustainabilityLedgerEntry.SetRange("Account No.", AccountNo);
+        SustainabilityLedgerEntry.DeleteAll(false);
+        SustainabilityAccount.Get(AccountNo);
+        SustainabilityAccount.Delete(false);
         Commit();
     end;
 

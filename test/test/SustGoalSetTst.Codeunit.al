@@ -341,6 +341,95 @@ codeunit 98035 "Sust Goal Set Tst ori"
         Cleanup(ScorecardNo, OwnerId);
     end;
 
+    /// <summary>An unknown owner, a user without the mark and filter characters get one structured refusal, on the scorecard and on a goal.</summary>
+    [Test]
+    procedure Scenario_66_OwnerNotAllowed_Refused_English()
+    begin
+        VerifyOwnerRefused('X66ABSENT', 1033, 'is not a User Setup user marked', 'an existing User Setup user');
+        VerifyOwnerRefused('*', 1033, 'is not a User Setup user marked', 'an existing User Setup user');
+        VerifyOwnerRefused('', 1033, 'is not a User Setup user marked', 'an existing User Setup user');
+    end;
+
+    [Test]
+    procedure Scenario_66_OwnerNotAllowed_Refused_Icelandic()
+    begin
+        VerifyOwnerRefused('X66ABSENT', 1039, 'er ekki í notandauppsetningu', 'notandakenni');
+        VerifyOwnerRefused('', 1039, 'er ekki í notandauppsetningu', 'notandakenni');
+    end;
+
+    /// <summary>A marked owner is accepted in any letter case, and an empty owner clears the field, on the scorecard and on a goal.</summary>
+    [Test]
+    procedure Scenario_66_MarkedAndEmptyOwner_Accepted()
+    var
+        Scorecard: Record "Sustainability Scorecard";
+        Goal: Record "Sustainability Goal";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","owner":"%2","goals":[{"no":"G1","owner":"%2"}]}', ScorecardNo, LowerCase(OwnerId)), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Scorecard.Get(ScorecardNo);
+        Assert.AreEqual(OwnerId, Scorecard.Owner, 'Scorecard owner');
+        Goal.SetRange("Scorecard No.", ScorecardNo);
+        Goal.FindFirst();
+        Assert.AreEqual(OwnerId, Goal.Owner, 'Goal owner');
+
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","owner":"","goals":[{"no":"G1","owner":""}]}', ScorecardNo), 1039);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Scorecard.Get(ScorecardNo);
+        Assert.AreEqual('', Scorecard.Owner, 'Cleared scorecard owner');
+        Goal.FindFirst();
+        Assert.AreEqual('', Goal.Owner, 'Cleared goal owner');
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    /// <summary>A stored owner who lost the mark: Business Central refuses the same value again, so the check does too; a request without owner succeeds.</summary>
+    [Test]
+    procedure Scenario_66_StoredOwnerWithoutMark()
+    var
+        Scorecard: Record "Sustainability Scorecard";
+        UserSetup: Record "User Setup";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","owner":"%2"}', ScorecardNo, OwnerId), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        UserSetup.Get(OwnerId);
+        UserSetup."Sustainability Manager" := false;
+        UserSetup.Modify();
+        Commit();
+
+        Scorecard.Get(ScorecardNo);
+        asserterror Scorecard.Validate(Owner, Scorecard.Owner);
+        Assert.AreNotEqual('', GetLastErrorText(), 'Business Central itself refuses the unchanged owner.');
+
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","owner":"%2"}', ScorecardNo, OwnerId), 1033);
+        AssertRefusal(Response, 'BusinessCentralError');
+        Assert.AreEqual('owner', Response.GetText('parameter'), Serialize(Response));
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","name":"Renamed"}', ScorecardNo), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    /// <summary>The owner check comes last, so a request that another check refuses keeps that refusal.</summary>
+    [Test]
+    procedure Scenario_66_EarlierCheckAnswersFirst()
+    var
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","owner":"X66ABSENT","goals":[{"no":"G1","countryRegionCode":"X56NONE"}]}', ScorecardNo), 1033);
+        AssertRefusal(Response, 'InvalidParameter');
+        Assert.AreEqual('goals[0].countryRegionCode', Response.GetText('parameter'), Serialize(Response));
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
     local procedure VerifyMissingDate(DateProperties: Text; ExpectedKey: Text; NextStepKey: Text; LanguageId: Integer)
     var
         Scorecard: Record "Sustainability Scorecard";
@@ -356,6 +445,79 @@ codeunit 98035 "Sust Goal Set Tst ori"
         Assert.IsTrue(Response.GetText('nextStep').Contains(NextStepKey), Serialize(Response));
         Assert.IsFalse(Scorecard.Get(ScorecardNo), 'A refusal must not create the scorecard.');
         Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    /// <summary>BadOwner empty: uses a User Setup user without the Sustainability Manager mark.</summary>
+    local procedure VerifyOwnerRefused(BadOwner: Text; LanguageId: Integer; ExpectedError: Text; ExpectedNextStep: Text)
+    var
+        Scorecard: Record "Sustainability Scorecard";
+        Goal: Record "Sustainability Goal";
+        UserSetup: Record "User Setup";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+        ScorecardVersion: BigInteger;
+        GoalVersion: BigInteger;
+        RequestText: Text;
+        ParameterPath: Text;
+        ParameterPaths: List of [Text];
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        if BadOwner = '' then begin
+            UserSetup.Get(OwnerId);
+            UserSetup."Sustainability Manager" := false;
+            UserSetup.Modify();
+            Commit();
+            BadOwner := OwnerId;
+        end;
+        Goal.SetRange("Scorecard No.", ScorecardNo);
+        ParameterPaths.Add('owner');
+        ParameterPaths.Add('goals[1].owner');
+
+        // Create: neither the scorecard nor the valid first goal is stored.
+        foreach ParameterPath in ParameterPaths do begin
+            AssertOwnerRefusal(Invoke(OwnerRequest(ScorecardNo, ParameterPath, BadOwner), LanguageId), ParameterPath, BadOwner, ExpectedError, ExpectedNextStep);
+            Assert.IsFalse(Scorecard.Get(ScorecardNo), 'A refusal must not create the scorecard.');
+            Assert.IsTrue(Goal.IsEmpty(), 'A refusal must not create a goal.');
+        end;
+
+        // Update: the stored scorecard and goal are not written.
+        RequestText := StrSubstNo('{"scorecardNo":"%1","name":"Original","goals":[{"no":"G1","targetCO2":5}]}', ScorecardNo);
+        Response := Invoke(RequestText, LanguageId);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Scorecard.Get(ScorecardNo);
+        ScorecardVersion := Scorecard.SystemRowVersion;
+        Goal.FindFirst();
+        GoalVersion := Goal.SystemRowVersion;
+        foreach ParameterPath in ParameterPaths do begin
+            AssertOwnerRefusal(Invoke(OwnerRequest(ScorecardNo, ParameterPath, BadOwner), LanguageId), ParameterPath, BadOwner, ExpectedError, ExpectedNextStep);
+            Scorecard.Get(ScorecardNo);
+            Assert.AreEqual(ScorecardVersion, Scorecard.SystemRowVersion, 'The scorecard must not be written.');
+            Assert.AreEqual(1, Goal.Count(), 'No goal is added.');
+            Goal.FindFirst();
+            Assert.AreEqual(GoalVersion, Goal.SystemRowVersion, 'The first goal must not be written.');
+        end;
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    local procedure OwnerRequest(ScorecardNo: Code[20]; ParameterPath: Text; BadOwner: Text): Text
+    begin
+        if ParameterPath = 'owner' then
+            exit(StrSubstNo('{"scorecardNo":"%1","name":"Changed","owner":"%2","goals":[{"no":"G1","targetCO2":9},{"no":"G2"}]}', ScorecardNo, BadOwner));
+        exit(StrSubstNo('{"scorecardNo":"%1","name":"Changed","goals":[{"no":"G1","targetCO2":9},{"no":"G2","owner":"%2"}]}', ScorecardNo, BadOwner));
+    end;
+
+    local procedure AssertOwnerRefusal(Response: JsonObject; ParameterPath: Text; BadOwner: Text; ExpectedError: Text; ExpectedNextStep: Text)
+    begin
+        AssertRefusal(Response, 'BusinessCentralError');
+        Assert.AreEqual(ParameterPath, Response.GetText('parameter'), Serialize(Response));
+        Assert.AreEqual(BadOwner, Response.GetText('received'), Serialize(Response));
+        Assert.AreNotEqual('', Response.GetText('expected'), Serialize(Response));
+        Assert.IsTrue(Response.GetText('error').Contains(ExpectedError), Serialize(Response));
+        Assert.IsTrue(Response.GetText('error').Contains('''' + BadOwner + ''''), Serialize(Response));
+        Assert.IsTrue(Response.GetText('error').Contains(ParameterPath), Serialize(Response));
+        Assert.IsTrue(Response.GetText('nextStep').Contains(ExpectedNextStep), Serialize(Response));
+        Assert.IsTrue(Response.GetText('nextStep').Contains(ParameterPath), Serialize(Response));
     end;
 
     local procedure VerifyLaterGoalRefused(BadProperties: Text; ExpectedCode: Text; ExpectedParameter: Text; LanguageId: Integer)

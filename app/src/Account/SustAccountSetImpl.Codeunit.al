@@ -3,6 +3,7 @@ namespace Origo.Bifrost.Sustainability;
 using Microsoft.Finance.Dimension;
 using Microsoft.Sustainability.Account;
 using Microsoft.Sustainability.Journal;
+using Microsoft.Sustainability.Ledger;
 using Origo.Bifrost;
 
 /// <summary>
@@ -32,6 +33,9 @@ codeunit 70009210 "Sust Account Set Impl ori" implements "Msg Interface ori", "M
         NoOpenLinesTxt: Label 'No open sustainability journal lines on the account.', Comment = 'is-IS=Engar opnar færslubókarlínur sjálfbærni á reikningnum.';
         InvalidAccountTypeErr: Label 'The parameter ''accountType'' has the invalid value ''%1''.', Comment = '%1 = received value||is-IS=Færibreytan ''accountType'' hefur ógilda gildið ''%1''.';
         AccountTypeValuesTxt: Label 'Posting, Heading, Total, Begin-Total or End-Total.', Comment = 'Values are request tokens||is-IS=Posting, Heading, Total, Begin-Total eða End-Total.';
+        AccountHasEntriesErr: Label 'The sustainability account ''%1'' has ledger entries, so its type (accountType) cannot be changed from Posting to %2. Nothing was changed.', Comment = '%1 = account number, %2 = received value||is-IS=Sjálfbærnireikningurinn ''%1'' er með bókaðar færslur og því er ekki hægt að breyta tegund hans (accountType) úr Posting í %2. Engu var breytt.';
+        KeepPostingTxt: Label 'Posting, or no accountType, because the account has ledger entries.', Comment = 'is-IS=Posting, eða ekkert accountType, því að reikningurinn er með bókaðar færslur.';
+        KeepTypeOrNewAccountTxt: Label 'Leave accountType out to keep ''%1'' as a Posting account and update its other fields, or send a new account number (no or subject) with the accountType you want.', Comment = '%1 = account number||is-IS=Slepptu accountType til að halda ''%1'' sem Posting-reikningi og uppfæra önnur svæði hans, eða sendu nýtt reikningsnúmer (no eða subject) með því accountType sem þú vilt.';
         InvalidBooleanErr: Label 'The parameter ''%1'' must be true or false.', Comment = '%1 = parameter name||is-IS=Færibreytan ''%1'' verður að vera true eða false.';
         BooleanTxt: Label 'true or false.', Comment = 'is-IS=true eða false.';
         ValueTooLongErr: Label 'The parameter ''%1'' is longer than the %2 characters allowed.', Comment = '%1 = parameter name, %2 = maximum length||is-IS=Færibreytan ''%1'' er lengri en leyfilegur hámarksfjöldi stafa, %2.';
@@ -142,7 +146,7 @@ codeunit 70009210 "Sust Account Set Impl ori" implements "Msg Interface ori", "M
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::InvalidParameterFormat, 'directPosting or blocked is not true or false. Nothing is written.', 'Send a JSON boolean.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PreconditionFailed, 'Refusal AccountInUse: blocked is true while open sustainability journal lines use the account; the message names their template and batch. Nothing is written.', 'Delete or move the open journal lines, then block the account.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller does not hold BIFROST SustFull ori. Nothing is written.', 'Have BIFROST SustFull ori (or Foundation''s Full role) assigned, then call again.'));
-        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'A Business Central validation error, for example totaling on a Posting account or a category change on an account with ledger entries. The error carries Business Central''s message; nothing is saved.', 'Correct the value named by the error and retry.'));
+        Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'A rule of Business Central refuses the change; nothing is saved. An accountType other than Posting on a Posting account that has ledger entries is answered with parameter accountType and a nextStep. Other validation errors carry Business Central''s message, for example totaling on a Posting account or a category change on an account with ledger entries.', 'For accountType: leave it out to keep the Posting account and update its other fields, or send a new account number (no or subject) with the accountType you want. Otherwise correct the value named by the error and retry.'));
         Errors.Add(ContractMgt.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'An unknown request key is warned about, or refused when the task envelope has strict true.', 'Use only declared parameter names.'));
         ContractMgt.AddRetryableWriteError(Errors);
         exit(true);
@@ -202,7 +206,7 @@ codeunit 70009210 "Sust Account Set Impl ori" implements "Msg Interface ori", "M
 
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := 'The checks of category, subcategory, account type, blocked and permissions run before anything is written. The write runs in its own transaction ' +
+        Notes := 'The checks of category, subcategory, account type (also a type change on an account with ledger entries), blocked and permissions run before anything is written. The write runs in its own transaction ' +
             '(Codeunit.Run, which commits on success), so an error rolls back everything this call wrote and is answered with status Error. Under Omit Commit it runs ' +
             'inside the caller''s transaction instead. Default dimensions other than the two global dimensions are maintained with Data.Records.Set on Default Dimension.';
         exit(true);
@@ -323,6 +327,27 @@ codeunit 70009210 "Sust Account Set Impl ori" implements "Msg Interface ori", "M
         if HasKey(RequestJson, 'blocked') then
             if GetBoolean(RequestJson, 'blocked') then
                 CheckNoOpenJournalLines(AccountNo);
+
+        if HasKey(RequestJson, 'accountType') then
+            CheckAccountTypeChange(RequestJson, SustainabilityAccount, AccountType);
+    end;
+
+    /// <summary>Refuses to change a stored Posting account with ledger entries to another type, as Business Central does, and says how to go on.</summary>
+    local procedure CheckAccountTypeChange(RequestJson: JsonObject; StoredAccount: Record "Sustainability Account"; NewAccountType: Enum "Sustainability Account Type")
+    var
+        SustainabilityLedgerEntry: Record "Sustainability Ledger Entry";
+        ReceivedType: Text;
+    begin
+        // A new account number has no stored account; Business Central answers for it.
+        if StoredAccount."No." = '' then
+            exit;
+        if (StoredAccount."Account Type" <> StoredAccount."Account Type"::Posting) or (NewAccountType = NewAccountType::Posting) then
+            exit;
+        SustainabilityLedgerEntry.SetRange("Account No.", StoredAccount."No.");
+        if SustainabilityLedgerEntry.IsEmpty() then
+            exit;
+        ReceivedType := GetText(RequestJson, 'accountType');
+        RaiseRefusal("Bifrost Error Code ori"::BusinessCentralError, StrSubstNo(AccountHasEntriesErr, StoredAccount."No.", ReceivedType), 'accountType', ReceivedType, KeepPostingTxt, StrSubstNo(KeepTypeOrNewAccountTxt, StoredAccount."No."));
     end;
 
     /// <summary>Refuses a changed, non-empty global dimension value that Business Central's table relation would not accept.</summary>
