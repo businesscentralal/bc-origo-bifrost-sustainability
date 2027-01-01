@@ -241,6 +241,324 @@ codeunit 98010 "Sust Emission Sum Tst ori"
         Assert.AreEqual('Success', ReadText(Response, 'status'), ReadOptional(Response, 'error'));
     end;
 
+    /// <summary>#68: null, Boolean, number, object and array in countryRegionCode are refused, English.</summary>
+    [Test]
+    procedure Scenario_68_CountryRegionCode_NotAString_Refused_English()
+    begin
+        VerifyFilterTypeRefusals('countryRegionCode', 1033);
+    end;
+
+    /// <summary>#68: null, Boolean, number, object and array in countryRegionCode are refused, Icelandic.</summary>
+    [Test]
+    procedure Scenario_68_CountryRegionCode_NotAString_Refused_Icelandic()
+    begin
+        VerifyFilterTypeRefusals('countryRegionCode', 1039);
+    end;
+
+    /// <summary>#68: null, Boolean, number, object and array in responsibilityCenter are refused, English.</summary>
+    [Test]
+    procedure Scenario_68_ResponsibilityCenter_NotAString_Refused_English()
+    begin
+        VerifyFilterTypeRefusals('responsibilityCenter', 1033);
+    end;
+
+    /// <summary>#68: null, Boolean, number, object and array in responsibilityCenter are refused, Icelandic.</summary>
+    [Test]
+    procedure Scenario_68_ResponsibilityCenter_NotAString_Refused_Icelandic()
+    begin
+        VerifyFilterTypeRefusals('responsibilityCenter', 1039);
+    end;
+
+    /// <summary>#68: null, Boolean, number, object and array in globalDimension1Code are refused, English.</summary>
+    [Test]
+    procedure Scenario_68_GlobalDimension1Code_NotAString_Refused_English()
+    begin
+        VerifyFilterTypeRefusals('globalDimension1Code', 1033);
+    end;
+
+    /// <summary>#68: null, Boolean, number, object and array in globalDimension1Code are refused, Icelandic.</summary>
+    [Test]
+    procedure Scenario_68_GlobalDimension1Code_NotAString_Refused_Icelandic()
+    begin
+        VerifyFilterTypeRefusals('globalDimension1Code', 1039);
+    end;
+
+    /// <summary>#68: null, Boolean, number, object and array in globalDimension2Code are refused, English.</summary>
+    [Test]
+    procedure Scenario_68_GlobalDimension2Code_NotAString_Refused_English()
+    begin
+        VerifyFilterTypeRefusals('globalDimension2Code', 1033);
+    end;
+
+    /// <summary>#68: null, Boolean, number, object and array in globalDimension2Code are refused, Icelandic.</summary>
+    [Test]
+    procedure Scenario_68_GlobalDimension2Code_NotAString_Refused_Icelandic()
+    begin
+        VerifyFilterTypeRefusals('globalDimension2Code', 1039);
+    end;
+
+    /// <summary>#68: a code longer than the field is refused with the maximum length, English.</summary>
+    [Test]
+    procedure Scenario_68_TooLong_Refused_English()
+    begin
+        VerifyTooLongRefusal('countryRegionCode', 10, 1033);
+        VerifyTooLongRefusal('responsibilityCenter', 10, 1033);
+        VerifyTooLongRefusal('globalDimension1Code', 20, 1033);
+        VerifyTooLongRefusal('globalDimension2Code', 20, 1033);
+    end;
+
+    /// <summary>#68: a code longer than the field is refused with the maximum length, Icelandic.</summary>
+    [Test]
+    procedure Scenario_68_TooLong_Refused_Icelandic()
+    begin
+        VerifyTooLongRefusal('countryRegionCode', 10, 1039);
+        VerifyTooLongRefusal('responsibilityCenter', 10, 1039);
+        VerifyTooLongRefusal('globalDimension1Code', 20, 1039);
+        VerifyTooLongRefusal('globalDimension2Code', 20, 1039);
+    end;
+
+    /// <summary>#68: each filter alone returns the matching entries, and an empty string the entries with a blank field.</summary>
+    [Test]
+    procedure Scenario_68_EachFilterAlone_ValueEmptyAndOmitted()
+    begin
+        // [GIVEN] Entries A (1), B (2), C (4), D (8) and one without codes (16) [WHEN] One filter is sent [THEN] Only its entries are summed.
+        Initialize();
+        SeedFilterEntries();
+        AssertFilteredCO2('{}', 31, 'No filter: every entry.');
+        AssertFilteredCO2('{"countryRegionCode":"T68-X"}', 7, 'countryRegionCode: A, B, C.');
+        AssertFilteredCO2('{"countryRegionCode":""}', 16, 'Empty countryRegionCode: blank only.');
+        AssertFilteredCO2('{"responsibilityCenter":"T68-X"}', 11, 'responsibilityCenter: A, B, D.');
+        AssertFilteredCO2('{"responsibilityCenter":""}', 16, 'Empty responsibilityCenter: blank only.');
+        AssertFilteredCO2('{"globalDimension1Code":"T68-X"}', 13, 'globalDimension1Code: A, C, D.');
+        AssertFilteredCO2('{"globalDimension1Code":""}', 16, 'Empty globalDimension1Code: blank only.');
+        AssertFilteredCO2('{"globalDimension2Code":"T68-X"}', 14, 'globalDimension2Code: B, C, D.');
+        AssertFilteredCO2('{"globalDimension2Code":""}', 16, 'Empty globalDimension2Code: blank only.');
+        Cleanup();
+    end;
+
+    /// <summary>#68: filters combine, and values that worked before still work: lower case, outer spaces, full length and no match.</summary>
+    [Test]
+    procedure Scenario_68_CombinationsAndCompatibleValues()
+    begin
+        // [GIVEN] The same entries [WHEN] Filters are combined [THEN] Only entries matching all of them are summed.
+        Initialize();
+        SeedFilterEntries();
+        AssertFilteredCO2('{"countryRegionCode":"T68-X","responsibilityCenter":"T68-X"}', 3, 'Two filters: A, B.');
+        AssertFilteredCO2('{"countryRegionCode":"T68-X","responsibilityCenter":"T68-X","globalDimension1Code":"T68-X"}', 1, 'Three filters: A.');
+        AssertFilteredCO2('{"countryRegionCode":"T68-X","responsibilityCenter":"T68-X","globalDimension1Code":"T68-X","globalDimension2Code":"T68-X"}', 0, 'Four filters: no entry.');
+        AssertFilteredCO2('{"countryRegionCode":"T68-X","globalDimension2Code":"T68-Y"}', 1, 'Different values: A.');
+        AssertFilteredCO2('{"countryRegionCode":"","globalDimension2Code":""}', 16, 'Two empty strings: the blank entry.');
+
+        // [WHEN] Other valid strings are sent [THEN] They are read as Code values, as before.
+        AssertFilteredCO2('{"countryRegionCode":"t68-x"}', 7, 'Lower case matches.');
+        AssertFilteredCO2('{"countryRegionCode":"   T68-X      "}', 7, 'Outer spaces do not count towards the length.');
+        AssertFilteredCO2('{"countryRegionCode":"ABCDEFGHIJ"}', 0, 'Full length without a match.');
+        AssertFilteredCO2('{"globalDimension1Code":"ABCDEFGHIJKLMNOPQRST"}', 0, 'Full length without a match.');
+        AssertFilteredCO2('{"countryRegionCode":"null"}', 0, 'The word null is a valid string.');
+        Cleanup();
+    end;
+
+    /// <summary>#68: a malformed filter is refused also next to a valid one, and before the periods are built.</summary>
+    [Test]
+    procedure Scenario_68_MalformedNextToValid_Refused()
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+    begin
+        // [GIVEN] A valid country filter, a numeric dimension filter and more than 400 periods.
+        Initialize();
+        Request.ReadFrom('{"fromDate":"2099-01-01","toDate":"2100-12-31","periodType":"Day","countryRegionCode":"T68-X","globalDimension2Code":1}');
+        Commit();
+
+        // [WHEN] The dispatcher processes it [THEN] The malformed filter is named.
+        Response := DispatchAs(Request, 1033, 'BIFROST Read ori');
+        AssertFilterRefusal(Response, 'globalDimension2Code', '1');
+    end;
+
+    /// <summary>#68: help describes the left-out and empty filter and the two refusals, in English for an Icelandic caller too.</summary>
+    [Test]
+    procedure Scenario_68_Help_DescribesFilters()
+    var
+        ContractMgt: Codeunit "Msg Contract Mgt ori";
+        Contract: JsonObject;
+        ContractText: Text;
+        PreviousLanguage: Integer;
+    begin
+        // [GIVEN] An Icelandic caller [WHEN] The contract is resolved.
+        Initialize();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(1039);
+        ContractMgt.GetContract(Enum::"Message Type ori"::"Sustainability.EmissionSummary.Get", Contract);
+        GlobalLanguage(PreviousLanguage);
+        Contract.WriteTo(ContractText);
+
+        // [THEN] Each filter and both refusals are described.
+        AssertFilterHelp(ContractText, 'Country/Region Code', 10);
+        AssertFilterHelp(ContractText, 'Responsibility Center', 10);
+        AssertFilterHelp(ContractText, 'Global Dimension 1 Code', 20);
+        AssertFilterHelp(ContractText, 'Global Dimension 2 Code', 20);
+        Assert.IsTrue(ContractText.Contains('is not a JSON string: null, true, false, a number, an object or an array.'), 'Help lists the type refusal.');
+        Assert.IsTrue(ContractText.Contains('is longer than 10 characters, or globalDimension1Code or globalDimension2Code is longer than 20 characters.'), 'Help lists the length refusal.');
+    end;
+
+    local procedure AssertFilterHelp(ContractText: Text; FieldCaption: Text; MaximumLength: Integer)
+    begin
+        Assert.IsTrue(ContractText.Contains(StrSubstNo('Only entries with this %1, at most %2 characters. Left out: no filter. An empty string: only entries where the %1 is blank.', FieldCaption, MaximumLength)), 'Help of ' + FieldCaption);
+    end;
+
+    local procedure VerifyFilterTypeRefusals(ParameterName: Text; LanguageId: Integer)
+    begin
+        VerifyFilterTypeRefusal(ParameterName, 'null', LanguageId);
+        VerifyFilterTypeRefusal(ParameterName, 'true', LanguageId);
+        VerifyFilterTypeRefusal(ParameterName, '1', LanguageId);
+        VerifyFilterTypeRefusal(ParameterName, '{"code":"T68-X"}', LanguageId);
+        VerifyFilterTypeRefusal(ParameterName, '["T68-X"]', LanguageId);
+    end;
+
+    local procedure VerifyFilterTypeRefusal(ParameterName: Text; JsonValue: Text; LanguageId: Integer)
+    var
+        Response: JsonObject;
+        Before: Text;
+    begin
+        // [GIVEN] Seeded entries and a request that is valid except for one filter.
+        Initialize();
+        SeedFilterEntries();
+        Before := LedgerSnapshot();
+        Commit();
+
+        // [WHEN] The dispatcher processes it.
+        Response := DispatchAs(FilterRequest(ParameterName, JsonValue), LanguageId, 'BIFROST Read ori');
+
+        // [THEN] A structured refusal in the caller's language, and the ledger is unchanged.
+        AssertFilterRefusal(Response, ParameterName, JsonValue);
+        if LanguageId = 1039 then begin
+            Assert.AreEqual(StrSubstNo('Færibreytan ''%1'' verður að vera textagildi (JSON-strengur).', ParameterName), ReadText(Response, 'error'), 'Icelandic error.');
+            Assert.AreEqual('textagildi', ReadText(Response, 'expected'), 'Icelandic expected.');
+            Assert.AreEqual(StrSubstNo('Sendu ''%1'' sem JSON-streng eða slepptu færibreytunni til að lesa án þessarar síu.', ParameterName), ReadText(Response, 'nextStep'), 'Icelandic next step.');
+        end else begin
+            Assert.AreEqual(StrSubstNo('The parameter ''%1'' must be a text value (a JSON string).', ParameterName), ReadText(Response, 'error'), 'English error.');
+            Assert.AreEqual('a text value', ReadText(Response, 'expected'), 'English expected.');
+            Assert.AreEqual(StrSubstNo('Send ''%1'' as a JSON string, or leave the parameter out to read without this filter.', ParameterName), ReadText(Response, 'nextStep'), 'English next step.');
+        end;
+        Assert.AreEqual(Before, LedgerSnapshot(), 'The refused call changes no entry.');
+        Cleanup();
+    end;
+
+    local procedure VerifyTooLongRefusal(ParameterName: Text; MaximumLength: Integer; LanguageId: Integer)
+    var
+        Response: JsonObject;
+        Before: Text;
+        TooLong: Text;
+    begin
+        // [GIVEN] Seeded entries and a filter one character longer than the field.
+        Initialize();
+        SeedFilterEntries();
+        Before := LedgerSnapshot();
+        TooLong := PadStr('', MaximumLength + 1, 'X');
+        Commit();
+
+        // [WHEN] The dispatcher processes it.
+        Response := DispatchAs(FilterRequest(ParameterName, '"' + TooLong + '"'), LanguageId, 'BIFROST Read ori');
+
+        // [THEN] The refusal names the parameter and the maximum length, and the ledger is unchanged.
+        AssertFilterRefusal(Response, ParameterName, TooLong);
+        if LanguageId = 1039 then begin
+            Assert.AreEqual(StrSubstNo('Færibreytan ''%1'' er lengri en leyfilegur hámarksfjöldi stafa, %2.', ParameterName, MaximumLength), ReadText(Response, 'error'), 'Icelandic error.');
+            Assert.AreEqual(StrSubstNo('textagildi sem er að hámarki %1 stafir', MaximumLength), ReadText(Response, 'expected'), 'Icelandic expected.');
+            Assert.AreEqual(StrSubstNo('Sendu kóða sem er að hámarki %2 stafir í ''%1'' eða slepptu færibreytunni til að lesa án þessarar síu.', ParameterName, MaximumLength), ReadText(Response, 'nextStep'), 'Icelandic next step.');
+        end else begin
+            Assert.AreEqual(StrSubstNo('The parameter ''%1'' is longer than the %2 characters allowed.', ParameterName, MaximumLength), ReadText(Response, 'error'), 'English error.');
+            Assert.AreEqual(StrSubstNo('a text value of at most %1 characters', MaximumLength), ReadText(Response, 'expected'), 'English expected.');
+            Assert.AreEqual(StrSubstNo('Send a code of at most %2 characters in ''%1'', or leave the parameter out to read without this filter.', ParameterName, MaximumLength), ReadText(Response, 'nextStep'), 'English next step.');
+        end;
+        Assert.AreEqual(Before, LedgerSnapshot(), 'The refused call changes no entry.');
+        Cleanup();
+    end;
+
+    local procedure AssertFilterRefusal(Response: JsonObject; ParameterName: Text; Received: Text)
+    var
+        ResponseText: Text;
+    begin
+        Response.WriteTo(ResponseText);
+        Assert.AreEqual('Error', ReadText(Response, 'status'), 'Refusal expected: ' + ResponseText);
+        Assert.AreEqual('InvalidParameter', ReadText(Response, 'code'), 'Error code: ' + ResponseText);
+        Assert.AreEqual(ParameterName, ReadText(Response, 'parameter'), 'The request key is named.');
+        Assert.AreEqual(Received, ReadText(Response, 'received'), 'The value sent.');
+        Assert.IsFalse(Response.Contains('rows'), 'No data next to a refusal.');
+        Assert.IsFalse(ResponseText.Contains('Microsoft.Dynamics.Nav'), 'No runtime text.');
+    end;
+
+    local procedure AssertFilteredCO2(FiltersJson: Text; ExpectedCO2: Decimal; Because: Text)
+    var
+        Request: JsonObject;
+        Response: JsonObject;
+        Rows: JsonArray;
+        Totals: JsonArray;
+        Row: JsonToken;
+    begin
+        Request.ReadFrom(FiltersJson);
+        Request.Add('fromDate', '2099-01-01');
+        Request.Add('toDate', '2099-01-31');
+        Request.Add('emissionScope', 'Scope 1');
+        Commit();
+        Response := DispatchAs(Request, 1033, 'BIFROST Read ori');
+        Assert.AreEqual('Success', ReadText(Response, 'status'), Because + ' ' + ReadOptional(Response, 'error'));
+        Rows := ReadArray(Response, 'rows');
+        Assert.AreEqual(1, Rows.Count(), 'One scope x one month.');
+        Rows.Get(0, Row);
+        Assert.AreEqual(ExpectedCO2, ReadDecimal(Row.AsObject(), 'CO2'), Because);
+        Totals := ReadArray(Response, 'totals');
+        Totals.Get(0, Row);
+        Assert.AreEqual(ExpectedCO2, ReadDecimal(Row.AsObject(), 'CO2'), 'Total. ' + Because);
+    end;
+
+    local procedure FilterRequest(ParameterName: Text; JsonValue: Text) Request: JsonObject
+    begin
+        Request.ReadFrom(StrSubstNo('{"fromDate":"2099-01-01","toDate":"2099-01-31","%1":%2}', ParameterName, JsonValue));
+    end;
+
+    local procedure SeedFilterEntries()
+    begin
+        // A, B, C and D each have T68-Y in one field and T68-X in the other three; the last entry has no codes.
+        Cleanup();
+        InsertFilterEntry(1, 'T68-X', 'T68-X', 'T68-X', 'T68-Y');
+        InsertFilterEntry(2, 'T68-X', 'T68-X', 'T68-Y', 'T68-X');
+        InsertFilterEntry(4, 'T68-X', 'T68-Y', 'T68-X', 'T68-X');
+        InsertFilterEntry(8, 'T68-Y', 'T68-X', 'T68-X', 'T68-X');
+        InsertFilterEntry(16, '', '', '', '');
+    end;
+
+    local procedure InsertFilterEntry(CO2: Decimal; CountryCode: Code[10]; CenterCode: Code[10]; Dimension1Code: Code[20]; Dimension2Code: Code[20])
+    var
+        LedgerEntry: Record "Sustainability Ledger Entry";
+    begin
+        LedgerEntry.Init();
+        LedgerEntry."Entry No." := 0;
+        LedgerEntry."Posting Date" := DMY2Date(15, 1, 2099);
+        LedgerEntry."Emission Scope" := Enum::"Emission Scope"::"Scope 1";
+        LedgerEntry.Description := DescriptionTok;
+        LedgerEntry."Emission CO2" := CO2;
+        LedgerEntry."Country/Region Code" := CountryCode;
+        LedgerEntry."Responsibility Center" := CenterCode;
+        LedgerEntry."Global Dimension 1 Code" := Dimension1Code;
+        LedgerEntry."Global Dimension 2 Code" := Dimension2Code;
+        LedgerEntry.Insert(false);
+    end;
+
+    local procedure LedgerSnapshot() Snapshot: Text
+    var
+        LedgerEntry: Record "Sustainability Ledger Entry";
+    begin
+        Snapshot := Format(LedgerEntry.Count());
+        LedgerEntry.SetRange(Description, DescriptionTok);
+        Assert.AreEqual(5, LedgerEntry.Count(), 'The seeded entries are there.');
+        LedgerEntry.FindSet();
+        repeat
+            Snapshot += StrSubstNo('|%1;%2;%3;%4;%5;', LedgerEntry."Entry No.", LedgerEntry."Country/Region Code", LedgerEntry."Responsibility Center", LedgerEntry."Global Dimension 1 Code", LedgerEntry."Global Dimension 2 Code");
+            Snapshot += StrSubstNo('%1;%2;%3;%4', LedgerEntry."Emission CO2", LedgerEntry."Emission CH4", LedgerEntry."Emission N2O", LedgerEntry."CO2e Emission");
+        until LedgerEntry.Next() = 0;
+    end;
+
     local procedure SetEmissionUnit(UnitCode: Code[10])
     var
         SustainabilitySetup: Record "Sustainability Setup";
