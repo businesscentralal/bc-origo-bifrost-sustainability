@@ -480,6 +480,49 @@ codeunit 98065 "Sust Jnl Update Tst ori"
         RunScenario('ExplicitWriteDenied', 1039);
     end;
 
+    /// <summary>#72: the catalogue description in language 1039.</summary>
+    [Test]
+    procedure Scenario_72_CatalogueDescription_1039()
+    begin
+        VerifyCatalogueDescription('Eyðir völdum óbókuðum sjálfbærnibókarlínum eftir SystemId eða nákvæmu skjalanúmeri. Bókar aldrei. Endurtekningu með eyddum línum er hafnað.', 1039);
+    end;
+
+    /// <summary>#72: the catalogue description in language 1033.</summary>
+    [Test]
+    procedure Scenario_72_CatalogueDescription_1033()
+    begin
+        VerifyCatalogueDescription('Deletes selected unposted sustainability journal lines by SystemId or literal document number. Never posts. A retry with deleted selectors is refused.', 1033);
+    end;
+
+    local procedure VerifyCatalogueDescription(Expected: Text; LanguageId: Integer)
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        Input: BigText;
+        Output: BigText;
+        Response: JsonObject;
+        Token: JsonToken;
+        Row: JsonToken;
+        ContentType: Text[100];
+        ResponseText: Text;
+        MessageId: Guid;
+        TaskId: Guid;
+        ResponseTime: Duration;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        Input.AddText('{"onlyEnabled":false}');
+        Commit();
+        Dispatcher.EnqueueAndProcess(Enum::"Message Type ori"::"Help.MessageTypes.Get", Enum::"Message Version ori"::"1.0", 'Sustainability.Journal.Update', 'XSUST72', 'text/json', Input, TaskId, LanguageId, MessageId, Output, ContentType, ResponseTime);
+        Output.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), ResponseText);
+        Assert.IsTrue(Response.Get('result', Token), ResponseText);
+        Assert.AreEqual(1, Token.AsArray().Count(), ResponseText);
+        Token.AsArray().Get(0, Row);
+        Assert.IsTrue(Row.AsObject().Get('description', Token), ResponseText);
+        Assert.AreEqual(Expected, Token.AsValue().AsText(), ResponseText);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
     local procedure RunScenario(Scenario: Text; LanguageId: Integer)
     var
         Line: Record "Sustainability Jnl. Line";

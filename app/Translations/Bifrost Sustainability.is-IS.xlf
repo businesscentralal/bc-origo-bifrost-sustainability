@@ -1169,8 +1169,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 3638813176 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Deletes selected unposted sustainability journal lines by SystemId or literal document number. Never posts. A retry with deleted selectors is refused.</source>
-          <target>Eyðir völdum óbókuðum sjálfbærnibókarlínum eftir SystemId eða nákvæmu skjalanúmeri. Bókar aldrei. Endurtekning með eyddum línum er hafnað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Eyðir völdum óbókuðum sjálfbærnibókarlínum eftir SystemId eða nákvæmu skjalanúmeri. Bókar aldrei. Endurtekning með eyddum línum er hafnað.</note>
+          <target>Eyðir völdum óbókuðum sjálfbærnibókarlínum eftir SystemId eða nákvæmu skjalanúmeri. Bókar aldrei. Endurtekningu með eyddum línum er hafnað.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Eyðir völdum óbókuðum sjálfbærnibókarlínum eftir SystemId eða nákvæmu skjalanúmeri. Bókar aldrei. Endurtekningu með eyddum línum er hafnað.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Update Impl ori - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3638813176 - NamedType 2078768823" size-unit="char" translate="yes" xml:space="preserve">
@@ -1715,8 +1715,8 @@
         </trans-unit>
         <trans-unit id="Codeunit 884022185 - NamedType 3569966352" maxwidth="250" size-unit="char" translate="yes" xml:space="preserve">
           <source>Preview the sustainability entries a journal batch would create. All posting changes are rolled back.</source>
-          <target>Forskoða sjálfbærnifærslur sem bókarkeyrsla myndi stofna. Öllum bókunarbreytingum er afturkallað.</target>
-          <note from="Developer" annotates="general" priority="2">is-IS=Forskoða sjálfbærnifærslur sem bókarkeyrsla myndi stofna. Öllum bókunarbreytingum er afturkallað.</note>
+          <target>Forskoða sjálfbærnifærslur sem bókarkeyrsla myndi stofna. Allar bókunarbreytingar eru afturkallaðar.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=Forskoða sjálfbærnifærslur sem bókarkeyrsla myndi stofna. Allar bókunarbreytingar eru afturkallaðar.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Preview Post Impl ori - NamedType DescriptionLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 884022185 - NamedType 3777985252" size-unit="char" translate="yes" xml:space="preserve">

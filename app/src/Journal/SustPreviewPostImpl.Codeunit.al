@@ -22,7 +22,7 @@ codeunit 70009215 "Sust Preview Post Impl ori" implements "Msg Interface ori", "
 
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
-        DescriptionLbl: Label 'Preview the sustainability entries a journal batch would create. All posting changes are rolled back.', MaxLength = 250, Comment = 'is-IS=Forskoða sjálfbærnifærslur sem bókarkeyrsla myndi stofna. Öllum bókunarbreytingum er afturkallað.';
+        DescriptionLbl: Label 'Preview the sustainability entries a journal batch would create. All posting changes are rolled back.', MaxLength = 250, Comment = 'is-IS=Forskoða sjálfbærnifærslur sem bókarkeyrsla myndi stofna. Allar bókunarbreytingar eru afturkallaðar.';
         KeywordsLbl: Label 'preview sustainability journal, simulate emissions posting, check sustainability entries', Comment = 'is-IS=forskoða sjálfbærnibók, herma bókun losunar, athuga sjálfbærnifærslur';
         BatchErr: Label 'Sustainability journal batch %1/%2 does not exist.', Comment = '%1 = template, %2 = batch||is-IS=Keyrsla sjálfbærnibókar %1/%2 er ekki til.';
         BatchFixLbl: Label 'Choose an existing sustainability journal template and batch.', Comment = 'is-IS=Veldu fyrirliggjandi sniðmát og keyrslu sjálfbærnibókar.';
