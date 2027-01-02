@@ -24,6 +24,7 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         PermissionErr: Label 'The Full sustainability role and journal write permissions are required.', Comment = 'is-IS=Fullt sjálfbærnihlutverk og skrifheimildir fyrir bók eru nauðsynleg.';
         InputErr: Label 'Invalid or missing value for %1.', Comment = '%1 = request key||is-IS=Ógilt gildi eða gildi vantar fyrir %1.';
         TextExpectedLbl: Label 'A text value within the documented maximum length.', Comment = 'is-IS=Textagildi innan hámarkslengdar sem lýst er í samningnum.';
+        JsonStringExpectedLbl: Label 'JSON string within the documented maximum length.', Comment = 'is-IS=JSON-strengur innan hámarkslengdar sem lýst er í samningnum.';
         DateExpectedLbl: Label 'JSON string YYYY-MM-DD.', Comment = 'is-IS=JSON-strengur á sniðinu YYYY-MM-DD.';
         DecimalExpectedLbl: Label 'JSON number with a point as decimal separator.', Comment = 'is-IS=JSON-tala með punkti sem tugabrotaskilju.';
         BooleanExpectedLbl: Label 'true or false.', Comment = 'is-IS=true eða false.';
@@ -32,7 +33,7 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         MissingReceivedLbl: Label 'Not supplied.', Comment = 'is-IS=Ekki tilgreint.';
         MissingHelpLbl: Label 'A required value is missing, null or empty, lines is empty, or neither lines nor stagingId was sent.', Locked = true;
         MissingHelpFixLbl: Label 'Supply the named parameter and retry. No lines were created.', Locked = true;
-        FormatHelpLbl: Label 'A request value has the wrong JSON shape or cannot convert to the documented type.', Locked = true;
+        FormatHelpLbl: Label 'A request value has the wrong JSON shape or cannot convert to the documented type. templateName and batchName must be JSON strings, and createBatch must not be a number.', Locked = true;
         FormatHelpFixLbl: Label 'Correct the named parameter format and retry. No lines were created.', Locked = true;
         LengthHelpLbl: Label 'A text value or dimension code exceeds its maximum length.', Locked = true;
         LengthHelpFixLbl: Label 'Shorten the named parameter and retry. No lines were created.', Locked = true;
@@ -271,11 +272,37 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
 
     local procedure CheckBatchInput(RequestJson: JsonObject; var Argument: Record "Message Argument ori"): Boolean
     begin
+        if not CheckRootType(RequestJson, 'templateName', false, Argument) then
+            exit(false);
         if not CheckValue(RequestJson, 'templateName', 'templateName', 'text', 10, true, Argument) then
+            exit(false);
+        if not CheckRootType(RequestJson, 'batchName', false, Argument) then
             exit(false);
         if not CheckValue(RequestJson, 'batchName', 'batchName', 'text', 10, true, Argument) then
             exit(false);
+        if not CheckRootType(RequestJson, 'createBatch', true, Argument) then
+            exit(false);
         exit(CheckValue(RequestJson, 'createBatch', 'createBatch', 'boolean', 0, false, Argument));
+    end;
+
+    /// <summary>Accepts a JSON string, and true or false when Boolean values are allowed. CheckValue answers for a missing key, null and failed conversions.</summary>
+    local procedure CheckRootType(RequestJson: JsonObject; FieldName: Text; AllowBoolean: Boolean; var Argument: Record "Message Argument ori"): Boolean
+    var
+        Token: JsonToken;
+        Received: Text;
+        Expected: Text;
+    begin
+        if not RequestJson.Get(FieldName, Token) then
+            exit(true);
+        Received := ReceivedText(Token);
+        if (Received = 'null') or Received.StartsWith('"') then
+            exit(true);
+        if AllowBoolean and (Received in ['true', 'false']) then
+            exit(true);
+        Expected := JsonStringExpectedLbl;
+        if AllowBoolean then
+            Expected := BooleanExpectedLbl;
+        exit(InputRefusal(Argument, Enum::"Bifrost Error Code ori"::InvalidParameterFormat, FieldName, Received, Expected));
     end;
 
     local procedure CheckLinesInput(RequestJson: JsonObject; var Lines: JsonArray; var Argument: Record "Message Argument ori"): Boolean
@@ -389,6 +416,7 @@ codeunit 70009213 "Sust Jnl Create Impl ori" implements "Msg Interface ori", "Ms
         BooleanValue: Boolean;
     begin
         // Match the write phase's native JSON conversions; do not tighten accepted scalar formats.
+        // Only templateName, batchName and createBatch are stricter: CheckRootType refuses their wrong JSON types first.
         case Kind of
             'date':
                 begin

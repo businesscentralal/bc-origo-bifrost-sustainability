@@ -430,6 +430,172 @@ codeunit 98035 "Sust Goal Set Tst ori"
         Cleanup(ScorecardNo, OwnerId);
     end;
 
+    /// <summary>Issue 70: an object, array, number or Boolean in scorecardNo, name or owner is refused before anything is written.</summary>
+    [Test]
+    procedure Scenario_70_WrongJsonType_Refused_English()
+    begin
+        VerifyWrongTypesRefused(1033, 'The value of %1 must be a text value (a JSON string). Nothing was changed.', 'a JSON string', 'Send %1 as a JSON string, then resend the request.');
+    end;
+
+    [Test]
+    procedure Scenario_70_WrongJsonType_Refused_Icelandic()
+    begin
+        VerifyWrongTypesRefused(1039, 'Gildið í %1 verður að vera textagildi (JSON-strengur). Engu var breytt.', 'JSON-strengur', 'Sendu %1 sem JSON-streng í nýrri beiðni.');
+    end;
+
+    /// <summary>Null, empty and overlong values keep their answers, an empty string clears, and goals[i] still reads a number or Boolean as text.</summary>
+    [Test]
+    procedure Scenario_70_OtherValues_WorkAsBefore()
+    var
+        Scorecard: Record "Sustainability Scorecard";
+        Goal: Record "Sustainability Goal";
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        OwnerId: Code[50];
+        KeyName: Text;
+        Value: Text;
+    begin
+        Initialize(ScorecardNo, OwnerId);
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","name":"Kept","owner":"%2","goals":[{"no":5,"name":true}]}', ScorecardNo, OwnerId), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Goal.SetRange("Scorecard No.", ScorecardNo);
+        Goal.FindFirst();
+        Assert.AreEqual('5', Goal."No.", 'A number in goals[i].no is read as before.');
+        Assert.AreEqual('TRUE', UpperCase(Goal.Name), 'A Boolean in goals[i].name is read as before.');
+
+        // Omitted: both values stay. Null: refused as before.
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1"}', ScorecardNo), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        foreach KeyName in 'name,owner'.Split(',') do begin
+            Response := Invoke(StrSubstNo('{"scorecardNo":"%1","%2":null}', ScorecardNo, KeyName), 1033);
+            AssertRefusal(Response, 'InvalidParameter');
+            Assert.AreEqual(KeyName, Response.GetText('parameter'), Serialize(Response));
+            Assert.AreEqual('The value of ' + KeyName + ' is not valid. Nothing was changed.', Response.GetText('error'), 'The refusal of null is unchanged.');
+        end;
+        foreach Value in 'null,"","123456789012345678901"'.Split(',') do begin
+            Response := Invoke('{"scorecardNo":' + Value + ',"name":"X"}', 1039);
+            AssertRefusal(Response, 'MissingParameter');
+            Assert.AreEqual('scorecardNo', Response.GetText('parameter'), Serialize(Response));
+        end;
+        Scorecard.Get(ScorecardNo);
+        Assert.AreEqual('Kept', Scorecard.Name, 'The stored name stays.');
+        Assert.AreEqual(OwnerId, Scorecard.Owner, 'The stored owner stays.');
+
+        Response := Invoke(StrSubstNo('{"scorecardNo":"%1","name":"","owner":""}', ScorecardNo), 1039);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Scorecard.Get(ScorecardNo);
+        Assert.AreEqual('', Scorecard.Name, 'An empty string clears the name.');
+        Assert.AreEqual('', Scorecard.Owner, 'An empty string clears the owner.');
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    local procedure VerifyWrongTypesRefused(LanguageId: Integer; ExpectedError: Text; ExpectedText: Text; ExpectedNextStep: Text)
+    var
+        Scorecard: Record "Sustainability Scorecard";
+        Goal: Record "Sustainability Goal";
+        Request: JsonObject;
+        Response: JsonObject;
+        ScorecardNo: Code[20];
+        NewNo: Code[20];
+        OwnerId: Code[50];
+        KeyName: Text;
+        Value: Text;
+        Mode: Text;
+        Snapshot: Text;
+        CaseText: Text;
+        ScorecardCount: Integer;
+        GoalCount: Integer;
+    begin
+        // [GIVEN] A stored scorecard with a goal, and the number of a scorecard that does not exist
+        Initialize(ScorecardNo, OwnerId);
+        NewNo := CopyStr('N' + ScorecardNo, 1, MaxStrLen(NewNo));
+        Response := Invoke(FullRequest(ScorecardNo, OwnerId, false), 1033);
+        Assert.AreEqual('Success', Response.GetText('status'), Serialize(Response));
+        Snapshot := ScorecardSnapshot(ScorecardNo);
+        ScorecardCount := Scorecard.Count();
+        GoalCount := Goal.Count();
+
+        foreach KeyName in 'scorecardNo,name,owner'.Split(',') do
+            foreach Value in WrongTypes() do
+                foreach Mode in 'update,create,omitCommit'.Split(',') do begin
+                    CaseText := KeyName + ' = ' + Value + ', ' + Mode;
+                    // [WHEN] One key has a wrong type next to a changed name, owner and goal target
+                    Request.ReadFrom(FullRequest(ScorecardNo, OwnerId, false).Replace('500', '777'));
+                    Request.Replace('name', 'Must not be saved');
+                    Request.Replace('owner', '');
+                    if Mode <> 'update' then
+                        Request.Replace('scorecardNo', NewNo);
+                    SetToken(Request, KeyName, Value);
+                    if Mode = 'omitCommit' then
+                        Response := InvokeOmitCommit(Serialize(Request))
+                    else
+                        Response := Invoke(Serialize(Request), LanguageId);
+
+                    // [THEN] The refusal names the key, the value sent, the expected type and the next step
+                    AssertRefusal(Response, 'InvalidParameter');
+                    Assert.AreEqual(KeyName, Response.GetText('parameter'), 'parameter: ' + CaseText);
+                    Assert.AreEqual(Value, Response.GetText('received'), 'received: ' + CaseText);
+                    if Mode <> 'omitCommit' then begin
+                        Assert.AreEqual(ExpectedText, Response.GetText('expected'), 'expected: ' + CaseText);
+                        Assert.AreEqual(StrSubstNo(ExpectedError, KeyName), Response.GetText('error'), 'error: ' + CaseText);
+                        Assert.AreEqual(StrSubstNo(ExpectedNextStep, KeyName), Response.GetText('nextStep'), 'nextStep: ' + CaseText);
+                    end;
+
+                    // [THEN] The stored rows are the same and nothing was created
+                    Assert.AreEqual(Snapshot, ScorecardSnapshot(ScorecardNo), 'Stored values: ' + CaseText);
+                    Assert.AreEqual(ScorecardCount, Scorecard.Count(), 'Number of scorecards: ' + CaseText);
+                    Assert.AreEqual(GoalCount, Goal.Count(), 'Number of goals: ' + CaseText);
+                end;
+        Cleanup(ScorecardNo, OwnerId);
+    end;
+
+    local procedure ScorecardSnapshot(ScorecardNo: Code[20]) Snapshot: Text
+    var
+        Scorecard: Record "Sustainability Scorecard";
+        Goal: Record "Sustainability Goal";
+    begin
+        Scorecard.Get(ScorecardNo);
+        Snapshot := Scorecard.Name + '|' + Scorecard.Owner + '|' + Format(Scorecard.SystemRowVersion) + ';';
+        Goal.SetRange("Scorecard No.", ScorecardNo);
+        if Goal.FindSet() then
+            repeat
+                Snapshot += Goal."No." + '|' + Goal.Name + '|' + Goal.Owner + '|' + Format(Goal."Target Value for CO2", 0, 9) + '|' + Format(Goal.SystemRowVersion) + ';';
+            until Goal.Next() = 0;
+    end;
+
+    local procedure InvokeOmitCommit(RequestText: Text) Response: JsonObject
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        RequestContent: BigText;
+        ResponseContent: BigText;
+        ResponseContentType: Text[100];
+        ResponseText: Text;
+    begin
+        RequestContent.AddText(RequestText);
+        Dispatcher.Execute(Enum::"Message Type ori"::"Sustainability.Goal.Set", Enum::"Message Version ori"::"1.0", '', 'issue70-tests', 'application/json', RequestContent, ResponseContent, ResponseContentType, true);
+        ResponseContent.GetSubText(ResponseText, 1);
+        Response.ReadFrom(ResponseText);
+    end;
+
+    local procedure WrongTypes() Values: List of [Text]
+    begin
+        Values.Add('{"a":1}');
+        Values.Add('[1]');
+        Values.Add('123');
+        Values.Add('true');
+    end;
+
+    local procedure SetToken(var Request: JsonObject; KeyName: Text; Serialized: Text)
+    var
+        Token: JsonToken;
+    begin
+        Token.ReadFrom(Serialized);
+        if Request.Contains(KeyName) then
+            Request.Replace(KeyName, Token)
+        else
+            Request.Add(KeyName, Token);
+    end;
+
     local procedure VerifyMissingDate(DateProperties: Text; ExpectedKey: Text; NextStepKey: Text; LanguageId: Integer)
     var
         Scorecard: Record "Sustainability Scorecard";

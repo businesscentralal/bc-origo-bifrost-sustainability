@@ -292,6 +292,37 @@ codeunit 98044 "Sust Jnl Staged Tst ori"
         CheckHelp(1039);
     end;
 
+    /// <summary>Issue 70: the root type checks apply with a staged file too, which a refusal keeps.</summary>
+    [Test]
+    procedure Scenario_70_RootTypes_Staged()
+    begin
+        // Story #70, AC2 | Time: fixed 2026-01-15 | Risk: owned XJ7 fixture and staged file
+        CheckStagedRootTypes(1033);
+        CheckStagedRootTypes(1039);
+    end;
+
+    local procedure CheckStagedRootTypes(LanguageId: Integer)
+    var
+        TempBlob: Codeunit "Temp Blob";
+        Records: JsonArray;
+        RequestJson: JsonObject;
+        FieldName: Text;
+        StagingId: Guid;
+    begin
+        InitializeStaged();
+        AddRecord(Records, ManualFields());
+        StagingId := Fixture.StageRecords(Records);
+        foreach FieldName in 'templateName,batchName,createBatch'.Split(',') do begin
+            RequestJson := Fixture.StagedRequest(StagingId);
+            RequestJson.Add('createBatch', false);
+            RequestJson.Replace(FieldName, 1);
+            AssertRefusal(Fixture.Invoke(RequestJson, LanguageId), 'InvalidParameterFormat', FieldName);
+            Assert.IsTrue(BlobStaging.Exists(StagingId), 'A refusal keeps the staged file: ' + FieldName);
+        end;
+        // The test takes the file, so it leaves none behind.
+        Assert.IsTrue(BlobStaging.Take(StagingId, TempBlob), 'The staged file can be read.');
+    end;
+
     local procedure CheckThousand(LanguageId: Integer)
     var
         JournalLine: Record "Sustainability Jnl. Line";

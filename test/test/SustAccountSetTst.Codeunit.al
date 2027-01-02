@@ -23,6 +23,7 @@ codeunit 98025 "Sust Account Set Tst ori"
         CategoryTok: Label 'TSTCAT', Locked = true;
         OtherCategoryTok: Label 'TSTCAT2', Locked = true;
         SubcategoryTok: Label 'TSTSUB', Locked = true;
+        CaseTok: Label '%1 = %2, would create: %3', Locked = true;
         OtherSubcategoryTok: Label 'TSTSUB2', Locked = true;
 
     [Test]
@@ -484,6 +485,324 @@ codeunit 98025 "Sust Account Set Tst ori"
         Response := Invoke(Request, '', 1033);
         VerifyRefusal(Response, 'InvalidParameter', 'category');
         DeleteAccountAndEntries(AccountNo);
+    end;
+
+    /// <summary>Issue 70: an object, array, number or Boolean in any string parameter is refused before anything is written.</summary>
+    [Test]
+    procedure Scenario_70_WrongJsonType_IsRefused_English()
+    begin
+        VerifyWrongTypesRefused(1033, 'The parameter ''%1'' must be a text value (a JSON string).', 'A JSON string.', 'Send ''%1'' as a JSON string, then resend the request. Nothing was changed.');
+    end;
+
+    [Test]
+    procedure Scenario_70_WrongJsonType_IsRefused_Icelandic()
+    begin
+        VerifyWrongTypesRefused(1039, 'Færibreytan ''%1'' verður að vera textagildi (JSON-strengur).', 'JSON-strengur.', 'Sendu ''%1'' sem JSON-streng í nýrri beiðni. Engu var breytt.');
+    end;
+
+    /// <summary>Omission keeps the stored value; an empty string and null clear it, as before.</summary>
+    [Test]
+    procedure Scenario_70_OmittedNullAndEmpty_WorkAsBefore()
+    begin
+        VerifyClearing('""', 1033);
+        VerifyClearing('null', 1039);
+    end;
+
+    /// <summary>An omitted, null or empty number and an empty or null accountType keep their refusals, and Boolean texts are still accepted.</summary>
+    [Test]
+    procedure Scenario_70_EarlierRefusalsAndBooleanTexts_AreUnchanged()
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        Request: JsonObject;
+        AccountNo: Code[20];
+        Value: Text;
+        Values: List of [Text];
+    begin
+        Initialize();
+        Values.Add('""');
+        Values.Add('null');
+        foreach Value in Values do begin
+            AccountNo := NewAccountNo();
+            Request := NewRequest(AccountNo, CategoryTok, SubcategoryTok);
+            SetToken(Request, 'no', Value);
+            VerifyRefusal(Invoke(Request, '', 1033), 'MissingParameter', 'no');
+            SetToken(Request, 'no', '"' + AccountNo + '"');
+            SetToken(Request, 'accountType', Value);
+            VerifyRefusal(Invoke(Request, '', 1039), 'InvalidParameter', 'accountType');
+            VerifyAccountMissing(AccountNo);
+        end;
+        Request.Replace('accountType', 'Posting');
+        Request.Add('blocked', 'true');
+        Request.Add('directPosting', 'false');
+        AssertSuccess(Invoke(Request, '', 1033));
+        SustainabilityAccount.Get(AccountNo);
+        Assert.IsTrue(SustainabilityAccount.Blocked, 'The text "true" blocks the account.');
+        Assert.IsFalse(SustainabilityAccount."Direct Posting", 'The text "false" switches direct posting off.');
+        SustainabilityAccount.Delete(true);
+        Commit();
+    end;
+
+    /// <summary>Under Omit Commit the refusal is raised before the first write too.</summary>
+    [Test]
+    procedure Scenario_70_OmitCommit_IsRefusedBeforeWrite()
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        Request: JsonObject;
+        AccountNo: Code[20];
+        AccountCount: Integer;
+        KeyName: Text;
+    begin
+        Initialize();
+        AccountCount := SustainabilityAccount.Count();
+        Commit();
+        foreach KeyName in TextKeys() do begin
+            AccountNo := NewAccountNo();
+            Request := NewRequest(AccountNo, CategoryTok, SubcategoryTok);
+            SetToken(Request, KeyName, '{"a":1}');
+            asserterror InvokeOmitCommit(Request);
+            Assert.IsTrue(GetLastErrorText().Contains(KeyName), 'The refusal names the parameter: ' + GetLastErrorText());
+            VerifyAccountMissing(AccountNo);
+        end;
+        Assert.AreEqual(AccountCount, SustainabilityAccount.Count(), 'No account may be created.');
+    end;
+
+    /// <summary>The help describes the new refusal and what an empty string and null do, in English for every caller.</summary>
+    [Test]
+    procedure Scenario_70_Help_DescribesTypesAndClearing()
+    var
+        Contract: Interface "Msg Contract ori";
+        Errors: JsonArray;
+        Parameters: JsonArray;
+        ErrorsText: Text;
+        ParametersText: Text;
+    begin
+        Contract := Enum::"Message Type ori"::"Sustainability.Account.Set";
+        Contract.GetErrors(Errors);
+        Contract.GetParameters(Parameters);
+        Errors.WriteTo(ErrorsText);
+        Parameters.WriteTo(ParametersText);
+        Assert.IsTrue(ErrorsText.Contains('is an object, an array, a number or a Boolean'), 'The errors describe the wrong types.');
+        Assert.IsTrue(ParametersText.Contains('at most 100 characters. An empty string or null clears it.'), 'The name describes clearing.');
+        Assert.IsTrue(ParametersText.Contains('A value of global dimension 1; an empty string or null clears it.'), 'Dimension 1 describes clearing.');
+        Assert.IsTrue(ParametersText.Contains('A value of global dimension 2; an empty string or null clears it.'), 'Dimension 2 describes clearing.');
+    end;
+
+    local procedure VerifyWrongTypesRefused(LanguageId: Integer; ExpectedError: Text; ExpectedText: Text; ExpectedNextStep: Text)
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        DimensionValue: array[2] of Record "Dimension Value";
+        DefaultDimension: Record "Default Dimension";
+        Request: JsonObject;
+        Response: JsonObject;
+        PostingNo: Code[20];
+        TotalNo: Code[20];
+        NewNo: Code[20];
+        Snapshot: Text;
+        KeyName: Text;
+        Value: Text;
+        Subject: Text[250];
+        AccountCount: Integer;
+        DefaultDimensionCount: Integer;
+        WouldCreate: Boolean;
+        CaseText: Text;
+    begin
+        // [GIVEN] A Posting account with every field filled and a Total account with a totaling filter
+        CreateFilledAccounts(PostingNo, TotalNo, DimensionValue);
+        NewNo := NewAccountNo();
+        Snapshot := AccountSnapshot(PostingNo) + AccountSnapshot(TotalNo);
+        AccountCount := SustainabilityAccount.Count();
+        DefaultDimensionCount := DefaultDimension.Count();
+
+        foreach KeyName in TextKeys() do
+            foreach Value in WrongTypes() do
+                foreach WouldCreate in BothFixtures() do begin
+                    CaseText := StrSubstNo(CaseTok, KeyName, Value, WouldCreate);
+                    // [WHEN] One parameter has a wrong type next to changes that would be visible if they were written
+                    Clear(Request);
+                    Subject := '';
+                    if WouldCreate then
+                        Request := NewRequest(NewNo, CategoryTok, SubcategoryTok)
+                    else begin
+                        Request.Add('no', PostingNo);
+                        if KeyName = 'totaling' then
+                            Request.Replace('no', TotalNo);
+                        Request.Add('name', 'Must not be saved');
+                        Request.Add('blocked', true);
+                    end;
+                    SetToken(Request, KeyName, Value);
+                    if (KeyName = 'no') and not WouldCreate then
+                        // The subject names the account, and the malformed data.no is still refused.
+                        Subject := PostingNo;
+                    Response := Invoke(Request, Subject, LanguageId);
+
+                    // [THEN] The refusal names the parameter, the value sent, the expected type and the next step
+                    VerifyRefusal(Response, 'InvalidParameterFormat', KeyName);
+                    Assert.AreEqual(Value, GetText(Response, 'received'), 'received: ' + CaseText);
+                    Assert.AreEqual(ExpectedText, GetText(Response, 'expected'), 'expected: ' + CaseText);
+                    Assert.AreEqual(StrSubstNo(ExpectedError, KeyName), GetText(Response, 'error'), 'error: ' + CaseText);
+                    Assert.AreEqual(StrSubstNo(ExpectedNextStep, KeyName), GetText(Response, 'nextStep'), 'nextStep: ' + CaseText);
+
+                    // [THEN] The stored accounts and default dimensions are the same, and no account was created
+                    Assert.AreEqual(Snapshot, AccountSnapshot(PostingNo) + AccountSnapshot(TotalNo), 'Stored values: ' + CaseText);
+                    Assert.AreEqual(AccountCount, SustainabilityAccount.Count(), 'Number of accounts: ' + CaseText);
+                    Assert.AreEqual(DefaultDimensionCount, DefaultDimension.Count(), 'Number of default dimensions: ' + CaseText);
+                    VerifyAccountMissing(NewNo);
+                end;
+
+        // [THEN] The same request with valid texts is accepted
+        AssertSuccess(Invoke(NewRequest(NewNo, CategoryTok, SubcategoryTok), '', LanguageId));
+        SustainabilityAccount.Get(NewNo);
+        SustainabilityAccount.Delete(true);
+        DeleteFilledAccounts(PostingNo, TotalNo, DimensionValue);
+    end;
+
+    local procedure VerifyClearing(EmptyValue: Text; LanguageId: Integer)
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        DimensionValue: array[2] of Record "Dimension Value";
+        DefaultDimension: Record "Default Dimension";
+        Request: JsonObject;
+        PostingNo: Code[20];
+        TotalNo: Code[20];
+        Snapshot: Text;
+    begin
+        CreateFilledAccounts(PostingNo, TotalNo, DimensionValue);
+        Snapshot := AccountSnapshot(PostingNo);
+
+        // Nothing but the number: every stored value stays.
+        Request.Add('no', PostingNo);
+        AssertSuccess(Invoke(Request, '', LanguageId));
+        SustainabilityAccount.Get(PostingNo);
+        Assert.AreEqual(DimensionValue[1].Code, SustainabilityAccount."Global Dimension 1 Code", 'Omitted dimension 1');
+        Assert.AreEqual(DimensionValue[2].Code, SustainabilityAccount."Global Dimension 2 Code", 'Omitted dimension 2');
+        Assert.AreEqual('Kept name', SustainabilityAccount.Name, 'Omitted name');
+        Assert.AreEqual(SubcategoryTok, SustainabilityAccount.Subcategory, 'Omitted subcategory');
+        Assert.AreNotEqual('', Snapshot, 'The account was filled.');
+
+        SetToken(Request, 'name', EmptyValue);
+        SetToken(Request, 'globalDimension1Code', EmptyValue);
+        SetToken(Request, 'globalDimension2Code', EmptyValue);
+        SetToken(Request, 'subcategory', EmptyValue);
+        AssertSuccess(Invoke(Request, '', LanguageId));
+        SustainabilityAccount.Get(PostingNo);
+        Assert.AreEqual('', SustainabilityAccount.Name, 'Cleared name');
+        Assert.AreEqual('', SustainabilityAccount."Global Dimension 1 Code", 'Cleared dimension 1');
+        Assert.AreEqual('', SustainabilityAccount."Global Dimension 2 Code", 'Cleared dimension 2');
+        Assert.AreEqual('', SustainabilityAccount.Subcategory, 'Cleared subcategory');
+        Assert.AreEqual(CategoryTok, SustainabilityAccount.Category, 'Omitted category');
+        DefaultDimension.SetRange("Table ID", Database::"Sustainability Account");
+        DefaultDimension.SetRange("No.", PostingNo);
+        DefaultDimension.SetFilter("Dimension Value Code", '<>%1', '');
+        Assert.IsTrue(DefaultDimension.IsEmpty(), 'No default dimension value is left.');
+
+        Clear(Request);
+        Request.Add('no', PostingNo);
+        SetToken(Request, 'category', EmptyValue);
+        AssertSuccess(Invoke(Request, '', LanguageId));
+        SustainabilityAccount.Get(PostingNo);
+        Assert.AreEqual('', SustainabilityAccount.Category, 'Cleared category');
+
+        Clear(Request);
+        Request.Add('no', TotalNo);
+        SetToken(Request, 'totaling', EmptyValue);
+        AssertSuccess(Invoke(Request, '', LanguageId));
+        SustainabilityAccount.Get(TotalNo);
+        Assert.AreEqual('', SustainabilityAccount.Totaling, 'Cleared totaling');
+        DeleteFilledAccounts(PostingNo, TotalNo, DimensionValue);
+    end;
+
+    local procedure CreateFilledAccounts(var PostingNo: Code[20]; var TotalNo: Code[20]; var DimensionValue: array[2] of Record "Dimension Value")
+    var
+        Request: JsonObject;
+    begin
+        Initialize();
+        CreateDimensionValue(DimensionValue[1], 1, false);
+        CreateDimensionValue(DimensionValue[2], 2, false);
+        PostingNo := NewAccountNo();
+        Request := NewRequest(PostingNo, CategoryTok, SubcategoryTok);
+        Request.Replace('name', 'Kept name');
+        Request.Add('globalDimension1Code', DimensionValue[1].Code);
+        Request.Add('globalDimension2Code', DimensionValue[2].Code);
+        AssertSuccess(Invoke(Request, '', 1033));
+        Clear(Request);
+        TotalNo := NewAccountNo();
+        Request.Add('no', TotalNo);
+        Request.Add('name', 'Kept total');
+        Request.Add('accountType', 'Total');
+        Request.Add('totaling', '10000..19999');
+        AssertSuccess(Invoke(Request, '', 1033));
+    end;
+
+    local procedure DeleteFilledAccounts(PostingNo: Code[20]; TotalNo: Code[20]; var DimensionValue: array[2] of Record "Dimension Value")
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+    begin
+        SustainabilityAccount.Get(PostingNo);
+        SustainabilityAccount.Delete(true);
+        SustainabilityAccount.Get(TotalNo);
+        SustainabilityAccount.Delete(true);
+        DimensionValue[1].Delete();
+        DimensionValue[2].Delete();
+        Commit();
+    end;
+
+    local procedure AccountSnapshot(AccountNo: Code[20]) Snapshot: Text
+    var
+        SustainabilityAccount: Record "Sustainability Account";
+        DefaultDimension: Record "Default Dimension";
+    begin
+        SustainabilityAccount.Get(AccountNo);
+        Snapshot := SustainabilityAccount."No." + '|' + SustainabilityAccount.Name + '|' + Format(SustainabilityAccount."Account Type") + '|' + SustainabilityAccount.Totaling + '|' +
+            SustainabilityAccount.Category + '|' + SustainabilityAccount.Subcategory + '|' + Format(SustainabilityAccount.Blocked) + '|' + Format(SustainabilityAccount."Direct Posting") + '|' +
+            SustainabilityAccount."Global Dimension 1 Code" + '|' + SustainabilityAccount."Global Dimension 2 Code" + '|' + Format(SustainabilityAccount.SystemRowVersion) + ';';
+        DefaultDimension.SetRange("Table ID", Database::"Sustainability Account");
+        DefaultDimension.SetRange("No.", AccountNo);
+        if DefaultDimension.FindSet() then
+            repeat
+                Snapshot += DefaultDimension."Dimension Code" + '=' + DefaultDimension."Dimension Value Code" + '|' + Format(DefaultDimension.SystemRowVersion) + ';';
+            until DefaultDimension.Next() = 0;
+    end;
+
+    local procedure TextKeys() Keys: List of [Text]
+    begin
+        Keys.Add('no');
+        Keys.Add('name');
+        Keys.Add('accountType');
+        Keys.Add('totaling');
+        Keys.Add('category');
+        Keys.Add('subcategory');
+        Keys.Add('globalDimension1Code');
+        Keys.Add('globalDimension2Code');
+    end;
+
+    local procedure BothFixtures() Values: List of [Boolean]
+    begin
+        Values.Add(false);
+        Values.Add(true);
+    end;
+
+    local procedure WrongTypes() Values: List of [Text]
+    begin
+        Values.Add('{"a":1}');
+        Values.Add('[1]');
+        Values.Add('123');
+        Values.Add('true');
+    end;
+
+    local procedure SetToken(var Request: JsonObject; KeyName: Text; Serialized: Text)
+    var
+        Token: JsonToken;
+    begin
+        Token.ReadFrom(Serialized);
+        if Request.Contains(KeyName) then
+            Request.Replace(KeyName, Token)
+        else
+            Request.Add(KeyName, Token);
+    end;
+
+    local procedure AssertSuccess(Response: JsonObject)
+    begin
+        Assert.AreEqual('Success', GetText(Response, 'status'), GetText(Response, 'error'));
     end;
 
     local procedure VerifyDimensionRefused(ParameterName: Text; GlobalDimensionNo: Integer; Blocked: Boolean; LanguageId: Integer)

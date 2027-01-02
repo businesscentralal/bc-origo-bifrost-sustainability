@@ -103,7 +103,8 @@ Wrong JSON shapes and failed date, decimal or boolean conversions return `Invali
 text beyond the documented maximum returns `InvalidParameter`. Each input refusal includes
 `parameter` (for example `lines[1].postingDate`), `received`, `expected` and a translated `nextStep`
 confirming that no lines were created. Dates use `YYYY-MM-DD`, decimal numbers use a point, and
-`createBatch` uses `true` or `false`; previously accepted convertible values remain accepted.
+`createBatch` uses `true` or `false`. `templateName` and `batchName` must be JSON strings and `createBatch` must
+not be a number; other previously accepted convertible values remain accepted, such as `"true"` for `createBatch`.
 Native Business Central validation errors retain `BusinessCentralError` with parameter `lines`.
 
 ```json
