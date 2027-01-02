@@ -562,6 +562,7 @@ codeunit 70009209 "Sust Scorecard Get Impl ori" implements "Msg Interface ori", 
     local procedure TryReadCode(RequestJson: JsonObject; KeyName: Text; Required: Boolean; var Argument: Record "Message Argument ori"; var Value: Code[20]; var HasValue: Boolean): Boolean
     var
         Token: JsonToken;
+        Serialized: Text;
         TextValue: Text;
     begin
         HasValue := false;
@@ -571,13 +572,15 @@ codeunit 70009209 "Sust Scorecard Get Impl ori" implements "Msg Interface ori", 
                 Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingScorecardErr, KeyName, '', CodeExpectedLbl, MissingScorecardFixLbl);
             exit(not Required);
         end;
-        if Token.IsValue() and Token.AsValue().IsNull() then begin
+        // The serialized form tells a JSON string from null, a Boolean, a number, an object or an array. AsValue fails on the last two.
+        Token.WriteTo(Serialized);
+        if Serialized = 'null' then begin
             if Required then
                 Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingScorecardErr, KeyName, '', CodeExpectedLbl, MissingScorecardFixLbl);
             exit(not Required);
         end;
-        if not Token.IsValue() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidFormatErr, KeyName), KeyName, '', CodeExpectedLbl, InvalidFormatFixLbl);
+        if CopyStr(Serialized, 1, 1) <> '"' then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidFormatErr, KeyName), KeyName, CopyStr(Serialized, 1, 80), CodeExpectedLbl, InvalidFormatFixLbl);
             exit(false);
         end;
         TextValue := Token.AsValue().AsText();
@@ -598,16 +601,19 @@ codeunit 70009209 "Sust Scorecard Get Impl ori" implements "Msg Interface ori", 
     local procedure TryReadDate(RequestJson: JsonObject; KeyName: Text; var Argument: Record "Message Argument ori"; var Value: Date; var HasValue: Boolean): Boolean
     var
         Token: JsonToken;
+        Serialized: Text;
         TextValue: Text;
     begin
         HasValue := false;
         Value := 0D;
         if not RequestJson.Get(KeyName, Token) then
             exit(true);
-        if Token.IsValue() and Token.AsValue().IsNull() then
+        // The serialized form tells a JSON string from null, a Boolean, a number, an object or an array. AsValue fails on the last two.
+        Token.WriteTo(Serialized);
+        if Serialized = 'null' then
             exit(true);
-        if not Token.IsValue() then begin
-            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidFormatErr, KeyName), KeyName, '', DateExpectedLbl, InvalidFormatFixLbl);
+        if CopyStr(Serialized, 1, 1) <> '"' then begin
+            Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameterFormat, StrSubstNo(InvalidFormatErr, KeyName), KeyName, CopyStr(Serialized, 1, 80), DateExpectedLbl, InvalidFormatFixLbl);
             exit(false);
         end;
         TextValue := Token.AsValue().AsText();

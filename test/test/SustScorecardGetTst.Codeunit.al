@@ -279,6 +279,197 @@ codeunit 98020 "Sust Scorecard Get Tst ori"
         Assert.IsTrue(StrPos(ContractText, 'ScorecardNotFound') = 0, 'The closed Foundation error enum cannot carry a custom code.');
     end;
 
+    /// <summary>An object, array, number or Boolean in any parameter is refused in English.</summary>
+    [Test]
+    procedure WrongJsonType_Refuses_1033()
+    begin
+        // Story #71, AC1, AC2, AC4
+        VerifyWrongJsonTypes(1033, 'The value of %1 has the wrong JSON type or is not a date in the form yyyy-MM-dd.', 'text of at most 20 characters', 'a date in the form yyyy-MM-dd', 'Send codes as text and dates as yyyy-MM-dd.');
+    end;
+
+    /// <summary>An object, array, number or Boolean in any parameter is refused in Icelandic.</summary>
+    [Test]
+    procedure WrongJsonType_Refuses_1039()
+    begin
+        // Story #71, AC1, AC2, AC4
+        VerifyWrongJsonTypes(1039, 'Gildi %1 er af rangri JSON-gerð eða er ekki dagsetning á forminu yyyy-MM-dd.', 'texti sem er í mesta lagi 20 stafir', 'dagsetning á forminu yyyy-MM-dd', 'Sendu kóða sem texta og dagsetningar sem yyyy-MM-dd.');
+    end;
+
+    /// <summary>Null, empty and valid values are read as before in English.</summary>
+    [Test]
+    procedure NullEmptyAndValidValues_1033()
+    begin
+        // Story #71, AC3, AC4
+        VerifyNullEmptyAndValidValues(1033);
+    end;
+
+    /// <summary>Null, empty and valid values are read as before in Icelandic.</summary>
+    [Test]
+    procedure NullEmptyAndValidValues_1039()
+    begin
+        // Story #71, AC3, AC4
+        VerifyNullEmptyAndValidValues(1039);
+    end;
+
+    local procedure VerifyWrongJsonTypes(LanguageId: Integer; ErrorText: Text; CodeExpected: Text; DateExpected: Text; NextStep: Text)
+    var
+        ResponseJson: JsonObject;
+        RequestJson: JsonObject;
+        ScorecardNo: Code[20];
+        ParameterName: Text;
+        BadValue: Text;
+        Expected: Text;
+        ResponseText: Text;
+    begin
+        // [GIVEN] A scorecard with one goal, and a request whose other parameters are valid
+        ScorecardNo := CreateScorecard();
+        CreateGoal(ScorecardNo, 'CO2', 10000, 10, 0);
+
+        foreach ParameterName in ParameterNames() do
+            foreach BadValue in WrongTypeValues() do begin
+                // [WHEN] One parameter holds a value that is not text
+                RequestJson := ValidRequest(ScorecardNo);
+                SetRaw(RequestJson, ParameterName, BadValue);
+                ResponseJson := InvokeObject(Enum::"Message Type ori"::"Sustainability.Scorecard.Get", RequestJson, LanguageId);
+
+                // [THEN] It is refused by name, with the value sent and the next step
+                ResponseJson.WriteTo(ResponseText);
+                if ParameterName in ['scorecardNo', 'goalNo'] then
+                    Expected := CodeExpected
+                else
+                    Expected := DateExpected;
+                Assert.AreEqual('Error', TextValue(ResponseJson, 'status'), ResponseText);
+                Assert.AreEqual('InvalidParameterFormat', TextValue(ResponseJson, 'code'), ResponseText);
+                Assert.AreEqual(ParameterName, TextValue(ResponseJson, 'parameter'), ResponseText);
+                Assert.AreEqual(BadValue, TextValue(ResponseJson, 'received'), ResponseText);
+                Assert.AreEqual(StrSubstNo(ErrorText, ParameterName), TextValue(ResponseJson, 'error'), ResponseText);
+                Assert.AreEqual(Expected, TextValue(ResponseJson, 'expected'), ResponseText);
+                Assert.AreEqual(NextStep, TextValue(ResponseJson, 'nextStep'), ResponseText);
+                Assert.AreEqual(0, StrPos(ResponseText, 'Microsoft.Dynamics.Nav'), ResponseText);
+            end;
+    end;
+
+    local procedure VerifyNullEmptyAndValidValues(LanguageId: Integer)
+    var
+        ResponseJson: JsonObject;
+        RequestJson: JsonObject;
+        ScorecardNo: Code[20];
+        ParameterName: Text;
+        BlankValue: Text;
+        Omitted: Text;
+        Blank: Text;
+    begin
+        // [GIVEN] A scorecard with two goals
+        ScorecardNo := CreateScorecard();
+        CreateGoal(ScorecardNo, 'CO2', 10000, 10, 0);
+        CreateGoal(ScorecardNo, 'CH4', 20000, 0, 5);
+
+        // [THEN] Valid values are read and goalNo selects one goal
+        ResponseJson := InvokeObject(Enum::"Message Type ori"::"Sustainability.Scorecard.Get", ValidRequest(ScorecardNo), LanguageId);
+        AssertStatus(ResponseJson, 'Success');
+        Assert.AreEqual(1, ArrayValue(ResponseJson, 'goals').Count(), 'valid goalNo');
+
+        // [THEN] scorecardNo omitted, null, empty or spaces is MissingParameter
+        RequestJson := ValidRequest(ScorecardNo);
+        RequestJson.Remove('scorecardNo');
+        AssertRefusal(RequestJson, LanguageId, 'MissingParameter', 'scorecardNo');
+        foreach BlankValue in BlankCodeValues() do begin
+            RequestJson := ValidRequest(ScorecardNo);
+            SetRaw(RequestJson, 'scorecardNo', BlankValue);
+            AssertRefusal(RequestJson, LanguageId, 'MissingParameter', 'scorecardNo');
+        end;
+
+        // [THEN] goalNo omitted, null or empty returns all goals
+        RequestJson := ValidRequest(ScorecardNo);
+        RequestJson.Remove('goalNo');
+        ResponseJson := InvokeObject(Enum::"Message Type ori"::"Sustainability.Scorecard.Get", RequestJson, LanguageId);
+        Assert.AreEqual(2, ArrayValue(ResponseJson, 'goals').Count(), 'omitted goalNo');
+        foreach ParameterName in ParameterNames() do
+            if ParameterName <> 'scorecardNo' then begin
+                // [THEN] null and an empty string answer the same as leaving the parameter out
+                RequestJson := ValidRequest(ScorecardNo);
+                RequestJson.Remove(ParameterName);
+                ResponseJson := InvokeObject(Enum::"Message Type ori"::"Sustainability.Scorecard.Get", RequestJson, LanguageId);
+                AssertStatus(ResponseJson, 'Success');
+                ResponseJson.WriteTo(Omitted);
+                foreach BlankValue in BlankValues() do begin
+                    RequestJson := ValidRequest(ScorecardNo);
+                    SetRaw(RequestJson, ParameterName, BlankValue);
+                    ResponseJson := InvokeObject(Enum::"Message Type ori"::"Sustainability.Scorecard.Get", RequestJson, LanguageId);
+                    ResponseJson.WriteTo(Blank);
+                    Assert.AreEqual(Omitted, Blank, ParameterName + ' = ' + BlankValue);
+                end;
+            end;
+
+        // [THEN] A code over 20 characters stays InvalidParameter
+        foreach ParameterName in ParameterNames() do
+            if ParameterName in ['scorecardNo', 'goalNo'] then begin
+                RequestJson := ValidRequest(ScorecardNo);
+                SetRaw(RequestJson, ParameterName, '"ABCDEFGHIJKLMNOPQRSTU"');
+                AssertRefusal(RequestJson, LanguageId, 'InvalidParameter', ParameterName);
+            end;
+    end;
+
+    local procedure AssertRefusal(RequestJson: JsonObject; LanguageId: Integer; ErrorCode: Text; ParameterName: Text)
+    var
+        ResponseJson: JsonObject;
+    begin
+        ResponseJson := InvokeObject(Enum::"Message Type ori"::"Sustainability.Scorecard.Get", RequestJson, LanguageId);
+        AssertStatus(ResponseJson, 'Error');
+        Assert.AreEqual(ErrorCode, TextValue(ResponseJson, 'code'), 'code');
+        Assert.AreEqual(ParameterName, TextValue(ResponseJson, 'parameter'), 'parameter');
+    end;
+
+    local procedure ValidRequest(ScorecardNo: Code[20]) RequestJson: JsonObject
+    begin
+        RequestJson.Add('scorecardNo', ScorecardNo);
+        RequestJson.Add('goalNo', 'CO2');
+        RequestJson.Add('baselineFrom', '2024-01-01');
+        RequestJson.Add('baselineTo', '2024-01-31');
+        RequestJson.Add('currentFrom', '2024-03-01');
+        RequestJson.Add('currentTo', '2024-03-31');
+    end;
+
+    local procedure SetRaw(var RequestJson: JsonObject; ParameterName: Text; RawJson: Text)
+    var
+        Wrapper: JsonObject;
+        Token: JsonToken;
+    begin
+        Assert.IsTrue(Wrapper.ReadFrom('{"v":' + RawJson + '}'), RawJson);
+        Wrapper.Get('v', Token);
+        RequestJson.Replace(ParameterName, Token);
+    end;
+
+    local procedure ParameterNames() Names: List of [Text]
+    begin
+        Names.Add('scorecardNo');
+        Names.Add('goalNo');
+        Names.Add('baselineFrom');
+        Names.Add('baselineTo');
+        Names.Add('currentFrom');
+        Names.Add('currentTo');
+    end;
+
+    local procedure WrongTypeValues() Values: List of [Text]
+    begin
+        Values.Add('{}');
+        Values.Add('[]');
+        Values.Add('123');
+        Values.Add('true');
+    end;
+
+    local procedure BlankValues() Values: List of [Text]
+    begin
+        Values.Add('null');
+        Values.Add('""');
+    end;
+
+    local procedure BlankCodeValues() Values: List of [Text]
+    begin
+        Values := BlankValues();
+        Values.Add('"   "');
+    end;
+
     local procedure ReadScorecard(ScorecardNo: Code[20]; GoalNo: Code[20]; LanguageId: Integer) ResponseJson: JsonObject
     var
         RequestJson: JsonObject;
