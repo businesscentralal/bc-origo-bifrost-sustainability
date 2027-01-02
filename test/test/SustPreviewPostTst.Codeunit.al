@@ -417,6 +417,49 @@ codeunit 98050 "Sust Preview Post Tst ori"
         GlobalLanguage(1033);
     end;
 
+    /// <summary>#72: the catalogue description in language 1039.</summary>
+    [Test]
+    procedure Scenario_72_CatalogueDescription_1039()
+    begin
+        VerifyCatalogueDescription('Forskoða sjálfbærnifærslur sem bókarkeyrsla myndi stofna. Allar bókunarbreytingar eru afturkallaðar.', 1039);
+    end;
+
+    /// <summary>#72: the catalogue description in language 1033.</summary>
+    [Test]
+    procedure Scenario_72_CatalogueDescription_1033()
+    begin
+        VerifyCatalogueDescription('Preview the sustainability entries a journal batch would create. All posting changes are rolled back.', 1033);
+    end;
+
+    local procedure VerifyCatalogueDescription(Expected: Text; LanguageId: Integer)
+    var
+        Dispatcher: Codeunit "Dispatcher ori";
+        Input: BigText;
+        Output: BigText;
+        Response: JsonObject;
+        Token: JsonToken;
+        Row: JsonToken;
+        ContentType: Text[100];
+        ResponseText: Text;
+        MessageId: Guid;
+        TaskId: Guid;
+        ResponseTime: Duration;
+        PreviousLanguage: Integer;
+    begin
+        PreviousLanguage := GlobalLanguage();
+        Input.AddText('{"onlyEnabled":false}');
+        Commit();
+        Dispatcher.EnqueueAndProcess(Enum::"Message Type ori"::"Help.MessageTypes.Get", Enum::"Message Version ori"::"1.0", 'Sustainability.Journal.PreviewPost', 'XSUST72', 'text/json', Input, TaskId, LanguageId, MessageId, Output, ContentType, ResponseTime);
+        Output.GetSubText(ResponseText, 1);
+        Assert.IsTrue(Response.ReadFrom(ResponseText), ResponseText);
+        Assert.IsTrue(Response.Get('result', Token), ResponseText);
+        Assert.AreEqual(1, Token.AsArray().Count(), ResponseText);
+        Token.AsArray().Get(0, Row);
+        Assert.IsTrue(Row.AsObject().Get('description', Token), ResponseText);
+        Assert.AreEqual(Expected, Token.AsValue().AsText(), ResponseText);
+        GlobalLanguage(PreviousLanguage);
+    end;
+
     local procedure Initialize(LanguageId: Integer)
     begin
         // Assumption: Foundation Tests installed and EULA approved on the worker's own tenant.

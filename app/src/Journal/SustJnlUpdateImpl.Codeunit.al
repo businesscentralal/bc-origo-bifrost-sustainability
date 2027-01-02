@@ -11,7 +11,7 @@ codeunit 70009218 "Sust Jnl Update Impl ori" implements "Msg Interface ori", "Ms
 
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
-        DescriptionLbl: Label 'Deletes selected unposted sustainability journal lines by SystemId or literal document number. Never posts. A retry with deleted selectors is refused.', MaxLength = 250, Comment = 'is-IS=Eyðir völdum óbókuðum sjálfbærnibókarlínum eftir SystemId eða nákvæmu skjalanúmeri. Bókar aldrei. Endurtekning með eyddum línum er hafnað.';
+        DescriptionLbl: Label 'Deletes selected unposted sustainability journal lines by SystemId or literal document number. Never posts. A retry with deleted selectors is refused.', MaxLength = 250, Comment = 'is-IS=Eyðir völdum óbókuðum sjálfbærnibókarlínum eftir SystemId eða nákvæmu skjalanúmeri. Bókar aldrei. Endurtekningu með eyddum línum er hafnað.';
         PermissionErr: Label 'The Full sustainability role and unrestricted journal read and write permissions are required.', Comment = 'is-IS=Fullt sjálfbærnihlutverk og óheftar les- og skrifheimildir fyrir bók eru nauðsynleg.';
         BatchErr: Label 'The sustainability journal template or batch does not exist.', Comment = 'is-IS=Sniðmát eða keyrsla sjálfbærnibókar er ekki til.';
         SelectionErr: Label 'Select lines or documents to delete.', Comment = 'is-IS=Veldu línur eða skjöl til að eyða.';

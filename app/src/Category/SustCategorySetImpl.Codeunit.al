@@ -23,6 +23,7 @@ codeunit 70009211 "Sust Category Set Impl ori" implements "Msg Interface ori", "
         ObjectExpectedLbl: Label 'a subcategory object', Comment = 'is-IS=undirflokkshlutur';
         NotesLbl: Label 'Only code is required. Omitted fields retain stored values; new records use Microsoft defaults. Enum inputs use the invariant Microsoft enum names, not translated captions. Each listed subcategory requires code; omitted subcategories are never deleted. Microsoft validation can recalculate existing sustainability journal lines and refuse changes to categories used by ledger entries. No posting codeunit or external service is called. There is no explicit Commit; normal Codeunit.Run commits the complete successful write and rolls it back on refusal. Omit Commit delegates transaction and rollback ownership to the caller. Explicit subscriber commits are prohibited.', Comment = 'is-IS=Aðeins code er skylda. Slepptri færibreytu er haldið óbreyttri; nýjar færslur nota sjálfgefin gildi Microsoft. Upptalningar nota föst heiti Microsoft en ekki þýdda titla. Hver tilgreindur undirflokkur krefst code; undirflokkum er aldrei eytt. Sannprófun Microsoft getur endurreiknað sjálfbærnibókarlínur og hafnað breytingum á flokkum sem eru notaðir í fjárhagsfærslum. Engin bókunarvinnsla eða ytri þjónusta er kölluð. Ekkert beint Commit er notað; venjulegt Codeunit.Run vistar alla breytinguna þegar hún tekst og bakfærir við höfnun. Með Omit Commit ber kallandi ábyrgð á færslu og bakfærslu. Beinar staðfestingar áskrifenda eru bannaðar.';
         ChangesLbl: Label 'Upserts Sustain. Account Category and listed Sustain. Account Subcategory records through Validate, Insert(true) and Modify(true). Standard validation may recalculate related journal lines. Never deletes a subcategory or posts a ledger entry.', Comment = 'is-IS=Stofnar eða uppfærir sjálfbærnireikningsflokk og tilgreinda undirflokka með Validate, Insert(true) og Modify(true). Stöðluð sannprófun getur endurreiknað tengdar bókarlínur. Eyðir aldrei undirflokki og bókar aldrei fjárhagsfærslu.';
+        FactorNoteLbl: Label 'When a stored subcategory has a non-zero emission factor for a gas, set that factor to 0 in an earlier call before switching the gas off.', Locked = true;
         PreconditionsLbl: Label 'Full role and native Microsoft table permissions; values must satisfy standard Sustainability validation. Configuration controls roster visibility only and does not block a known type.', Comment = 'is-IS=Fullt hlutverk og staðlaðar töfluheimildir Microsoft; gildi verða að standast sjálfbærnisannprófun. Uppsetning stýrir aðeins sýnileika og hindrar ekki kall á þekkta tegund.';
         BusinessWhenLbl: Label 'Microsoft validation rejects the request, including an emission scope change on a category used by posted ledger entries.', Comment = 'is-IS=Sannprófun Microsoft hafnar beiðni, meðal annars breytingu á losunarumfangi flokks sem er notaður í bókuðum færslum.';
         BusinessFixLbl: Label 'Follow the Business Central message; correct the setup or use a new category. No changes were saved.', Comment = 'is-IS=Fylgdu skilaboðum Business Central; leiðréttu uppsetningu eða notaðu nýjan flokk. Engar breytingar voru vistaðar.';
@@ -65,6 +66,8 @@ codeunit 70009211 "Sust Category Set Impl ori" implements "Msg Interface ori", "
         CategoryJson: JsonObject;
         Subcategories: JsonArray;
         CategoryCode: Code[20];
+        EmissionScope: Integer;
+        CalculationFoundation: Integer;
         IsNew: Boolean;
     begin
         if not AccessCapability.WritePermission() then
@@ -79,7 +82,18 @@ codeunit 70009211 "Sust Category Set Impl ori" implements "Msg Interface ori", "
             Category.Validate(Code, CategoryCode);
         end;
         Argument.SetErrorContext('category', PreconditionsLbl, BusinessFixLbl);
-        ApplyEnums(Request, Category, Argument);
+        // Microsoft's checks depend on the order: names first, then the switches going off, then the scope, then the rest.
+        EmissionScope := ResolveEnum(Request, 'emissionScope', Enum::"Emission Scope".Names(), Enum::"Emission Scope".Ordinals(), Argument);
+        CalculationFoundation := ResolveEnum(Request, 'calculationFoundation', Enum::"Calculation Foundation".Names(), Enum::"Calculation Foundation".Ordinals(), Argument);
+        CategoryRef.GetTable(Category);
+        ApplySwitchesOff(Request, CategoryRef, Argument);
+        CategoryRef.SetTable(Category);
+        if Request.Contains('emissionScope') then
+            if Category."Emission Scope".AsInteger() <> EmissionScope then
+                Category.Validate("Emission Scope", Enum::"Emission Scope".FromInteger(EmissionScope));
+        if Request.Contains('calculationFoundation') then
+            if Category."Calculation Foundation".AsInteger() <> CalculationFoundation then
+                Category.Validate("Calculation Foundation", Enum::"Calculation Foundation".FromInteger(CalculationFoundation));
         CategoryRef.GetTable(Category);
         ApplyCategoryFields(Request, CategoryRef, Argument);
         CategoryRef.SetTable(Category);
@@ -102,33 +116,40 @@ codeunit 70009211 "Sust Category Set Impl ori" implements "Msg Interface ori", "
         Argument."Content Type" := Argument.GetContentTypeJson();
     end;
 
-    local procedure ApplyEnums(Request: JsonObject; var Category: Record "Sustain. Account Category"; var Argument: Record "Message Argument ori")
+    local procedure ResolveEnum(Request: JsonObject; ParameterName: Text; EnumNames: List of [Text]; EnumOrdinals: List of [Integer]; var Argument: Record "Message Argument ori"): Integer
     var
-        EnumNames: List of [Text];
-        EnumOrdinals: List of [Integer];
-        EnumName: Text;
         EnumIndex: Integer;
     begin
-        if Request.Contains('emissionScope') then begin
-            EnumName := ReadText(Request, 'emissionScope', 100, false, Argument);
-            EnumNames := Enum::"Emission Scope".Names();
-            EnumOrdinals := Enum::"Emission Scope".Ordinals();
-            EnumIndex := EnumNames.IndexOf(EnumName);
-            if EnumIndex = 0 then
-                Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InvalidErr, 'emissionScope', JoinNames(EnumNames)), 'emissionScope', JoinNames(EnumNames));
-            if Category."Emission Scope".AsInteger() <> EnumOrdinals.Get(EnumIndex) then
-                Category.Validate("Emission Scope", Enum::"Emission Scope".FromInteger(EnumOrdinals.Get(EnumIndex)));
-        end;
-        if Request.Contains('calculationFoundation') then begin
-            EnumName := ReadText(Request, 'calculationFoundation', 100, false, Argument);
-            EnumNames := Enum::"Calculation Foundation".Names();
-            EnumOrdinals := Enum::"Calculation Foundation".Ordinals();
-            EnumIndex := EnumNames.IndexOf(EnumName);
-            if EnumIndex = 0 then
-                Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InvalidErr, 'calculationFoundation', JoinNames(EnumNames)), 'calculationFoundation', JoinNames(EnumNames));
-            if Category."Calculation Foundation".AsInteger() <> EnumOrdinals.Get(EnumIndex) then
-                Category.Validate("Calculation Foundation", Enum::"Calculation Foundation".FromInteger(EnumOrdinals.Get(EnumIndex)));
-        end;
+        if not Request.Contains(ParameterName) then
+            exit(0);
+        EnumIndex := EnumNames.IndexOf(ReadText(Request, ParameterName, 100, false, Argument));
+        if EnumIndex = 0 then
+            Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InvalidErr, ParameterName, JoinNames(EnumNames)), ParameterName, JoinNames(EnumNames));
+        exit(EnumOrdinals.Get(EnumIndex));
+    end;
+
+    local procedure ApplySwitchesOff(Request: JsonObject; var Target: RecordRef; var Argument: Record "Message Argument ori")
+    var
+        Category: Record "Sustain. Account Category";
+    begin
+        ApplySwitchOff(Request, 'co2', Target, Category.FieldNo("CO2"), Argument);
+        ApplySwitchOff(Request, 'ch4', Target, Category.FieldNo("CH4"), Argument);
+        ApplySwitchOff(Request, 'n2o', Target, Category.FieldNo("N2O"), Argument);
+        ApplySwitchOff(Request, 'waterIntensity', Target, Category.FieldNo("Water Intensity"), Argument);
+        ApplySwitchOff(Request, 'dischargedIntoWater', Target, Category.FieldNo("Discharged Into Water"), Argument);
+        ApplySwitchOff(Request, 'wasteIntensity', Target, Category.FieldNo("Waste Intensity"), Argument);
+    end;
+
+    local procedure ApplySwitchOff(Request: JsonObject; ParameterName: Text; var Target: RecordRef; FieldNumber: Integer; var Argument: Record "Message Argument ori")
+    var
+        Token: JsonToken;
+        Serialized: Text;
+    begin
+        if not Request.Get(ParameterName, Token) then
+            exit;
+        Token.WriteTo(Serialized);
+        if Serialized = 'false' then
+            ApplyField(Request, ParameterName, Target, FieldNumber, Argument);
     end;
 
     local procedure JoinNames(EnumNames: List of [Text]) Result: Text
@@ -404,7 +425,7 @@ codeunit 70009211 "Sust Category Set Impl ori" implements "Msg Interface ori", "
     /// <summary>Explains defaults, standard side effects and transaction boundaries.</summary>
     procedure GetNotes(var Notes: Text): Boolean
     begin
-        Notes := NotesLbl;
+        Notes := NotesLbl + ' ' + FactorNoteLbl;
         exit(true);
     end;
 

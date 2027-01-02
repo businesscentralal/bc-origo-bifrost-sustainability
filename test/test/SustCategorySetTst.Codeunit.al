@@ -339,6 +339,118 @@ codeunit 98030 "Sust Category Set Tst ori"
         VerifyScenario('water', 1039);
     end;
 
+    /// <summary>#73 AC01 ScopeToWater through the dispatcher in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC01_ScopeToWater_1033()
+    begin
+        VerifyScopeChange('ScopeToWater', 1033);
+    end;
+
+    /// <summary>#73 AC01 ScopeToWater through the dispatcher in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC01_ScopeToWater_1039()
+    begin
+        VerifyScopeChange('ScopeToWater', 1039);
+    end;
+
+    /// <summary>#73 AC02 WaterToScope through the dispatcher in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC02_WaterToScope_1033()
+    begin
+        VerifyScopeChange('WaterToScope', 1033);
+    end;
+
+    /// <summary>#73 AC02 WaterToScope through the dispatcher in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC02_WaterToScope_1039()
+    begin
+        VerifyScopeChange('WaterToScope', 1039);
+    end;
+
+    /// <summary>#73 AC03 ScopeOnlyRefused through the dispatcher in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC03_ScopeOnlyRefused_1033()
+    begin
+        VerifyScopeChange('ScopeOnlyRefused', 1033);
+    end;
+
+    /// <summary>#73 AC03 ScopeOnlyRefused through the dispatcher in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC03_ScopeOnlyRefused_1039()
+    begin
+        VerifyScopeChange('ScopeOnlyRefused', 1039);
+    end;
+
+    /// <summary>#73 AC04 GasWithWaterRefused through the dispatcher in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC04_GasWithWaterRefused_1033()
+    begin
+        VerifyScopeChange('GasWithWaterRefused', 1033);
+    end;
+
+    /// <summary>#73 AC04 GasWithWaterRefused through the dispatcher in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC04_GasWithWaterRefused_1039()
+    begin
+        VerifyScopeChange('GasWithWaterRefused', 1039);
+    end;
+
+    /// <summary>#73 AC05 RefusalRollsBack through the dispatcher in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC05_RefusalRollsBack_1033()
+    begin
+        VerifyScopeChange('RefusalRollsBack', 1033);
+    end;
+
+    /// <summary>#73 AC05 RefusalRollsBack through the dispatcher in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC05_RefusalRollsBack_1039()
+    begin
+        VerifyScopeChange('RefusalRollsBack', 1039);
+    end;
+
+    /// <summary>#73 AC06 StoredFactorRefused through the dispatcher in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC06_StoredFactorRefused_1033()
+    begin
+        VerifyScopeChange('StoredFactorRefused', 1033);
+    end;
+
+    /// <summary>#73 AC06 StoredFactorRefused through the dispatcher in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC06_StoredFactorRefused_1039()
+    begin
+        VerifyScopeChange('StoredFactorRefused', 1039);
+    end;
+
+    /// <summary>#73 AC07 WasteToWater through the dispatcher in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC07_WasteToWater_1033()
+    begin
+        VerifyScopeChange('WasteToWater', 1033);
+    end;
+
+    /// <summary>#73 AC07 WasteToWater through the dispatcher in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC07_WasteToWater_1039()
+    begin
+        VerifyScopeChange('WasteToWater', 1039);
+    end;
+
+    /// <summary>#73 AC08 UnknownScopeFirst through the dispatcher in language 1033.</summary>
+    [Test]
+    procedure Scenario_AC08_UnknownScopeFirst_1033()
+    begin
+        VerifyScopeChange('UnknownScopeFirst', 1033);
+    end;
+
+    /// <summary>#73 AC08 UnknownScopeFirst through the dispatcher in language 1039.</summary>
+    [Test]
+    procedure Scenario_AC08_UnknownScopeFirst_1039()
+    begin
+        VerifyScopeChange('UnknownScopeFirst', 1039);
+    end;
+
     local procedure VerifyScenario(Scenario: Text; LanguageId: Integer)
     var
         Category: Record "Sustain. Account Category";
@@ -579,6 +691,147 @@ codeunit 98030 "Sust Category Set Tst ori"
         Subcategory.DeleteAll(false);
         if Category.Get(RunCode) then
             Category.Delete(false);
+        Commit();
+    end;
+
+    local procedure VerifyScopeChange(Scenario: Text; LanguageId: Integer)
+    var
+        Category: Record "Sustain. Account Category";
+        Subcategory: Record "Sustain. Account Subcategory";
+        Stored: Record "Sustain. Account Category";
+        Request: JsonObject;
+        Response: JsonObject;
+        RunCode: Code[20];
+        ExpectedCode: Text;
+    begin
+        // #73 | No date assumptions; synthetic X-prefixed fixtures only.
+        LowerPermissions.SetOutsideO365Scope();
+        RunCode := CopyStr('XCAT5-' + DelChr(Format(CreateGuid(), 0, 4), '=', '-'), 1, 20);
+        Category.Init();
+        Category.Code := RunCode;
+        Category.Description := 'Stored description';
+        case Scenario of
+            'WaterToScope':
+                begin
+                    Category."Emission Scope" := Category."Emission Scope"::"Water/Waste";
+                    Category."Water Intensity" := true;
+                end;
+            'WasteToWater':
+                begin
+                    Category."Emission Scope" := Category."Emission Scope"::"Water/Waste";
+                    Category."Waste Intensity" := true;
+                end;
+            else begin
+                Category."Emission Scope" := Category."Emission Scope"::"Scope 1";
+                Category.CO2 := true;
+                Category.CH4 := true;
+                Category.N2O := true;
+            end;
+        end;
+        Category.Insert(false);
+        if Scenario in ['StoredFactorRefused', 'UnknownScopeFirst'] then begin
+            Subcategory.Init();
+            Subcategory."Category Code" := RunCode;
+            Subcategory.Code := 'XFUEL';
+            Subcategory."Emission Factor CO2" := 2.68;
+            Subcategory.Insert(false);
+        end;
+        Stored := Category;
+        Commit();
+
+        Request.Add('code', RunCode);
+        case Scenario of
+            'ScopeToWater', 'StoredFactorRefused':
+                begin
+                    Request.Add('co2', false);
+                    Request.Add('ch4', false);
+                    Request.Add('n2o', false);
+                    Request.Add('emissionScope', 'Water/Waste');
+                    Request.Add('waterIntensity', true);
+                end;
+            'WaterToScope':
+                begin
+                    Request.Add('emissionScope', 'Scope 1');
+                    Request.Add('waterIntensity', false);
+                    Request.Add('co2', true);
+                end;
+            'ScopeOnlyRefused':
+                Request.Add('emissionScope', 'Water/Waste');
+            'GasWithWaterRefused':
+                begin
+                    Request.Add('co2', true);
+                    Request.Add('emissionScope', 'Water/Waste');
+                end;
+            'RefusalRollsBack':
+                begin
+                    Request.Add('description', 'New description');
+                    Request.Add('co2', false);
+                    Request.Add('ch4', false);
+                    Request.Add('emissionScope', 'Water/Waste');
+                end;
+            'WasteToWater':
+                begin
+                    Request.Add('waterIntensity', true);
+                    Request.Add('wasteIntensity', false);
+                end;
+            'UnknownScopeFirst':
+                begin
+                    Request.Add('co2', false);
+                    Request.Add('emissionScope', 'Scope 99');
+                end;
+        end;
+
+        LowerPermissions.SetExactPermissionSet('BIFROST Full ori');
+        LowerPermissions.AddPermissionSet('BIFROST SustFull ori');
+        LowerPermissions.AddPermissionSet('BIFROST API ori');
+        Response := Dispatch(Request, LanguageId);
+        LowerPermissions.SetOutsideO365Scope();
+
+        Category.Get(RunCode);
+        case Scenario of
+            'ScopeToWater':
+                begin
+                    Assert.AreEqual('Success', ReadText(Response, 'status'), Format(Response));
+                    Assert.AreEqual(Category."Emission Scope"::"Water/Waste", Category."Emission Scope", 'Scope must be stored.');
+                    Assert.IsFalse(Category.CO2, 'CO2 must be stored off.');
+                    Assert.IsFalse(Category.CH4, 'CH4 must be stored off.');
+                    Assert.IsFalse(Category.N2O, 'N2O must be stored off.');
+                    Assert.IsTrue(Category."Water Intensity", 'Water intensity must be stored on.');
+                end;
+            'WaterToScope':
+                begin
+                    Assert.AreEqual('Success', ReadText(Response, 'status'), Format(Response));
+                    Assert.AreEqual(Category."Emission Scope"::"Scope 1", Category."Emission Scope", 'Scope must be stored.');
+                    Assert.IsFalse(Category."Water Intensity", 'Water intensity must be stored off.');
+                    Assert.IsTrue(Category.CO2, 'CO2 must be stored on.');
+                end;
+            'WasteToWater':
+                begin
+                    Assert.AreEqual('Success', ReadText(Response, 'status'), Format(Response));
+                    Assert.IsTrue(Category."Water Intensity", 'Water intensity must be stored on.');
+                    Assert.IsFalse(Category."Waste Intensity", 'Waste intensity must be stored off.');
+                end;
+            else begin
+                ExpectedCode := 'BusinessCentralError';
+                if Scenario = 'UnknownScopeFirst' then
+                    ExpectedCode := 'InvalidParameter';
+                Assert.AreEqual('Error', ReadText(Response, 'status'), Format(Response));
+                Assert.AreEqual(ExpectedCode, ReadText(Response, 'code'), Format(Response));
+                if Scenario = 'UnknownScopeFirst' then
+                    Assert.IsTrue(StrPos(ReadText(Response, 'error'), 'emissionScope') > 0, 'The refusal must name emissionScope.');
+                Assert.AreEqual(Stored.Description, Category.Description, 'Description must be unchanged.');
+                Assert.AreEqual(Stored."Emission Scope", Category."Emission Scope", 'Scope must be unchanged.');
+                Assert.AreEqual(Stored.CO2, Category.CO2, 'CO2 must be unchanged.');
+                Assert.AreEqual(Stored.CH4, Category.CH4, 'CH4 must be unchanged.');
+                Assert.AreEqual(Stored.N2O, Category.N2O, 'N2O must be unchanged.');
+                Assert.AreEqual(Stored."Water Intensity", Category."Water Intensity", 'Water intensity must be unchanged.');
+                Assert.AreEqual(Stored."Discharged Into Water", Category."Discharged Into Water", 'Discharge must be unchanged.');
+                Assert.AreEqual(Stored."Waste Intensity", Category."Waste Intensity", 'Waste intensity must be unchanged.');
+            end;
+        end;
+        Subcategory.SetRange("Category Code", RunCode);
+        Subcategory.DeleteAll(false);
+        Category.Delete(false);
         Commit();
     end;
 

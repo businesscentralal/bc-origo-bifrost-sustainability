@@ -146,6 +146,35 @@ codeunit 98031 "Sust Category Contract Tst ori"
         // RequiredTestIsolation=Codeunit restores setup, demo accounts and every synthetic record.
     end;
 
+    /// <summary>#73 AC09: the help notes state the order for stored factors, language 1033.</summary>
+    [Test]
+    procedure Scenario_AC09_FactorNote_1033()
+    begin
+        VerifyFactorNote(1033);
+    end;
+
+    /// <summary>#73 AC09: the help notes state the order for stored factors, language 1039.</summary>
+    [Test]
+    procedure Scenario_AC09_FactorNote_1039()
+    begin
+        VerifyFactorNote(1039);
+    end;
+
+    local procedure VerifyFactorNote(LanguageId: Integer)
+    var
+        ContractInterface: Interface "Msg Contract ori";
+        Notes: Text;
+        PreviousLanguage: Integer;
+    begin
+        LowerPermissions.SetOutsideO365Scope();
+        PreviousLanguage := GlobalLanguage();
+        GlobalLanguage(LanguageId);
+        ContractInterface := Enum::"Message Type ori"::"Sustainability.Category.Set";
+        Assert.IsTrue(ContractInterface.GetNotes(Notes), 'Notes exist.');
+        GlobalLanguage(PreviousLanguage);
+        Assert.IsTrue(Notes.Contains('set that factor to 0 in an earlier call before switching the gas off'), Notes);
+    end;
+
     local procedure VerifyContract(LanguageId: Integer)
     var
         ContractMgt: Codeunit "Msg Contract Mgt ori";
