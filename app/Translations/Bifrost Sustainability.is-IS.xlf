@@ -417,6 +417,24 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Eyddu eða færðu opnu færslubókarlínur reikningsins og lokaðu honum svo.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType PostOrRemoveLinesTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 61036626 - NamedType 1443529755" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send '%1' as a JSON string, then resend the request. Nothing was changed.</source>
+          <target>Sendu '%1' sem JSON-streng í nýrri beiðni. Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=Sendu '%1' sem JSON-streng í nýrri beiðni. Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType SendJsonStringTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 61036626 - NamedType 1026526212" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The parameter '%1' must be a text value (a JSON string).</source>
+          <target>Færibreytan '%1' verður að vera textagildi (JSON-strengur).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name||is-IS=Færibreytan '%1' verður að vera textagildi (JSON-strengur).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType TextTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 61036626 - NamedType 3610152501" size-unit="char" translate="yes" xml:space="preserve">
+          <source>A JSON string.</source>
+          <target>JSON-strengur.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-strengur.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Account Set Impl ori - NamedType TextTypeExpectedTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 61036626 - NamedType 1898259847" size-unit="char" translate="yes" xml:space="preserve">
           <source>The sustainability account category '%1' does not exist.</source>
           <target>Flokkur sjálfbærnireiknings '%1' er ekki til.</target>
@@ -861,6 +879,12 @@
           <note from="Developer" annotates="general" priority="2">is-IS=dagsetning sem ÁÁÁÁ-MM-DD</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType ExpectedDateTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 458600733" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a JSON string</source>
+          <target>JSON-strengur</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-strengur</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType ExpectedJsonStringTxt</note>
+        </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 212943609" size-unit="char" translate="yes" xml:space="preserve">
           <source>the User ID of a User Setup user marked Sustainability Manager</source>
           <target>notandakenni notanda sem er í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn</target>
@@ -975,6 +999,18 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Biddu stjórnanda um hlutverkið Bifrost Sustainability Full sem Bifrost Full inniheldur.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType PermissionNextTxt</note>
         </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 1443529755" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send %1 as a JSON string, then resend the request.</source>
+          <target>Sendu %1 sem JSON-streng í nýrri beiðni.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key, is-IS=Sendu %1 sem JSON-streng í nýrri beiðni.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType SendJsonStringTxt</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 761798470 - NamedType 1026526212" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The value of %1 must be a text value (a JSON string). Nothing was changed.</source>
+          <target>Gildið í %1 verður að vera textagildi (JSON-strengur). Engu var breytt.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = request key, is-IS=Gildið í %1 verður að vera textagildi (JSON-strengur). Engu var breytt.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Goal Set Impl ori - NamedType TextTypeErr</note>
+        </trans-unit>
         <trans-unit id="Codeunit 761798470 - NamedType 2472912607" size-unit="char" translate="yes" xml:space="preserve">
           <source>The country/region code '%1' in %2 does not exist. Nothing was changed.</source>
           <target>Lands-/svæðiskóðinn '%1' í %2 er ekki til. Engu var breytt.</target>
@@ -1070,6 +1106,12 @@
           <target>Ógilt gildi eða gildi vantar fyrir %1.</target>
           <note from="Developer" annotates="general" priority="2">%1 = request key||is-IS=Ógilt gildi eða gildi vantar fyrir %1.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType InputErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 3746490515 - NamedType 943762723" size-unit="char" translate="yes" xml:space="preserve">
+          <source>JSON string within the documented maximum length.</source>
+          <target>JSON-strengur innan hámarkslengdar sem lýst er í samningnum.</target>
+          <note from="Developer" annotates="general" priority="2">is-IS=JSON-strengur innan hámarkslengdar sem lýst er í samningnum.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Jnl Create Impl ori - NamedType JsonStringExpectedLbl</note>
         </trans-unit>
         <trans-unit id="Codeunit 3746490515 - NamedType 2901230963" size-unit="char" translate="yes" xml:space="preserve">
           <source>Not supplied.</source>

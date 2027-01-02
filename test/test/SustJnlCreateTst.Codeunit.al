@@ -467,6 +467,233 @@ codeunit 98040 "Sust Jnl Create Tst ori"
         CheckConversions(1039);
     end;
 
+    /// <summary>Issue 70: wrong JSON types of templateName, batchName and createBatch are refused before writes, in language 1033.</summary>
+    [Test]
+    procedure Scenario_70_RootTypes_1033()
+    begin
+        // Story #70, AC2/AC4 | Time: fixed 2026-01-15 | Risk: owned XJ7 fixture
+        CheckRootTypes(1033);
+    end;
+
+    /// <summary>Issue 70: wrong JSON types of templateName, batchName and createBatch are refused before writes, in language 1039.</summary>
+    [Test]
+    procedure Scenario_70_RootTypes_1039()
+    begin
+        // Story #70, AC2/AC4 | Time: fixed 2026-01-15 | Risk: owned XJ7 fixture
+        CheckRootTypes(1039);
+    end;
+
+    /// <summary>Issue 70: Boolean texts, null, omission and empty names keep their answers, and lines still convert a number to text.</summary>
+    [Test]
+    procedure Scenario_70_OtherValues_WorkAsBefore()
+    begin
+        // Story #70, AC3 | Time: fixed 2026-01-15 | Risk: owned XJ7 fixture
+        CheckCreateBatchValue('true', true);
+        CheckCreateBatchValue('"true"', true);
+        CheckCreateBatchValue('false', false);
+        CheckCreateBatchValue('"false"', false);
+        CheckCreateBatchValue('', false);
+        CheckKeptRefusal('createBatch', 'null', 'InvalidParameterFormat');
+        CheckKeptRefusal('templateName', 'null', 'MissingParameter');
+        CheckKeptRefusal('templateName', '""', 'MissingParameter');
+        CheckKeptRefusal('batchName', 'null', 'MissingParameter');
+        CheckKeptRefusal('batchName', '""', 'MissingParameter');
+        CheckLineNumberAsText();
+    end;
+
+    local procedure CheckRootTypes(LanguageId: Integer)
+    var
+        FieldName: Text;
+        Value: Text;
+    begin
+        foreach FieldName in 'templateName,batchName'.Split(',') do
+            foreach Value in '{"a":1};[1];123;true'.Split(';') do
+                CheckRootType(FieldName, Value, LanguageId);
+        foreach Value in '{"a":1};[1];0;1;25'.Split(';') do
+            CheckRootType('createBatch', Value, LanguageId);
+    end;
+
+    local procedure CheckRootType(FieldName: Text; Value: Text; LanguageId: Integer)
+    var
+        DimensionValue: Record "Dimension Value";
+        RequestJson: JsonObject;
+        ExpectedError: Text;
+        ExpectedText: Text;
+    begin
+        ExpectedError := StrSubstNo('Invalid or missing value for %1.', FieldName);
+        ExpectedText := 'JSON string within the documented maximum length.';
+        if LanguageId = 1039 then begin
+            ExpectedError := StrSubstNo('Ógilt gildi eða gildi vantar fyrir %1.', FieldName);
+            ExpectedText := 'JSON-strengur innan hámarkslengdar sem lýst er í samningnum.';
+        end;
+        if FieldName = 'createBatch' then
+            ExpectedText := 'true or false.';
+        if (FieldName = 'createBatch') and (LanguageId = 1039) then
+            ExpectedText := 'true eða false.';
+
+        // [GIVEN] A batch with a line, and a request that would add a line with a new dimension set to it
+        Fixture.Initialize();
+        Fixture.AssertText(Fixture.Invoke(Fixture.Request(), LanguageId), 'status', 'Success');
+        AddDimensionValue(DimensionValue);
+        RequestJson := RequestWithDimension(DimensionValue.Code, 'XJ7');
+        SetToken(RequestJson, FieldName, Value);
+        VerifyRootRefusal(RequestJson, LanguageId, FieldName, Value, ExpectedError, ExpectedText, false);
+
+        // [GIVEN] A request that would create the batch, the line and the dimension set
+        RequestJson := RequestWithDimension(DimensionValue.Code, 'XNEW');
+        RequestJson.Add('createBatch', true);
+        SetToken(RequestJson, FieldName, Value);
+        VerifyRootRefusal(RequestJson, LanguageId, FieldName, Value, ExpectedError, ExpectedText, false);
+        VerifyRootRefusal(RequestJson, LanguageId, FieldName, Value, ExpectedError, ExpectedText, true);
+        DimensionValue.Delete();
+        Fixture.CleanupOwnedRows();
+    end;
+
+    local procedure VerifyRootRefusal(RequestJson: JsonObject; LanguageId: Integer; FieldName: Text; Value: Text; ExpectedError: Text; ExpectedText: Text; OmitCommit: Boolean)
+    var
+        DimensionSetEntry: Record "Dimension Set Entry";
+        Response: JsonObject;
+        DimensionSetCount: Integer;
+        Before: Text;
+        ExpectedNextStep: Text;
+    begin
+        Before := JournalSnapshot();
+        DimensionSetCount := DimensionSetEntry.Count();
+        if OmitCommit then
+            Response := InvokeOmitCommit(RequestJson, LanguageId)
+        else
+            Response := Fixture.Invoke(RequestJson, LanguageId);
+        ExpectedNextStep := 'Correct the request using the contract and retry. No lines were created.';
+        if LanguageId = 1039 then
+            ExpectedNextStep := 'Leiðréttu beiðnina samkvæmt samningnum og reyndu aftur. Engar línur voru stofnaðar.';
+        Fixture.AssertText(Response, 'status', 'Error');
+        Fixture.AssertText(Response, 'code', 'InvalidParameterFormat');
+        Fixture.AssertText(Response, 'parameter', FieldName);
+        Fixture.AssertText(Response, 'received', Value);
+        Fixture.AssertText(Response, 'expected', ExpectedText);
+        Fixture.AssertText(Response, 'error', ExpectedError);
+        Fixture.AssertText(Response, 'nextStep', ExpectedNextStep);
+        Assert.AreEqual(Before, JournalSnapshot(), 'Batches and lines must be unchanged: ' + FieldName + ' = ' + Value);
+        Assert.AreEqual(DimensionSetCount, DimensionSetEntry.Count(), 'No dimension set may be created: ' + FieldName + ' = ' + Value);
+    end;
+
+    local procedure CheckCreateBatchValue(Value: Text; CreatesBatch: Boolean)
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+        RequestJson: JsonObject;
+        Response: JsonObject;
+        BatchCreated: Boolean;
+    begin
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        RequestJson.Replace('batchName', 'XNEW');
+        if Value <> '' then
+            SetToken(RequestJson, 'createBatch', Value);
+        Response := Fixture.Invoke(RequestJson, 1033);
+        BatchCreated := Batch.Get('XJ7', 'XNEW');
+        Fixture.CleanupOwnedRows();
+        Assert.AreEqual(CreatesBatch, BatchCreated, 'Batch created with createBatch ' + Value);
+        if CreatesBatch then
+            Fixture.AssertText(Response, 'status', 'Success')
+        else
+            Fixture.AssertText(Response, 'reason', 'BatchNotFound');
+    end;
+
+    local procedure CheckKeptRefusal(FieldName: Text; Value: Text; Code: Text)
+    var
+        RequestJson: JsonObject;
+    begin
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        SetToken(RequestJson, FieldName, Value);
+        VerifyInputRefusal(RequestJson, 1033, Code, FieldName);
+    end;
+
+    local procedure CheckLineNumberAsText()
+    var
+        JournalLine: Record "Sustainability Jnl. Line";
+        RequestJson: JsonObject;
+        LineJson: JsonObject;
+        Response: JsonObject;
+        Lines: JsonArray;
+        Found: Boolean;
+    begin
+        Fixture.Initialize();
+        RequestJson := Fixture.Request();
+        LineJson := Fixture.Line();
+        LineJson.Replace('documentNo', 4711);
+        Lines.Add(LineJson);
+        RequestJson.Replace('lines', Lines);
+        Response := Fixture.Invoke(RequestJson, 1033);
+        JournalLine.SetRange("Journal Template Name", 'XJ7');
+        JournalLine.SetRange("Document No.", '4711');
+        Found := not JournalLine.IsEmpty();
+        Fixture.CleanupOwnedRows();
+        Fixture.AssertText(Response, 'status', 'Success');
+        Assert.IsTrue(Found, 'A number in a text key of a line is read as before.');
+    end;
+
+    local procedure JournalSnapshot() Snapshot: Text
+    var
+        Batch: Record "Sustainability Jnl. Batch";
+        JournalLine: Record "Sustainability Jnl. Line";
+    begin
+        Snapshot := Format(Batch.Count()) + '/' + Format(JournalLine.Count()) + ';';
+        Batch.SetRange("Journal Template Name", 'XJ7');
+        if Batch.FindSet() then
+            repeat
+                Snapshot += Batch.Name + '|' + Format(Batch.SystemRowVersion) + ';';
+            until Batch.Next() = 0;
+        JournalLine.SetRange("Journal Template Name", 'XJ7');
+        if JournalLine.FindSet() then
+            repeat
+                Snapshot += JournalLine."Journal Batch Name" + '|' + Format(JournalLine."Line No.") + '|' + Format(JournalLine."Emission CO2", 0, 9) + '|' +
+                    Format(JournalLine."Dimension Set ID") + '|' + Format(JournalLine.SystemRowVersion) + ';';
+            until JournalLine.Next() = 0;
+    end;
+
+    local procedure AddDimensionValue(var DimensionValue: Record "Dimension Value")
+    var
+        Dimension: Record Dimension;
+    begin
+        if not Dimension.Get('XJ7') then begin
+            Dimension.Code := 'XJ7';
+            Dimension.Insert();
+        end;
+        // A new code each time, so the line would need a new dimension set.
+        DimensionValue.Init();
+        DimensionValue."Dimension Code" := 'XJ7';
+        DimensionValue.Code := CopyStr('X70' + DelChr(Format(CreateGuid()), '=', '{}-'), 1, MaxStrLen(DimensionValue.Code));
+        DimensionValue.Insert(true);
+        Commit();
+    end;
+
+    local procedure RequestWithDimension(ValueCode: Code[20]; BatchName: Text) RequestJson: JsonObject
+    var
+        Dimensions: JsonObject;
+        LineJson: JsonObject;
+        Lines: JsonArray;
+    begin
+        RequestJson := Fixture.Request();
+        RequestJson.Replace('batchName', BatchName);
+        LineJson := Fixture.Line();
+        Dimensions.Add('XJ7', ValueCode);
+        LineJson.Add('dimensions', Dimensions);
+        Lines.Add(LineJson);
+        RequestJson.Replace('lines', Lines);
+    end;
+
+    local procedure SetToken(var Request: JsonObject; KeyName: Text; Serialized: Text)
+    var
+        Token: JsonToken;
+    begin
+        Token.ReadFrom(Serialized);
+        if Request.Contains(KeyName) then
+            Request.Replace(KeyName, Token)
+        else
+            Request.Add(KeyName, Token);
+    end;
+
     local procedure CheckRequiredInputs(LanguageId: Integer)
     var
         RequestJson: JsonObject;

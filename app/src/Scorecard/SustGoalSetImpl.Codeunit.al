@@ -43,6 +43,9 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
         FixOwnerTxt: Label 'Send in %1 the User ID of an existing User Setup user marked Sustainability Manager, or an empty value to clear the owner. An administrator can add or mark the user in User Setup.', Comment = '%1 = request parameter path, is-IS=Sendu í %1 notandakenni notanda sem er í notandauppsetningu með reitinn Sjálfbærnistjórnun valinn, eða tómt gildi til að hreinsa eigandann. Stjórnandi getur bætt notandanum við eða valið reitinn í notandauppsetningu.';
         UnknownKeyErr: Label 'Unknown parameter %1. Nothing was changed.', Comment = '%1 = request key, is-IS=Óþekkt viðfang %1. Engu var breytt.';
         InvalidValueErr: Label 'The value of %1 is not valid. Nothing was changed.', Comment = '%1 = request key, is-IS=Gildið í %1 er ekki gilt. Engu var breytt.';
+        TextTypeErr: Label 'The value of %1 must be a text value (a JSON string). Nothing was changed.', Comment = '%1 = request key, is-IS=Gildið í %1 verður að vera textagildi (JSON-strengur). Engu var breytt.';
+        ExpectedJsonStringTxt: Label 'a JSON string', Comment = 'is-IS=JSON-strengur';
+        SendJsonStringTxt: Label 'Send %1 as a JSON string, then resend the request.', Comment = '%1 = request key, is-IS=Sendu %1 sem JSON-streng í nýrri beiðni.';
         InvalidPeriodErr: Label 'InvalidPeriod: %1 Nothing was changed.', Comment = '%1 = the period rule that failed, is-IS=InvalidPeriod: %1 Engu var breytt.';
         EndBeforeStartTxt: Label 'The end date of goal %1 is before its start date.', Comment = '%1 = goal no., is-IS=Lokadagsetning markmiðs %1 er á undan upphafsdagsetningu þess.';
         BaselineEndBeforeStartTxt: Label 'The baseline end date of goal %1 is before its baseline start date.', Comment = '%1 = goal no., is-IS=Lokadagsetning grunnlínu markmiðs %1 er á undan upphafsdagsetningu grunnlínunnar.';
@@ -147,6 +150,8 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
         foreach KeyName in Request.Keys() do
             if not (KeyName in ['scorecardNo', 'name', 'owner', 'goals']) then
                 exit(RefuseUnknownKey(Argument, KeyName));
+        if not CheckRootTextTypes(Argument, Request) then
+            exit(false);
         if not Request.Get('scorecardNo', ValueToken) then begin
             Argument.RespondWithError("Bifrost Error Code ori"::MissingParameter, MissingScorecardErr, 'scorecardNo', '', ExpectedScorecardTxt, FixScorecardTxt);
             exit(false);
@@ -180,6 +185,26 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
             if not CheckOwner(Argument, GoalToken.AsObject(), StrSubstNo(GoalPathTok, Index) + '.') then
                 exit(false);
         end;
+        exit(true);
+    end;
+
+    /// <summary>Refuses an object, array, number or Boolean in the text keys at the top level. Null and the text keys of a goal keep their own checks.</summary>
+    local procedure CheckRootTextTypes(var Argument: Record "Message Argument ori"; Request: JsonObject): Boolean
+    var
+        Token: JsonToken;
+        KeyName: Text;
+        Serialized: Text;
+    begin
+        foreach KeyName in Request.Keys() do
+            if KeyName in ['scorecardNo', 'name', 'owner'] then begin
+                Request.Get(KeyName, Token);
+                // The serialized form tells a JSON string from the other types.
+                Token.WriteTo(Serialized);
+                if (Serialized <> 'null') and not Serialized.StartsWith('"') then begin
+                    Argument.RespondWithError("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(TextTypeErr, KeyName), KeyName, Serialized, ExpectedJsonStringTxt, StrSubstNo(SendJsonStringTxt, KeyName));
+                    exit(false);
+                end;
+            end;
         exit(true);
     end;
 
@@ -651,8 +676,8 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
         Contract: Codeunit "Msg Contract Mgt ori";
     begin
         Parameters.Add(Contract.Parameter('scorecardNo', 'string', true, 'Scorecard No., at most 20 characters. The scorecard is created when it does not exist.'));
-        Parameters.Add(Contract.Parameter('name', 'string', false, 'Scorecard name, at most 100 characters.'));
-        Parameters.Add(Contract.Parameter('owner', 'string', false, 'Scorecard owner: a User Setup user id marked Sustainability Manager, at most 50 characters.'));
+        Parameters.Add(Contract.Parameter('name', 'string', false, 'Scorecard name, at most 100 characters. An empty string clears it; null is refused.'));
+        Parameters.Add(Contract.Parameter('owner', 'string', false, 'Scorecard owner: a User Setup user id marked Sustainability Manager, at most 50 characters. An empty string clears it; null is refused.'));
         Parameters.Add(Contract.Parameter('goals', 'array', false, 'Goals to create or update. Each object takes no (required, at most 20 characters), lineNo (integer; when omitted the first goal with that no is updated, or a new line is added), name, owner, countryRegionCode, responsibilityCenter, startDate, endDate, baselineStartDate, baselineEndDate (YYYY-MM-DD, null or "" clears), unitOfMeasure, targetCO2, targetCH4, targetN2O, targetWaterIntensity, targetWasteIntensity (numbers) and mainGoal (boolean). Goals not listed are left as they are. Unknown keys are refused before anything is written.'));
         exit(true);
     end;
@@ -682,7 +707,7 @@ codeunit 70009212 "Sust Goal Set Impl ori" implements "Msg Interface ori", "Msg 
     begin
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, 'scorecardNo, or the no of a goal, is missing or blank. Also a goal entry that sends a date and leaves a required date blank: goals[i].startDate when the goal has an end date, goals[i].baselineStartDate or goals[i].baselineEndDate when it has a start date.', 'Send scorecardNo, a no on every goal and the date named in parameter.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, 'A key that the contract does not list was sent, at the top level or in a goal.', 'Remove or correct the key.'));
-        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'A value has the wrong type or is too long, a countryRegionCode names no existing country/region (parameter goals[i].countryRegionCode), or the period is invalid (the message starts with InvalidPeriod): endDate before startDate, baselineEndDate before baselineStartDate, or a baseline period that does not end before the goal period starts.', 'Correct the value or the dates; use the code of an existing country/region.'));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, 'A value has the wrong type or is too long (scorecardNo, name and owner at the top level must be JSON strings, not an object, an array, a number or a Boolean), a countryRegionCode names no existing country/region (parameter goals[i].countryRegionCode), or the period is invalid (the message starts with InvalidPeriod): endDate before startDate, baselineEndDate before baselineStartDate, or a baseline period that does not end before the goal period starts.', 'Correct the value or the dates; use the code of an existing country/region.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, 'The caller does not have BIFROST SustFull ori.', 'Ask an administrator for the Bifrost Sustainability Full role.'));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::BusinessCentralError, 'A rule of Business Central refuses a value; nothing is changed. An owner that is not a User Setup user marked Sustainability Manager is answered with parameter owner or goals[i].owner and a nextStep. Other refusals carry the translated Business Central message, for example a second main goal, an unknown unit of measure, or a missing Sustainability Setup.', 'For owner: send the User ID of an existing User Setup user marked Sustainability Manager, or an empty value to clear it; an administrator can add or mark the user. Otherwise correct the value named in the message and send the request again.'));
         exit(true);
