@@ -711,6 +711,36 @@
           <note from="Developer" annotates="general" priority="2">is-IS=Tekur saman losun eftir umfangi, tímabili og gastegund.</note>
           <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Emission Sum Impl ori - NamedType DescriptionLbl</note>
         </trans-unit>
+        <trans-unit id="Codeunit 789657793 - NamedType 3631882373" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The parameter '%1' is longer than the %2 characters allowed.</source>
+          <target>Færibreytan '%1' er lengri en leyfilegur hámarksfjöldi stafa, %2.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name, %2 = maximum length|is-IS=Færibreytan '%1' er lengri en leyfilegur hámarksfjöldi stafa, %2.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Emission Sum Impl ori - NamedType FilterTooLongErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 789657793 - NamedType 1722691726" size-unit="char" translate="yes" xml:space="preserve">
+          <source>a text value of at most %1 characters</source>
+          <target>textagildi sem er að hámarki %1 stafir</target>
+          <note from="Developer" annotates="general" priority="2">%1 = maximum length|is-IS=textagildi sem er að hámarki %1 stafir</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Emission Sum Impl ori - NamedType FilterTooLongExpectedLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 789657793 - NamedType 1307839517" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send a code of at most %2 characters in '%1', or leave the parameter out to read without this filter.</source>
+          <target>Sendu kóða sem er að hámarki %2 stafir í '%1' eða slepptu færibreytunni til að lesa án þessarar síu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name, %2 = maximum length|is-IS=Sendu kóða sem er að hámarki %2 stafir í '%1' eða slepptu færibreytunni til að lesa án þessarar síu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Emission Sum Impl ori - NamedType FilterTooLongNextLbl</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 789657793 - NamedType 3684373695" size-unit="char" translate="yes" xml:space="preserve">
+          <source>The parameter '%1' must be a text value (a JSON string).</source>
+          <target>Færibreytan '%1' verður að vera textagildi (JSON-strengur).</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name|is-IS=Færibreytan '%1' verður að vera textagildi (JSON-strengur).</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Emission Sum Impl ori - NamedType FilterTypeErr</note>
+        </trans-unit>
+        <trans-unit id="Codeunit 789657793 - NamedType 1763126935" size-unit="char" translate="yes" xml:space="preserve">
+          <source>Send '%1' as a JSON string, or leave the parameter out to read without this filter.</source>
+          <target>Sendu '%1' sem JSON-streng eða slepptu færibreytunni til að lesa án þessarar síu.</target>
+          <note from="Developer" annotates="general" priority="2">%1 = parameter name|is-IS=Sendu '%1' sem JSON-streng eða slepptu færibreytunni til að lesa án þessarar síu.</note>
+          <note from="Xliff Generator" annotates="general" priority="3">Codeunit Sust Emission Sum Impl ori - NamedType FilterTypeNextLbl</note>
+        </trans-unit>
         <trans-unit id="Codeunit 789657793 - NamedType 4195077024" size-unit="char" translate="yes" xml:space="preserve">
           <source>Correct the named request parameter and retry.</source>
           <target>Leiðréttu tilgreinda færibreytu beiðninnar og reyndu aftur.</target>

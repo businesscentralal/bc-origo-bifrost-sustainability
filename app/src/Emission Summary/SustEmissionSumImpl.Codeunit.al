@@ -31,6 +31,15 @@ codeunit 70009207 "Sust Emission Sum Impl ori" implements "Msg Interface ori", "
         ListExpectedLbl: Label 'a list of text values', Comment = 'is-IS=listi af textagildum';
         TextExpectedLbl: Label 'a text value', Comment = 'is-IS=textagildi';
         FixParameterLbl: Label 'Correct the named request parameter and retry.', Comment = 'is-IS=Leiðréttu tilgreinda færibreytu beiðninnar og reyndu aftur.';
+        FilterTypeErr: Label 'The parameter ''%1'' must be a text value (a JSON string).', Comment = '%1 = parameter name|is-IS=Færibreytan ''%1'' verður að vera textagildi (JSON-strengur).';
+        FilterTypeNextLbl: Label 'Send ''%1'' as a JSON string, or leave the parameter out to read without this filter.', Comment = '%1 = parameter name|is-IS=Sendu ''%1'' sem JSON-streng eða slepptu færibreytunni til að lesa án þessarar síu.';
+        FilterTooLongErr: Label 'The parameter ''%1'' is longer than the %2 characters allowed.', Comment = '%1 = parameter name, %2 = maximum length|is-IS=Færibreytan ''%1'' er lengri en leyfilegur hámarksfjöldi stafa, %2.';
+        FilterTooLongExpectedLbl: Label 'a text value of at most %1 characters', Comment = '%1 = maximum length|is-IS=textagildi sem er að hámarki %1 stafir';
+        FilterTooLongNextLbl: Label 'Send a code of at most %2 characters in ''%1'', or leave the parameter out to read without this filter.', Comment = '%1 = parameter name, %2 = maximum length|is-IS=Sendu kóða sem er að hámarki %2 stafir í ''%1'' eða slepptu færibreytunni til að lesa án þessarar síu.';
+        FilterTypeHelpLbl: Label 'countryRegionCode, responsibilityCenter, globalDimension1Code or globalDimension2Code is not a JSON string: null, true, false, a number, an object or an array.', Locked = true;
+        FilterTypeHelpFixLbl: Label 'Send the named parameter as a JSON string, or leave it out to read without this filter.', Locked = true;
+        FilterTooLongHelpLbl: Label 'countryRegionCode or responsibilityCenter is longer than 10 characters, or globalDimension1Code or globalDimension2Code is longer than 20 characters.', Locked = true;
+        FilterTooLongHelpFixLbl: Label 'Send a code within the maximum length, or leave the parameter out to read without this filter.', Locked = true;
         OverviewLbl: Label 'Returns posted sustainability emissions summed per emission scope (Scope 1, Scope 2, Scope 3) and per period between fromDate and toDate: CO2, CH4, N2O, CO2e and carbon fee, plus water, waste and energy totals on request, and a grand total per scope. Units come from Sustainability Setup.', Comment = 'is-IS=Skilar bókaðri losun samanlagðri eftir umfangi (Scope 1, Scope 2, Scope 3) og tímabili frá fromDate til toDate: CO2, CH4, N2O, CO2e og kolefnisgjald, auk vatns-, úrgangs- og orkusamtalna sé þess óskað, og heildarsamtölu fyrir hvert umfang. Einingar koma úr uppsetningu sjálfbærni.';
         NotesLbl: Label 'Read-only and idempotent: totals are database sums over Sustainability Ledger Entry, nothing is written and there is no Commit on the path. Periods follow the calendar (weeks start on Monday) and are clipped to fromDate and toDate; at most 400 periods are returned. Closing-date entries count in the period of their date. Reversed entries and their reversals both count, so they net out. Optional filters emissionScope, countryRegionCode, responsibilityCenter, globalDimension1Code and globalDimension2Code narrow the entries. include accepts water, waste and energy; water adds waterIntensity and dischargedIntoWater, waste adds wasteIntensity, energy adds energyConsumption, summed over the entries of the scope row. Ledger rows outside Scope 1-3 (Water/Waste, Out of Scope, blank) are not summarised.', Comment = 'is-IS=Aðeins lestur og sama niðurstaða við endurtekningu: samtölur eru gagnagrunnssummur úr Sustainability Ledger Entry, engu er breytt og ekkert Commit er á leiðinni. Tímabil fylgja dagatalinu (vikur byrja á mánudegi) og eru skorin við fromDate og toDate; að hámarki eru 400 tímabil skiluð. Færslur á lokadagsetningu teljast á tímabil dagsetningar sinnar. Bakfærðar færslur og bakfærslur þeirra teljast báðar og jafnast því út. Valfrjálsar síur emissionScope, countryRegionCode, responsibilityCenter, globalDimension1Code og globalDimension2Code þrengja færslurnar. include tekur water, waste og energy; water bætir við waterIntensity og dischargedIntoWater, waste bætir við wasteIntensity, energy bætir við energyConsumption, samanlagt yfir færslur umfangsins. Færslur utan Scope 1-3 (Water/Waste, Out of Scope, autt) eru ekki teknar saman.';
         MaxPeriods: Integer;
@@ -88,6 +97,7 @@ codeunit 70009207 "Sust Emission Sum Impl ori" implements "Msg Interface ori", "
         PeriodType := ReadAllowedText(Argument, Request, 'periodType', 'Month', AllowedPeriodTypes());
         ReadScopes(Argument, Request, Scopes);
         ReadIncludes(Argument, Request, Includes);
+        CheckCodeFilters(Argument, Request);
         BuildPeriods(Argument, FromDate, ToDate, PeriodType, PeriodStarts, PeriodEnds);
 
         foreach ScopeOrdinal in Scopes do begin
@@ -171,8 +181,41 @@ codeunit 70009207 "Sust Emission Sum Impl ori" implements "Msg Interface ori", "
         if not Request.Get(ParameterName, Token) then
             exit;
         RecRef.GetTable(LedgerEntry);
-        RecRef.Field(FieldNo).SetRange(Token.AsValue().AsText());
+        RecRef.Field(FieldNo).SetRange(TrimCode(Token.AsValue().AsText()));
         RecRef.SetTable(LedgerEntry);
+    end;
+
+    local procedure CheckCodeFilters(var Argument: Record "Message Argument ori"; Request: JsonObject)
+    var
+        LedgerEntry: Record "Sustainability Ledger Entry";
+    begin
+        CheckCodeFilter(Argument, Request, 'countryRegionCode', MaxStrLen(LedgerEntry."Country/Region Code"));
+        CheckCodeFilter(Argument, Request, 'responsibilityCenter', MaxStrLen(LedgerEntry."Responsibility Center"));
+        CheckCodeFilter(Argument, Request, 'globalDimension1Code', MaxStrLen(LedgerEntry."Global Dimension 1 Code"));
+        CheckCodeFilter(Argument, Request, 'globalDimension2Code', MaxStrLen(LedgerEntry."Global Dimension 2 Code"));
+    end;
+
+    local procedure CheckCodeFilter(var Argument: Record "Message Argument ori"; Request: JsonObject; ParameterName: Text; MaximumLength: Integer)
+    var
+        Token: JsonToken;
+        Serialized: Text;
+        Value: Text;
+    begin
+        if not Request.Get(ParameterName, Token) then
+            exit;
+        // The serialized form tells a JSON string from null, a Boolean or a number, which AsText would convert or fail on.
+        Token.WriteTo(Serialized);
+        if CopyStr(Serialized, 1, 1) <> '"' then
+            Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(FilterTypeErr, ParameterName), ParameterName, Serialized, TextExpectedLbl, StrSubstNo(FilterTypeNextLbl, ParameterName));
+        Value := Token.AsValue().AsText();
+        if StrLen(TrimCode(Value)) > MaximumLength then
+            Refuse(Argument, "Bifrost Error Code ori"::InvalidParameter, StrSubstNo(FilterTooLongErr, ParameterName, MaximumLength), ParameterName, Value, StrSubstNo(FilterTooLongExpectedLbl, MaximumLength), StrSubstNo(FilterTooLongNextLbl, ParameterName, MaximumLength));
+    end;
+
+    local procedure TrimCode(Value: Text): Text
+    begin
+        // A Code field ignores leading and trailing spaces, so they do not count towards its length.
+        exit(DelChr(Value, '<>', ' '));
     end;
 
     local procedure BuildPeriods(var Argument: Record "Message Argument ori"; FromDate: Date; ToDate: Date; PeriodType: Text; var PeriodStarts: List of [Date]; var PeriodEnds: List of [Date])
@@ -458,10 +501,10 @@ codeunit 70009207 "Sust Emission Sum Impl ori" implements "Msg Interface ori", "
         Parameters.Add(ContractMgt.Parameter('toDate', 'string', true, 'Last posting date, YYYY-MM-DD, on or after fromDate.'));
         Parameters.Add(ContractMgt.Parameter('periodType', 'string', false, 'Day, Week, Month, Quarter or Year. Default Month. At most 400 periods.'));
         Parameters.Add(ContractMgt.Parameter('emissionScope', 'string', false, 'Scope 1, Scope 2 or Scope 3. Default: all three.'));
-        Parameters.Add(ContractMgt.Parameter('countryRegionCode', 'string', false, 'Only entries with this Country/Region Code.'));
-        Parameters.Add(ContractMgt.Parameter('responsibilityCenter', 'string', false, 'Only entries with this Responsibility Center.'));
-        Parameters.Add(ContractMgt.Parameter('globalDimension1Code', 'string', false, 'Only entries with this Global Dimension 1 Code.'));
-        Parameters.Add(ContractMgt.Parameter('globalDimension2Code', 'string', false, 'Only entries with this Global Dimension 2 Code.'));
+        Parameters.Add(ContractMgt.Parameter('countryRegionCode', 'string', false, 'Only entries with this Country/Region Code, at most 10 characters. Left out: no filter. An empty string: only entries where the Country/Region Code is blank.'));
+        Parameters.Add(ContractMgt.Parameter('responsibilityCenter', 'string', false, 'Only entries with this Responsibility Center, at most 10 characters. Left out: no filter. An empty string: only entries where the Responsibility Center is blank.'));
+        Parameters.Add(ContractMgt.Parameter('globalDimension1Code', 'string', false, 'Only entries with this Global Dimension 1 Code, at most 20 characters. Left out: no filter. An empty string: only entries where the Global Dimension 1 Code is blank.'));
+        Parameters.Add(ContractMgt.Parameter('globalDimension2Code', 'string', false, 'Only entries with this Global Dimension 2 Code, at most 20 characters. Left out: no filter. An empty string: only entries where the Global Dimension 2 Code is blank.'));
         Parameters.Add(ContractMgt.Parameter('include', 'array', false, 'Extra totals: any of water, waste, energy.'));
         exit(true);
     end;
@@ -486,6 +529,8 @@ codeunit 70009207 "Sust Emission Sum Impl ori" implements "Msg Interface ori", "
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::MissingParameter, StrSubstNo(MissingKeyErr, 'fromDate / toDate'), DateNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(InvalidPeriodErr, 'fromDate / toDate'), DateNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, StrSubstNo(UnknownValueErr, 'periodType / emissionScope / include', '...', 'Day, Week, Month, Quarter, Year / Scope 1, Scope 2, Scope 3 / water, waste, energy'), AllowedValueNextLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, FilterTypeHelpLbl, FilterTypeHelpFixLbl));
+        Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::InvalidParameter, FilterTooLongHelpLbl, FilterTooLongHelpFixLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::LimitExceeded, StrSubstNo(TooManyPeriodsErr, 400), TooManyPeriodsNextLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::UnknownParameter, StrSubstNo(UnknownKeyErr, 'data'), FixParameterLbl));
         Errors.Add(Contract.ErrorEntry("Bifrost Error Code ori"::PermissionDenied, PermissionErr, PermissionNextLbl));
